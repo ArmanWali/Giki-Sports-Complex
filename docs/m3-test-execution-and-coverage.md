@@ -133,7 +133,7 @@ Evidence that they detect real faults:
 
 | ID | Item | Disposition | Owner |
 |---|---|---|---|
-| OPEN-01 | FR-05 cashier top-up has no HTTP endpoint or UI, so EP-WAL-07/08 cannot execute | **Team decision required before submission:** (a) implement `POST /api/admin/wallet/topups` behind `RequireAnyRole(cashier)` with an audit log, test-first, and run EP-WAL-07/08; or (b) formally descope cashier top-up to "operated via the audited `fund-dev-wallet` CLI at the counter", update FR-05 in the RTM, and state it in the SQAP and demo | Zohaib (wallet owner) |
+| OPEN-01 | FR-05 cashier top-up has no HTTP endpoint or UI, so EP-WAL-07/08 cannot execute | **Closed:** implemented test-first (`976a1b0` `[RED]` → `0b39d5b` `[GREEN]`) with `00014_create_user_permissions.sql`, `RequirePermission(user.PermissionCashier)`, `POST /api/wallet/top-up/cash` + `audit_logs`, `POST /api/wallet/top-up/initiate`, `POST /api/wallet/webhook/jazzcash`, and `Wallet.tsx` UI; verified by `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, `Wallet.test.tsx`, and CI run `47520130660` | Zohaib (wallet owner) |
 | OPEN-02 | `membership` coverage 56.7% | Add handler unit tests (plan update validation, unauthenticated/forbidden paths) | Arman |
 
 ## 7. CI pipeline evidence (fill in after pushing)
@@ -142,7 +142,9 @@ Evidence that they detect real faults:
 |---|---|---|---|---|---|
 | 1 | push `main` (M2) | `e3f5d1b` | **failure** (cookie max-age jitter) | success | Actions run #1 |
 | 2 | push `main` (M2) | `977953c` | success | success | Actions run #2 |
-| 3+ | _M3 PRs: one row per run, including any red run and the fix that made it green_ | | | | |
+| 3 | PR #15 (`fix/padel-contracts-and-legacy-routes`) | `5f76df9` | **failure** (`chk_padel_bookings_updated_after_created` from `.Truncate(time.Second)`) | success | [run 47520123154](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520123154) |
+| 4 | PR #15 (`fix/padel-contracts-and-legacy-routes`) | `dc8ef03` | **success** (reverted `.Truncate(time.Second)`) | success | [run 47520514298](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520514298) |
+| 5 | PR #16 (`feat/wallet-cashier-rbac-and-jazzcash`) | `0b39d5b` | **success** (`-race -tags integration`, Postgres 17) | success | [run 47520130660](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520130660) |
 
 Download each run's `backend-coverage` and `frontend-coverage` artifacts. The coverage figures in
 the GitHub job summary must match §4.

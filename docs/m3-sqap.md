@@ -105,7 +105,7 @@ FI-01…FI-04 (AB/BA deadlock, client cancel, database outage, worker sweep fail
 
 | ID | Item | Disposition |
 |---|---|---|
-| OPEN-01 | FR-05 cashier top-up has no HTTP endpoint, so EP-WAL-07/08 cannot execute | Team decision pending: implement test-first, or descope and record in RTM |
+| OPEN-01 | FR-05 cashier top-up has no HTTP endpoint or UI | **Closed (verified in CI, pending PR #16 peer review):** `00014_create_user_permissions.sql`, `RequirePermission(user.PermissionCashier)`, `POST /api/wallet/top-up/cash` (with `wallet.cashier_topup` audit log), JazzCash initiation/webhook endpoints, and `Wallet.tsx` UI verified by `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, and `Wallet.test.tsx` (commits `94b925b`–`0b39d5b`, CI run `47520130660`) |
 | OPEN-02 | `membership` coverage 56.7% | Handler unit tests (owner: Arman) |
 
 ---

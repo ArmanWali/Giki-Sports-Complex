@@ -24,7 +24,7 @@ updated README, failure-injection tests FI-01..FI-04.
 | ID | Item | Owner (per SCM plan) | Notes |
 |---|---|---|---|
 | M3-01 | Final IEEE 730 SQAP (`docs/m3-sqap.md`) does not exist yet; worth 25 SE431 marks | Arman, Abdullah, Zohaib by section | Abdullah: standards/practices/metrics (incl. GQM summary), reviews and audits, test section, problem reporting and CAPA |
-| OPEN-01 | FR-05 cashier top-up has no endpoint or UI | Zohaib | Needs a team decision: implement test-first, or formally descope and record it in RTM and SQAP |
+| OPEN-01 | FR-05 cashier top-up has no endpoint or UI | Zohaib | **Closed (verified in CI run `47520130660`, commits `94b925b`–`0b39d5b`; awaiting peer review on PR #16):** added `00014_create_user_permissions.sql`, `RequirePermission(cashier)`, `POST /api/wallet/top-up/cash` + audit log, `POST /api/wallet/top-up/initiate`, `POST /api/wallet/webhook/jazzcash`, `Wallet.tsx` UI, `topup_test.go`, `topup_integration_test.go`, and `Wallet.test.tsx` |
 | OPEN-02 | `membership` coverage 56.7% (below 60%) | Arman | Handler unit tests |
 | M3-02 | CI evidence table (§7 of test execution report) has runs 1–2 only | whoever pushes | Add one row per M3 run, including the red-then-green runs |
 | M3-03 | TE-DEF-05 not yet in defect log, risk register or AI log | Abdullah | Record the wallet test fix |
