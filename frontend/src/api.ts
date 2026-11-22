@@ -21,6 +21,7 @@ import {
   type PadelFacility,
   type PadelSlotsResponse,
   type PadelHoldResponse,
+  type PadelReleaseHoldResponse,
   type PadelCheckoutResponse,
   type PadelVerifyTicketResponse,
   type PadelCancelResponse,
@@ -392,7 +393,7 @@ export const api = {
     options?: RequestOptions
   ): Promise<PadelSlotsResponse> => {
     const params = new URLSearchParams({ date });
-    if (facilityId) params.append("facility_id", facilityId);
+    if (facilityId) params.append("facilityId", facilityId);
     const raw = await request<unknown>(`/padel/slots?${params.toString()}`, {
       signal: options?.signal,
     });
@@ -412,8 +413,8 @@ export const api = {
   releasePadelHold: async (
     slotId: string,
     options?: RequestOptions
-  ): Promise<PadelHoldResponse> => {
-    return request<PadelHoldResponse>(`/padel/slots/${encodeURIComponent(slotId)}/release-hold`, {
+  ): Promise<PadelReleaseHoldResponse> => {
+    return request<PadelReleaseHoldResponse>(`/padel/slots/${encodeURIComponent(slotId)}/release-hold`, {
       method: "POST",
       signal: options?.signal,
     });
@@ -426,8 +427,8 @@ export const api = {
     return request<PadelCheckoutResponse>("/padel/checkout", {
       method: "POST",
       body: JSON.stringify({
-        slot_id: input.slotId,
-        idempotency_key: input.idempotencyKey,
+        slotId: input.slotId,
+        idempotencyKey: input.idempotencyKey,
       }),
       signal: options?.signal,
     });
@@ -462,12 +463,12 @@ export const api = {
 
   generatePadelSlots: async (
     input: {
-      facility_id: string;
+      facilityId: string;
       date: string;
-      start_hour?: number;
-      end_hour?: number;
-      slot_duration_minutes?: number;
-      price_paisa?: string;
+      startHour?: number;
+      endHour?: number;
+      slotDurationMinutes?: number;
+      pricePaisa?: string;
     },
     options?: RequestOptions
   ): Promise<unknown> => {

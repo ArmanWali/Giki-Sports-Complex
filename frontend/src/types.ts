@@ -656,22 +656,34 @@ export interface PadelSlot {
   endTime: string;
   status: PadelSlotStatus;
   pricePaisa: string;
-  isHoldExpired: boolean;
-  holdExpiresAt: string | null;
-  heldByCaller: boolean;
+  isHoldExpired?: boolean;
+  holdExpiresAt?: string | null;
+  isHeldByMe: boolean;
 }
 
 export interface PadelSlotsResponse {
   date: string;
+  facilityId?: string;
   facility: PadelFacility | null;
   slots: PadelSlot[];
 }
 
 export interface PadelHoldResponse {
-  id: string;
+  slotId: string;
+  facilityId: string;
+  startTime: string;
+  endTime: string;
   status: string;
-  holdExpiresAt: string | null;
-  heldByCaller: boolean;
+  pricePaisa: string;
+  holderId: string;
+  holdExpiresAt: string;
+  remainingSeconds: number;
+}
+
+export interface PadelReleaseHoldResponse {
+  slotId: string;
+  status: string;
+  message: string;
 }
 
 export interface PadelCheckoutResponse {
