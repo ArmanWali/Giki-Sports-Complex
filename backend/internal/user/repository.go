@@ -113,6 +113,12 @@ func (r *PostgresRepository) GetByEmail(ctx context.Context, email string) (*Use
 		return nil, &NotFoundError{Identifier: email}
 	}
 
+	perms, err := r.loadPermissions(ctx, u.ID)
+	if err != nil {
+		return nil, err
+	}
+	u.Permissions = perms
+
 	return u, nil
 }
 
@@ -187,6 +193,12 @@ func (r *PostgresRepository) GetByID(ctx context.Context, id uuid.UUID) (*User, 
 	if u == nil {
 		return nil, &NotFoundError{Identifier: id.String()}
 	}
+
+	perms, err := r.loadPermissions(ctx, u.ID)
+	if err != nil {
+		return nil, err
+	}
+	u.Permissions = perms
 
 	return u, nil
 }
@@ -271,8 +283,43 @@ func (r *PostgresRepository) GetCredentialsByEmail(ctx context.Context, email st
 		return nil, &NotFoundError{Identifier: email}
 	}
 
+	perms, err := r.loadPermissions(ctx, u.ID)
+	if err != nil {
+		return nil, err
+	}
+	u.Permissions = perms
+
 	return &UserCredentials{
 		User:         *u,
 		PasswordHash: passwordHash,
 	}, nil
+}
+
+func (r *PostgresRepository) loadPermissions(ctx context.Context, userID uuid.UUID) ([]Permission, error) {
+	const sqlQuery = `
+		SELECT permission
+		FROM giki_sports.user_permissions
+		WHERE user_id = $1
+		ORDER BY permission ASC;
+	`
+	rows, err := r.pool.Query(ctx, sqlQuery, userID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query user permissions: %w", err)
+	}
+	defer rows.Close()
+
+	perms := make([]Permission, 0)
+	for rows.Next() {
+		var p string
+		if err := rows.Scan(&p); err != nil {
+			return nil, fmt.Errorf("failed to scan user permission: %w", err)
+		}
+		if p != "" {
+			perms = append(perms, Permission(p))
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("user permissions rows iteration error: %w", err)
+	}
+	return perms, nil
 }
