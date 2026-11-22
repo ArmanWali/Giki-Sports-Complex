@@ -30,7 +30,7 @@ type TimeProvider interface {
 type realTimeProvider struct{}
 
 func (realTimeProvider) Now() time.Time {
-	return time.Now().UTC()
+	return time.Now().UTC().Truncate(time.Second)
 }
 
 // Service provides high-level business operations for Padel court inventory, scheduling, and querying.

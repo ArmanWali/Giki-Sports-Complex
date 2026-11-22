@@ -88,6 +88,35 @@ func (h *Handler) RequireAuth() fiber.Handler {
 	return RequireAuth(h.service, h.cookieManager, h.requestTimeout)
 }
 
+// OptionalAuth returns a Fiber middleware that populates the authenticated principal in Fiber
+// locals when a valid session cookie is present, while allowing unauthenticated requests to
+// proceed as anonymous visitors. Invalid or expired session cookies do not fail public reads.
+func OptionalAuth(service Authenticator, cookieMgr *CookieManager, timeout time.Duration) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		if service == nil || cookieMgr == nil {
+			return c.Next()
+		}
+		rawToken := c.Cookies(cookieMgr.CookieName())
+		if rawToken == "" {
+			return c.Next()
+		}
+
+		ctx, cancel := context.WithTimeout(c.Context(), timeout)
+		defer cancel()
+
+		principal, err := service.ValidateSession(ctx, rawToken)
+		if err == nil && principal != nil {
+			c.Locals(principalLocalKey, principal)
+		}
+		return c.Next()
+	}
+}
+
+// OptionalAuth returns the OptionalAuth middleware configured with the Handler's service and cookie manager.
+func (h *Handler) OptionalAuth() fiber.Handler {
+	return OptionalAuth(h.service, h.cookieManager, h.requestTimeout)
+}
+
 // RequireAnyRole returns a Fiber middleware that restricts route access to principals holding
 // at least one of the specified roles.
 //

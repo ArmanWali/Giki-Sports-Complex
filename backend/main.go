@@ -3,9 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"log"
-	"math/rand"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -640,7 +638,7 @@ func main() {
 	padelUoW := padel.NewUnitOfWork(dbPool, walletService)
 	padelService := padel.NewService(padelRepo, walletService, padelUoW)
 	padelHandler := padel.NewHandler(padelService, 5*time.Second)
-	padelHandler.RegisterPublicRoutes(api)
+	padelHandler.RegisterPublicRoutes(api, authHandler.OptionalAuth())
 	padelHandler.RegisterAuthenticatedRoutes(
 		api,
 		authHandler.RequireTrustedOrigin(),
@@ -671,125 +669,10 @@ func main() {
 		authentication.RequireAnyRole(user.RoleSportsDirector, user.RoleSuperAdmin),
 	)
 
-	// Bookings
-	api.Get("/bookings", func(c *fiber.Ctx) error {
-		date := c.Query("date")
-		facilityID := c.Query("facilityId")
-
-		store.mu.RLock()
-		defer store.mu.RUnlock()
-
-		var results []Booking
-		for _, b := range store.Data.Bookings {
-			if b.Status == "cancelled" {
-				continue
-			}
-			if date != "" && b.Date != date {
-				continue
-			}
-			if facilityID != "" && b.FacilityID != facilityID {
-				continue
-			}
-			results = append(results, b)
-		}
-		return c.JSON(results)
-	})
-
-	api.Post("/bookings", func(c *fiber.Ctx) error {
-		var req struct {
-			FacilityID       string   `json:"facilityId"`
-			Date             string   `json:"date"`
-			TimeSlot         string   `json:"timeSlot"`
-			BookerType       string   `json:"bookerType"`
-			BookerName       string   `json:"bookerName"`
-			BookerID         string   `json:"bookerId"`
-			BookerEmail      string   `json:"bookerEmail"`
-			BookerPhone      string   `json:"bookerPhone"`
-			EquipmentRentals []string `json:"equipmentRentals"`
-		}
-
-		if err := c.BodyParser(&req); err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid request payload"})
-		}
-
-		if req.FacilityID == "" || req.Date == "" || req.TimeSlot == "" || req.BookerName == "" || req.BookerID == "" {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Missing mandatory booking fields"})
-		}
-
-		store.mu.Lock()
-		defer store.mu.Unlock()
-
-		// Verify facility exists
-		var facilityName string
-		facilityExists := false
-		for _, f := range store.Data.Facilities {
-			if f.ID == req.FacilityID {
-				facilityExists = true
-				facilityName = f.Name
-				break
-			}
-		}
-		if !facilityExists {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": "Invalid facility specified"})
-		}
-
-		// Check for conflict (concurrency protection)
-		for _, b := range store.Data.Bookings {
-			if b.FacilityID == req.FacilityID && b.Date == req.Date && b.TimeSlot == req.TimeSlot && b.Status != "cancelled" {
-				return c.Status(fiber.StatusConflict).JSON(fiber.Map{
-					"error": fmt.Sprintf("Time slot %s on %s is already reserved by %s (%s)", req.TimeSlot, req.Date, b.BookerName, b.BookerType),
-				})
-			}
-		}
-
-		// Generate random 4-digit check-in code
-		code := fmt.Sprintf("%04d", rand.Intn(9000)+1000)
-		bookingID := fmt.Sprintf("BK-%05d", (time.Now().Unix()%100000)+int64(rand.Intn(1000)))
-
-		newBooking := Booking{
-			ID:               bookingID,
-			FacilityID:       req.FacilityID,
-			FacilityName:     facilityName,
-			Date:             req.Date,
-			TimeSlot:         req.TimeSlot,
-			BookerType:       req.BookerType,
-			BookerName:       req.BookerName,
-			BookerID:         req.BookerID,
-			BookerEmail:      req.BookerEmail,
-			BookerPhone:      req.BookerPhone,
-			EquipmentRentals: req.EquipmentRentals,
-			Status:           "confirmed",
-			CheckInCode:      code,
-			CreatedAt:        time.Now(),
-		}
-
-		store.Data.Bookings = append([]Booking{newBooking}, store.Data.Bookings...)
-		_ = store.saveUnsafe()
-
-		return c.Status(fiber.StatusCreated).JSON(newBooking)
-	})
-
-	api.Delete("/bookings/:id", func(c *fiber.Ctx) error {
-		id := c.Params("id")
-		store.mu.Lock()
-		defer store.mu.Unlock()
-
-		found := false
-		for i, b := range store.Data.Bookings {
-			if b.ID == id {
-				store.Data.Bookings[i].Status = "cancelled"
-				found = true
-				break
-			}
-		}
-
-		if !found {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": "Booking not found"})
-		}
-
-		_ = store.saveUnsafe()
-		return c.JSON(fiber.Map{"success": true, "message": "Booking cancelled successfully"})
-	})
+	// Notice: Legacy unauthenticated JSON booking routes (GET/POST/DELETE /api/bookings)
+	// have been retired in compliance with CR-01, CR-02, CR-03, and QR-02. All Padel
+	// reservations and admin cancellations run exclusively through /api/padel/* and
+	// /api/admin/bookings/:id/cancel backed by PostgreSQL and the double-entry ledger.
 
 	// Achievements (Director of Sports Showcase - Read-only for legacy data preservation)
 	// Notice: Unauthenticated content write routes (POST /api/achievements, DELETE /api/achievements/:id)
