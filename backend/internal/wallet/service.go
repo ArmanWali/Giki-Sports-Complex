@@ -2,8 +2,10 @@ package wallet
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/google/uuid"
@@ -33,6 +35,7 @@ type queryable interface {
 // 5. Idempotent replay protection: distinguishing identical transfer replays from parameter conflicts before funds checks.
 type Service struct {
 	pool                   *pgxpool.Pool
+	gateway                PaymentGateway
 	failSecondEntryForTest bool
 	beforeCommitHook       func(ctx context.Context)
 }
@@ -41,6 +44,14 @@ type Service struct {
 func NewService(pool *pgxpool.Pool) *Service {
 	return &Service{
 		pool: pool,
+	}
+}
+
+// NewServiceWithGateway constructs a Service wired with a PaymentGateway adapter (SE-423 §6.3).
+func NewServiceWithGateway(pool *pgxpool.Pool, gateway PaymentGateway) *Service {
+	return &Service{
+		pool:    pool,
+		gateway: gateway,
 	}
 }
 
@@ -639,4 +650,323 @@ func (s *Service) FindPersonalWalletTx(ctx context.Context, tx pgx.Tx, userID uu
 		return uuid.Nil, ErrWalletInactive
 	}
 	return id, nil
+}
+
+// TopUpResult summarizes an atomic cashier or gateway credit operation.
+type TopUpResult struct {
+	TransactionID uuid.UUID
+	UserID        uuid.UUID
+	Type          string
+	ReferenceID   string
+	AmountPaisa   int64
+	AlreadyPosted bool
+	BalancePaisa  int64
+}
+
+// CashierTopUp credits a user's personal wallet against Cashier Clearing inside a single
+// database transaction and writes an immutable audit log entry (FR-05, QR-02, QR-04).
+//
+// Either targetUserID or targetEmail must identify an active user in giki_sports.users.
+// Replaying the same receiptRef for the same user and amount is idempotent (AlreadyPosted=true);
+// reusing receiptRef with a different user or amount returns ErrTransactionConflict.
+func (s *Service) CashierTopUp(
+	ctx context.Context,
+	cashierID uuid.UUID,
+	targetUserID uuid.UUID,
+	targetEmail string,
+	amountPaisa int64,
+	receiptRef string,
+	description string,
+) (*TopUpResult, error) {
+	if cashierID == uuid.Nil {
+		return nil, errors.New("cashier actor ID is required")
+	}
+	if amountPaisa <= 0 {
+		return nil, ErrInvalidAmount
+	}
+	receiptRef = strings.TrimSpace(receiptRef)
+	if receiptRef == "" {
+		return nil, ErrEmptyReference
+	}
+	targetEmail = strings.ToLower(strings.TrimSpace(targetEmail))
+	if targetUserID == uuid.Nil && targetEmail == "" {
+		return nil, ErrTargetUserNotFound
+	}
+	description = strings.TrimSpace(description)
+	if description == "" {
+		description = fmt.Sprintf("Cashier cash top-up (%s)", receiptRef)
+	}
+
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to begin cashier top-up transaction: %w", err)
+	}
+	defer database.RollbackUnlessCommitted(ctx, tx, "wallet.Service.CashierTopUp")
+
+	userID, displayName, err := resolveActiveUserTx(ctx, tx, targetUserID, targetEmail)
+	if err != nil {
+		return nil, err
+	}
+
+	personalWalletID, err := findOrCreatePersonalWalletTx(ctx, tx, userID, fmt.Sprintf("%s Personal Wallet", displayName))
+	if err != nil {
+		return nil, err
+	}
+	clearingID, err := s.FindOrCreateSystemWalletTx(ctx, tx, "Cashier Clearing", WalletTypeLiability, "PKR")
+	if err != nil {
+		return nil, err
+	}
+
+	postRes, err := s.PostTransactionTx(ctx, tx, TransferParams{
+		SenderWalletID:   clearingID,
+		ReceiverWalletID: personalWalletID,
+		Amount:           amountPaisa,
+		Type:             "CASHIER_CASH_TOPUP",
+		ReferenceID:      receiptRef,
+		Description:      description,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if !postRes.AlreadyPosted {
+		if err := recordWalletAuditTx(ctx, tx, cashierID, "wallet.cashier_topup", postRes.TransactionID, map[string]any{
+			"target_user_id":    userID.String(),
+			"amount_paisa":      amountPaisa,
+			"receipt_reference": receiptRef,
+		}); err != nil {
+			return nil, err
+		}
+	}
+
+	var balance int64
+	if err := tx.QueryRow(ctx, `
+		SELECT COALESCE(SUM(amount), 0)
+		FROM giki_sports.wallet_ledger_entries
+		WHERE wallet_id = $1;
+	`, personalWalletID).Scan(&balance); err != nil {
+		return nil, fmt.Errorf("failed to derive balance after cashier top-up: %w", err)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("failed to commit cashier top-up: %w", err)
+	}
+
+	return &TopUpResult{
+		TransactionID: postRes.TransactionID,
+		UserID:        userID,
+		Type:          "CASHIER_CASH_TOPUP",
+		ReferenceID:   receiptRef,
+		AmountPaisa:   amountPaisa,
+		AlreadyPosted: postRes.AlreadyPosted,
+		BalancePaisa:  balance,
+	}, nil
+}
+
+// InitiateGatewayTopUp delegates top-up initialization to the configured PaymentGateway adapter (SE-423 §6.3).
+func (s *Service) InitiateGatewayTopUp(ctx context.Context, userID uuid.UUID, amountPKR int64, callbackURL string) (*InitiationResponse, error) {
+	if s.gateway == nil {
+		return nil, ErrGatewayNotConfigured
+	}
+	if userID == uuid.Nil {
+		return nil, ErrTargetUserNotFound
+	}
+	if amountPKR <= 0 || amountPKR > math.MaxInt64/100 {
+		return nil, ErrInvalidAmount
+	}
+	if strings.TrimSpace(callbackURL) == "" {
+		callbackURL = "/api/wallet/webhook/jazzcash"
+	}
+	return s.gateway.InitiateTopUp(ctx, TopUpRequest{
+		UserID:      userID,
+		AmountPKR:   amountPKR,
+		Description: "GIKI Sports Complex Wallet Top-Up",
+		CallbackURL: callbackURL,
+	})
+}
+
+// ProcessGatewayWebhook verifies an external payment callback via the configured PaymentGateway adapter
+// and atomically credits the user's personal wallet exactly once per verified provider reference (FR-05, QR-04, QR-12).
+// Unverified, malformed, rejected, or non-SUCCESS outcomes never credit the ledger.
+func (s *Service) ProcessGatewayWebhook(ctx context.Context, rawPayload []byte, signature string) (*TopUpResult, error) {
+	if s.gateway == nil {
+		return nil, ErrGatewayNotConfigured
+	}
+
+	verified, err := s.gateway.VerifyWebhook(ctx, rawPayload, signature)
+	if err != nil {
+		return nil, err
+	}
+	if verified == nil || verified.Status != "SUCCESS" || verified.UserID == uuid.Nil || strings.TrimSpace(verified.ProviderReference) == "" {
+		return nil, ErrUnverifiedPayment
+	}
+	if verified.AmountPKR <= 0 || verified.AmountPKR > math.MaxInt64/100 {
+		return nil, ErrInvalidAmount
+	}
+	amountPaisa := verified.AmountPKR * 100
+	providerRef := strings.TrimSpace(verified.ProviderReference)
+
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to begin gateway webhook transaction: %w", err)
+	}
+	defer database.RollbackUnlessCommitted(ctx, tx, "wallet.Service.ProcessGatewayWebhook")
+
+	userID, displayName, err := resolveActiveUserTx(ctx, tx, verified.UserID, "")
+	if err != nil {
+		return nil, err
+	}
+
+	personalWalletID, err := findOrCreatePersonalWalletTx(ctx, tx, userID, fmt.Sprintf("%s Personal Wallet", displayName))
+	if err != nil {
+		return nil, err
+	}
+	clearingID, err := s.FindOrCreateSystemWalletTx(ctx, tx, "Gateway Clearing", WalletTypeLiability, "PKR")
+	if err != nil {
+		return nil, err
+	}
+
+	txType := "JAZZCASH_TOPUP"
+	postRes, err := s.PostTransactionTx(ctx, tx, TransferParams{
+		SenderWalletID:   clearingID,
+		ReceiverWalletID: personalWalletID,
+		Amount:           amountPaisa,
+		Type:             txType,
+		ReferenceID:      providerRef,
+		Description:      fmt.Sprintf("%s verified top-up (%s)", s.gateway.ProviderName(), providerRef),
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	if !postRes.AlreadyPosted {
+		if err := recordWalletAuditTx(ctx, tx, userID, "wallet.gateway_topup", postRes.TransactionID, map[string]any{
+			"provider":           s.gateway.ProviderName(),
+			"provider_reference": providerRef,
+			"amount_paisa":       amountPaisa,
+		}); err != nil {
+			return nil, err
+		}
+	}
+
+	var balance int64
+	if err := tx.QueryRow(ctx, `
+		SELECT COALESCE(SUM(amount), 0)
+		FROM giki_sports.wallet_ledger_entries
+		WHERE wallet_id = $1;
+	`, personalWalletID).Scan(&balance); err != nil {
+		return nil, fmt.Errorf("failed to derive balance after gateway top-up: %w", err)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("failed to commit gateway top-up: %w", err)
+	}
+
+	return &TopUpResult{
+		TransactionID: postRes.TransactionID,
+		UserID:        userID,
+		Type:          txType,
+		ReferenceID:   providerRef,
+		AmountPaisa:   amountPaisa,
+		AlreadyPosted: postRes.AlreadyPosted,
+		BalancePaisa:  balance,
+	}, nil
+}
+
+func resolveActiveUserTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID, email string) (uuid.UUID, string, error) {
+	var id uuid.UUID
+	var displayName string
+	var status string
+	var err error
+	if userID != uuid.Nil {
+		err = tx.QueryRow(ctx, `
+			SELECT id, display_name, status
+			FROM giki_sports.users
+			WHERE id = $1;
+		`, userID).Scan(&id, &displayName, &status)
+	} else {
+		err = tx.QueryRow(ctx, `
+			SELECT id, display_name, status
+			FROM giki_sports.users
+			WHERE LOWER(TRIM(email)) = $1;
+		`, email).Scan(&id, &displayName, &status)
+	}
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return uuid.Nil, "", ErrTargetUserNotFound
+		}
+		return uuid.Nil, "", fmt.Errorf("failed to resolve target user: %w", err)
+	}
+	if !strings.EqualFold(status, "active") {
+		return uuid.Nil, "", ErrTargetUserNotFound
+	}
+	return id, displayName, nil
+}
+
+func findOrCreatePersonalWalletTx(ctx context.Context, tx pgx.Tx, userID uuid.UUID, walletName string) (uuid.UUID, error) {
+	var id uuid.UUID
+	var status WalletStatus
+	err := tx.QueryRow(ctx, `
+		SELECT id, status
+		FROM giki_sports.wallets
+		WHERE user_id = $1 AND type = 'PERSONAL';
+	`, userID).Scan(&id, &status)
+	if err == nil {
+		if status != WalletStatusActive {
+			return uuid.Nil, ErrWalletInactive
+		}
+		return id, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, fmt.Errorf("failed to check personal wallet: %w", err)
+	}
+
+	err = tx.QueryRow(ctx, `
+		INSERT INTO giki_sports.wallets (user_id, name, type, status, currency)
+		VALUES ($1, $2, 'PERSONAL', 'ACTIVE', 'PKR')
+		ON CONFLICT (user_id) WHERE type = 'PERSONAL' DO NOTHING
+		RETURNING id;
+	`, userID, walletName).Scan(&id)
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, fmt.Errorf("failed to create personal wallet: %w", err)
+	}
+
+	if err := tx.QueryRow(ctx, `
+		SELECT id, status
+		FROM giki_sports.wallets
+		WHERE user_id = $1 AND type = 'PERSONAL';
+	`, userID).Scan(&id, &status); err != nil {
+		return uuid.Nil, fmt.Errorf("failed to resolve concurrent personal wallet: %w", err)
+	}
+	if status != WalletStatusActive {
+		return uuid.Nil, ErrWalletInactive
+	}
+	return id, nil
+}
+
+func recordWalletAuditTx(ctx context.Context, tx pgx.Tx, actorID uuid.UUID, action string, targetID uuid.UUID, details map[string]any) error {
+	detailsJSON, err := json.Marshal(details)
+	if err != nil {
+		return fmt.Errorf("failed to marshal wallet audit details: %w", err)
+	}
+	_, err = tx.Exec(ctx, `
+		INSERT INTO giki_sports.audit_logs (
+			actor_id,
+			action,
+			target_type,
+			target_id,
+			details,
+			status,
+			created_at
+		) VALUES (
+			$1, $2, 'wallet_transaction', $3, $4, 'SUCCESS', now()
+		);
+	`, actorID, action, targetID, detailsJSON)
+	if err != nil {
+		return fmt.Errorf("failed to record wallet audit log: %w", err)
+	}
+	return nil
 }

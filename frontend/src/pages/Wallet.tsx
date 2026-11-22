@@ -7,6 +7,8 @@ import { Footer } from "../components/Footer";
 import { api } from "../api";
 import {
   type WalletMeResponse,
+  type GatewayTopUpInitiation,
+  type WalletTopUpResponse,
   formatPaisaToPKR,
   formatTransactionTimestamp,
   formatTransactionType,
@@ -18,6 +20,21 @@ export function Wallet() {
   const [walletData, setWalletData] = useState<WalletMeResponse | null>(null);
   const [isLoadingWallet, setIsLoadingWallet] = useState<boolean>(false);
   const [walletError, setWalletError] = useState<string | null>(null);
+
+  // JazzCash Online Top-Up state
+  const [topUpAmountPkr, setTopUpAmountPkr] = useState<string>("1000");
+  const [isInitiatingTopUp, setIsInitiatingTopUp] = useState<boolean>(false);
+  const [topUpInitiation, setTopUpInitiation] = useState<GatewayTopUpInitiation | null>(null);
+  const [topUpError, setTopUpError] = useState<string | null>(null);
+
+  // Cashier Desk Top-Up state (only visible when user holds explicit 'cashier' permission)
+  const isCashier = Boolean(user?.permissions?.includes("cashier"));
+  const [cashierEmail, setCashierEmail] = useState<string>("");
+  const [cashierAmountPkr, setCashierAmountPkr] = useState<string>("500");
+  const [cashierReceipt, setCashierReceipt] = useState<string>("");
+  const [isPostingCash, setIsPostingCash] = useState<boolean>(false);
+  const [cashierResult, setCashierResult] = useState<WalletTopUpResponse | null>(null);
+  const [cashierError, setCashierError] = useState<string | null>(null);
 
   // Monotonic sequence counter to guard against late responses when account changes or signs out
   const requestSeqRef = useRef<number>(0);
@@ -79,6 +96,52 @@ export function Wallet() {
 
   const handleRetryWallet = () => {
     fetchWallet();
+  };
+
+  const handleInitiateTopUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = Number.parseInt(topUpAmountPkr.trim(), 10);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+      setTopUpError("Please enter a valid positive amount in PKR.");
+      return;
+    }
+    setIsInitiatingTopUp(true);
+    setTopUpError(null);
+    setTopUpInitiation(null);
+    try {
+      const res = await api.initiateJazzCashTopUp(parsed);
+      setTopUpInitiation(res);
+    } catch (err: unknown) {
+      setTopUpError(err instanceof Error ? err.message : "Failed to initiate JazzCash top-up");
+    } finally {
+      setIsInitiatingTopUp(false);
+    }
+  };
+
+  const handleCashierTopUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const pkr = Number.parseInt(cashierAmountPkr.trim(), 10);
+    if (!cashierEmail.trim() || !cashierReceipt.trim() || !Number.isInteger(pkr) || pkr <= 0) {
+      setCashierError("Student email, positive PKR amount, and receipt reference are required.");
+      return;
+    }
+    setIsPostingCash(true);
+    setCashierError(null);
+    setCashierResult(null);
+    try {
+      const amountPaisa = (BigInt(pkr) * 100n).toString();
+      const res = await api.cashierCashTopUp({
+        email: cashierEmail.trim(),
+        amountPaisa,
+        receiptReference: cashierReceipt.trim(),
+      });
+      setCashierResult(res);
+      fetchWallet();
+    } catch (err: unknown) {
+      setCashierError(err instanceof Error ? err.message : "Failed to record cashier credit");
+    } finally {
+      setIsPostingCash(false);
+    }
   };
 
   return (
@@ -241,6 +304,128 @@ export function Wallet() {
                   </div>
                 </div>
               </div>
+
+              {/* JazzCash Online Top-Up Panel */}
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm space-y-4">
+                <div>
+                  <h2 className="text-lg font-bold text-[var(--color-navy)]">Top Up via JazzCash</h2>
+                  <p className="text-xs text-[var(--color-navy-soft)]">
+                    Initiate a signed JazzCash payment request. Your balance updates once the provider webhook is verified.
+                  </p>
+                </div>
+                <form onSubmit={handleInitiateTopUp} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                  <div className="flex-1 max-w-xs">
+                    <label htmlFor="jazzcash-amount" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                      Amount (PKR)
+                    </label>
+                    <input
+                      id="jazzcash-amount"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={topUpAmountPkr}
+                      onChange={(e) => setTopUpAmountPkr(e.target.value)}
+                      className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isInitiatingTopUp}
+                    className="rounded-lg bg-[var(--color-maroon)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-maroon-dark)] disabled:opacity-50 cursor-pointer"
+                  >
+                    {isInitiatingTopUp ? "Preparing..." : "Continue to JazzCash"}
+                  </button>
+                </form>
+
+                {topUpError && (
+                  <div role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-800">
+                    {topUpError}
+                  </div>
+                )}
+
+                {topUpInitiation && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 space-y-1">
+                    <p className="font-bold">JazzCash Checkout Request Ready</p>
+                    <p><strong>Tracking ID:</strong> <span className="font-mono">{topUpInitiation.trackingId}</span></p>
+                    <p><strong>Gateway URL:</strong> <span className="font-mono break-all">{topUpInitiation.checkoutUrl}</span></p>
+                  </div>
+                )}
+              </div>
+
+              {/* Cashier Desk Cash Top-Up (Visible only with explicit 'cashier' permission) */}
+              {isCashier && (
+                <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm space-y-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-[var(--color-navy)]">Cashier Desk Top-Up</h2>
+                    <p className="text-xs text-[var(--color-navy-soft)]">
+                      Record verified front-desk cash deposits using a unique cashier receipt reference.
+                    </p>
+                  </div>
+                  <form onSubmit={handleCashierTopUp} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                      <label htmlFor="cashier-email" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                        User Email
+                      </label>
+                      <input
+                        id="cashier-email"
+                        type="email"
+                        value={cashierEmail}
+                        onChange={(e) => setCashierEmail(e.target.value)}
+                        placeholder="student@giki.edu.pk"
+                        className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-navy)]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="cashier-amount" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                        Amount (PKR)
+                      </label>
+                      <input
+                        id="cashier-amount"
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={cashierAmountPkr}
+                        onChange={(e) => setCashierAmountPkr(e.target.value)}
+                        className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-navy)]"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="cashier-receipt" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                        Receipt Reference
+                      </label>
+                      <input
+                        id="cashier-receipt"
+                        type="text"
+                        value={cashierReceipt}
+                        onChange={(e) => setCashierReceipt(e.target.value)}
+                        placeholder="REC-2026-001"
+                        className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-mono text-[var(--color-navy)]"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <button
+                        type="submit"
+                        disabled={isPostingCash}
+                        className="rounded-lg bg-[var(--color-navy)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--color-maroon)] disabled:opacity-50 cursor-pointer"
+                      >
+                        {isPostingCash ? "Recording..." : "Record Cash Top-Up"}
+                      </button>
+                    </div>
+                  </form>
+                  {cashierError && (
+                    <div role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-800">
+                      {cashierError}
+                    </div>
+                  )}
+                  {cashierResult && (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 space-y-1">
+                      <p className="font-bold">Cashier Credit Recorded ({cashierResult.alreadyPosted ? "Idempotent Replay" : "New Entry"})</p>
+                      <p><strong>Transaction ID:</strong> <span className="font-mono">{cashierResult.transactionId}</span></p>
+                      <p><strong>Updated Balance:</strong> {formatPaisaToPKR(cashierResult.balancePaisa)}</p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Recent Activity Section */}
               <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm space-y-4">

@@ -13,9 +13,18 @@ import (
 
 // Config encapsulates runtime configuration for the sports complex application.
 type Config struct {
-	Port string
-	DB   DatabaseConfig
-	Auth AuthConfig
+	Port     string
+	DB       DatabaseConfig
+	Auth     AuthConfig
+	JazzCash JazzCashConfig
+}
+
+// JazzCashConfig encapsulates payment gateway adapter credentials and endpoint URL.
+type JazzCashConfig struct {
+	MerchantID    string
+	Password      string
+	IntegritySalt string
+	GatewayURL    string
 }
 
 // AuthConfig encapsulates HTTP session cookie, CSRF origin verification, and abuse control parameters.
@@ -105,6 +114,12 @@ func LoadFromEnv() (*Config, error) {
 			LoginRateWindow:    1 * time.Minute,
 			LoginMaxConcurrent: 4,
 			RequestTimeout:     5 * time.Second,
+		},
+		JazzCash: JazzCashConfig{
+			MerchantID:    getEnvOrDefault("JAZZCASH_MERCHANT_ID", "GIKI_SPORTS_SANDBOX"),
+			Password:      os.Getenv("JAZZCASH_PASSWORD"),
+			IntegritySalt: os.Getenv("JAZZCASH_INTEGRITY_SALT"),
+			GatewayURL:    getEnvOrDefault("JAZZCASH_GATEWAY_URL", "https://sandbox.jazzcash.com.pk/CustomerPortal/transactionmanagement/merchantform/"),
 		},
 	}
 
