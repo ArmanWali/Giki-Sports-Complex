@@ -72,7 +72,10 @@ jobs:
         run: go run ./cmd/migrate up
 
       - name: Run Test Suite (race detector + integration + coverage)
+        # pipefail: without it the step's exit code is tee's, so test failures were ignored.
+        shell: bash
         run: |
+          set -o pipefail
           go test -tags integration -race -count=1 -p 1 -timeout 15m \
             -coverprofile=coverage.out -covermode=atomic ./internal/... 2>&1 | tee test-output.txt
 
