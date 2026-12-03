@@ -112,12 +112,13 @@ func ApplyDemo(ctx context.Context, pool *pgxpool.Pool) (*SeedSummary, error) {
 // Idempotency & Conflict Strategy:
 // 1. Checks that required migration tables exist before proceeding.
 // 2. For each fixture facility:
-//    - Searches giki_sports.facilities for existing records matching ID OR Slug.
-//    - If no match: inserts facility and its schedules (inserted).
-//    - If matching BOTH ID and Slug: skips facility and skips schedules (skipped).
-//      Preserves administrator edits on facility fields and schedules without overwrite.
-//    - If matching ID with different Slug, or Slug with different ID: reports an actionable conflict error
-//      and aborts the entire transaction without partial inserts.
+//   - Searches giki_sports.facilities for existing records matching ID OR Slug.
+//   - If no match: inserts facility and its schedules (inserted).
+//   - If matching BOTH ID and Slug: skips facility and skips schedules (skipped).
+//     Preserves administrator edits on facility fields and schedules without overwrite.
+//   - If matching ID with different Slug, or Slug with different ID: reports an actionable conflict error
+//     and aborts the entire transaction without partial inserts.
+//
 // 3. Any error triggers transaction rollback.
 func ApplyFixtures(ctx context.Context, pool *pgxpool.Pool, fixtures []FacilityFixture) (*SeedSummary, error) {
 	tx, err := pool.Begin(ctx)

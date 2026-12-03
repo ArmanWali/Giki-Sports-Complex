@@ -63,9 +63,9 @@ type User struct {
 // designed exclusively for authentication and credential verification workflows.
 //
 // CREDENTIAL SAFETY GUARANTEES:
-// 1. PasswordHash is tagged with `json:"-"` so it is omitted if serialized to JSON.
-// 2. String() and GoString() mask the password hash with "[REDACTED]" to prevent
-//    credential leakage in standard fmt logging, stack traces, or debug statements.
+//  1. PasswordHash is tagged with `json:"-"` so it is omitted if serialized to JSON.
+//  2. String() and GoString() mask the password hash with "[REDACTED]" to prevent
+//     credential leakage in standard fmt logging, stack traces, or debug statements.
 type UserCredentials struct {
 	User         User
 	PasswordHash string `json:"-"`

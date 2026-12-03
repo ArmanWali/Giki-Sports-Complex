@@ -28,25 +28,25 @@ const (
 )
 
 var (
-	ErrInvalidStatus         = errors.New("invalid slot status")
-	ErrInvalidTimeRange      = errors.New("start time must be strictly before end time")
-	ErrNegativePrice         = errors.New("slot price cannot be negative")
-	ErrInconsistentHold      = errors.New("held slots require both holder ID and hold expiration timestamp")
-	ErrSlotNotFound          = errors.New("slot not found")
-	ErrSlotBooked            = errors.New("cannot modify a slot that is already booked")
-	ErrSlotConflict          = errors.New("slot is currently held by another user")
-	ErrSlotUnavailable       = errors.New("slot is not available for booking")
-	ErrHoldNotOwned          = errors.New("cannot release a hold owned by another user")
-	ErrHoldExpired           = errors.New("hold on slot has expired")
-	ErrNotSlotHolder         = errors.New("user does not have an active hold on this slot")
-	ErrIdempotencyConflict   = errors.New("idempotency key reused with mismatched parameters")
-	ErrBlankIdempotencyKey   = errors.New("idempotency key cannot be blank")
-	ErrFacilityNotFound      = errors.New("facility not found or inactive")
-	ErrInvalidDate           = errors.New("invalid date format, expected YYYY-MM-DD")
-	ErrInvalidSlotDuration   = errors.New("slot duration must be positive and evenly divide the operating window")
-	ErrInvalidOperatingHours = errors.New("start hour must be before end hour")
-	ErrBookingNotFound        = errors.New("booking not found")
-	ErrInvalidCheckInCode     = errors.New("invalid or empty check-in code")
+	ErrInvalidStatus                = errors.New("invalid slot status")
+	ErrInvalidTimeRange             = errors.New("start time must be strictly before end time")
+	ErrNegativePrice                = errors.New("slot price cannot be negative")
+	ErrInconsistentHold             = errors.New("held slots require both holder ID and hold expiration timestamp")
+	ErrSlotNotFound                 = errors.New("slot not found")
+	ErrSlotBooked                   = errors.New("cannot modify a slot that is already booked")
+	ErrSlotConflict                 = errors.New("slot is currently held by another user")
+	ErrSlotUnavailable              = errors.New("slot is not available for booking")
+	ErrHoldNotOwned                 = errors.New("cannot release a hold owned by another user")
+	ErrHoldExpired                  = errors.New("hold on slot has expired")
+	ErrNotSlotHolder                = errors.New("user does not have an active hold on this slot")
+	ErrIdempotencyConflict          = errors.New("idempotency key reused with mismatched parameters")
+	ErrBlankIdempotencyKey          = errors.New("idempotency key cannot be blank")
+	ErrFacilityNotFound             = errors.New("facility not found or inactive")
+	ErrInvalidDate                  = errors.New("invalid date format, expected YYYY-MM-DD")
+	ErrInvalidSlotDuration          = errors.New("slot duration must be positive and evenly divide the operating window")
+	ErrInvalidOperatingHours        = errors.New("start hour must be before end hour")
+	ErrBookingNotFound              = errors.New("booking not found")
+	ErrInvalidCheckInCode           = errors.New("invalid or empty check-in code")
 	ErrTicketAlreadyCheckedIn       = errors.New("ticket has already been checked in")
 	ErrBookingCancelled             = errors.New("cannot check in a cancelled booking")
 	ErrBookingAlreadyCancelled      = errors.New("booking is already cancelled")
@@ -130,20 +130,20 @@ func (s *Slot) Validate() error {
 
 // Booking represents a confirmed, funded court reservation contract (FR-03, QR-01, QR-03, QR-04).
 type Booking struct {
-	ID                 uuid.UUID     `json:"id"`
-	SlotID             uuid.UUID     `json:"slotId"`
-	UserID             uuid.UUID     `json:"userId"`
-	Status             BookingStatus `json:"status"`
-	FeePaisa           int64         `json:"feePaisa"`
-	IdempotencyKey     string        `json:"idempotencyKey"`
-	CheckInCode        string        `json:"checkInCode"`
-	DebitTransactionID *uuid.UUID    `json:"debitTransactionId,omitempty"`
-	RefundTransactionID *uuid.UUID   `json:"refundTransactionId,omitempty"`
-	CancelledAt        *time.Time    `json:"cancelledAt,omitempty"`
-	CancelledBy        *uuid.UUID    `json:"cancelledBy,omitempty"`
-	CancellationReason *string       `json:"cancellationReason,omitempty"`
-	CheckedInAt        *time.Time    `json:"checkedInAt,omitempty"`
-	CheckedInBy        *uuid.UUID    `json:"checkedInBy,omitempty"`
-	CreatedAt          time.Time     `json:"createdAt"`
-	UpdatedAt          time.Time     `json:"updatedAt"`
+	ID                  uuid.UUID     `json:"id"`
+	SlotID              uuid.UUID     `json:"slotId"`
+	UserID              uuid.UUID     `json:"userId"`
+	Status              BookingStatus `json:"status"`
+	FeePaisa            int64         `json:"feePaisa"`
+	IdempotencyKey      string        `json:"idempotencyKey"`
+	CheckInCode         string        `json:"checkInCode"`
+	DebitTransactionID  *uuid.UUID    `json:"debitTransactionId,omitempty"`
+	RefundTransactionID *uuid.UUID    `json:"refundTransactionId,omitempty"`
+	CancelledAt         *time.Time    `json:"cancelledAt,omitempty"`
+	CancelledBy         *uuid.UUID    `json:"cancelledBy,omitempty"`
+	CancellationReason  *string       `json:"cancellationReason,omitempty"`
+	CheckedInAt         *time.Time    `json:"checkedInAt,omitempty"`
+	CheckedInBy         *uuid.UUID    `json:"checkedInBy,omitempty"`
+	CreatedAt           time.Time     `json:"createdAt"`
+	UpdatedAt           time.Time     `json:"updatedAt"`
 }

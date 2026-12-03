@@ -30,4 +30,3 @@ var (
 	// ErrTransactionConflict is returned when a transaction with the same (type, reference_id) already exists but with conflicting transfer parameters (different sender, receiver, or amount).
 	ErrTransactionConflict = errors.New("transaction reference exists with conflicting transfer parameters")
 )
-

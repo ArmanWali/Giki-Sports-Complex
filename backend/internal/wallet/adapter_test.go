@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/google/uuid"
 	"giki-sports-backend/internal/wallet"
+	"github.com/google/uuid"
 )
 
 func TestAdapterPattern_JazzCashInitiation(t *testing.T) {

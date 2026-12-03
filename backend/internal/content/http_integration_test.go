@@ -42,15 +42,15 @@ func TestContentHTTP_Integration(t *testing.T) {
 	}
 
 	authCfg := config.AuthConfig{
-		CookieName:          "giki_session",
-		CookieSecure:        false,
-		CookiePath:          "/api",
-		CookieSameSite:      "Lax",
-		TrustedOrigins:      []string{"http://127.0.0.1:5173", "http://localhost:5173"},
-		LoginMaxConcurrent:  4,
-		RequestTimeout:      5 * time.Second,
-		LoginRateLimit:      50,
-		LoginRateWindow:     time.Minute,
+		CookieName:         "giki_session",
+		CookieSecure:       false,
+		CookiePath:         "/api",
+		CookieSameSite:     "Lax",
+		TrustedOrigins:     []string{"http://127.0.0.1:5173", "http://localhost:5173"},
+		LoginMaxConcurrent: 4,
+		RequestTimeout:     5 * time.Second,
+		LoginRateLimit:     50,
+		LoginRateWindow:    time.Minute,
 	}
 
 	authHandler := authentication.NewHandler(authService, authCfg)

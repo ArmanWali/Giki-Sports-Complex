@@ -253,4 +253,3 @@ func TestCreateScheduleInput_Validate(t *testing.T) {
 		}
 	})
 }
-

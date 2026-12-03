@@ -156,15 +156,15 @@ func TestFacilityScheduleUpdateHTTP_Integration(t *testing.T) {
 	}
 
 	authCfg := config.AuthConfig{
-		CookieName:          "giki_session",
-		CookieSecure:        false,
-		CookiePath:          "/api",
-		CookieSameSite:      "Lax",
-		TrustedOrigins:      []string{"http://127.0.0.1:5173", "http://localhost:5173"},
-		LoginMaxConcurrent:  4,
-		RequestTimeout:      5 * time.Second,
-		LoginRateLimit:      50,
-		LoginRateWindow:     time.Minute,
+		CookieName:         "giki_session",
+		CookieSecure:       false,
+		CookiePath:         "/api",
+		CookieSameSite:     "Lax",
+		TrustedOrigins:     []string{"http://127.0.0.1:5173", "http://localhost:5173"},
+		LoginMaxConcurrent: 4,
+		RequestTimeout:     5 * time.Second,
+		LoginRateLimit:     50,
+		LoginRateWindow:    time.Minute,
 	}
 
 	authHandler := authentication.NewHandler(authService, authCfg)
@@ -630,15 +630,15 @@ func TestFacilityScheduleUpdateHTTP_Integration(t *testing.T) {
 
 // TestFacilityScheduleDeleteHTTP_Integration exercises the complete protected DELETE endpoint
 // DELETE /api/facilities/:slug/schedules/:id against an isolated disposable database:
-// - Anonymous requests rejected (401).
-// - Student role rejected (403).
-// - Untrusted / missing Origin rejected (403).
-// - Wrong facility slug returns 404 and changes nothing.
-// - Forced audit failure returns generic 500, rolls back deletion, and window remains visible in public GET.
-// - Sports director deletion succeeds: returns empty HTTP 204 No Content, window disappears from public GET,
-//   and exactly 1 audit row is written with director user ID and deleted window values.
-// - Repeat DELETE returns 404 and does not add another audit row.
-// - Super Admin deletion succeeds: returns empty HTTP 204 No Content, window disappears, second audit row written.
+//   - Anonymous requests rejected (401).
+//   - Student role rejected (403).
+//   - Untrusted / missing Origin rejected (403).
+//   - Wrong facility slug returns 404 and changes nothing.
+//   - Forced audit failure returns generic 500, rolls back deletion, and window remains visible in public GET.
+//   - Sports director deletion succeeds: returns empty HTTP 204 No Content, window disappears from public GET,
+//     and exactly 1 audit row is written with director user ID and deleted window values.
+//   - Repeat DELETE returns 404 and does not add another audit row.
+//   - Super Admin deletion succeeds: returns empty HTTP 204 No Content, window disappears, second audit row written.
 func TestFacilityScheduleDeleteHTTP_Integration(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()
@@ -1138,14 +1138,14 @@ func TestFacilityScheduleDeleteHTTP_Integration(t *testing.T) {
 }
 
 // TestFacilityScheduleCreateHTTP_Integration verifies end-to-end HTTP creation of weekly schedule windows (Step 9B):
-// - Anonymous requests rejected with 401 Unauthorized.
-// - Untrusted / missing Origin rejected with 403 Forbidden.
-// - Student role rejected with 403 Forbidden.
-// - Sports director creation succeeds: returns HTTP 201 Created with ScheduleResponse shape,
-//   signed-out public GET shows the new window, and 1 matching schedule.create audit row is written.
-// - Super admin creation succeeds: returns HTTP 201 Created, second audit row written with super admin user ID.
-// - Duplicate window returns 409 Conflict and adds NO audit row.
-// - Forced audit failure returns generic 500, rolls back schedule insert, leaving NO new schedule in the database.
+//   - Anonymous requests rejected with 401 Unauthorized.
+//   - Untrusted / missing Origin rejected with 403 Forbidden.
+//   - Student role rejected with 403 Forbidden.
+//   - Sports director creation succeeds: returns HTTP 201 Created with ScheduleResponse shape,
+//     signed-out public GET shows the new window, and 1 matching schedule.create audit row is written.
+//   - Super admin creation succeeds: returns HTTP 201 Created, second audit row written with super admin user ID.
+//   - Duplicate window returns 409 Conflict and adds NO audit row.
+//   - Forced audit failure returns generic 500, rolls back schedule insert, leaving NO new schedule in the database.
 func TestFacilityScheduleCreateHTTP_Integration(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()

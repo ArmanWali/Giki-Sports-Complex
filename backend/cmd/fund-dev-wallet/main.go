@@ -113,4 +113,3 @@ func main() {
 	fmt.Printf("  Current Balance: PKR %.2f (%d paisa)\n", currentRupees, result.CurrentBalance)
 	fmt.Printf("  Status:          New double-entry transfer committed.\n")
 }
-

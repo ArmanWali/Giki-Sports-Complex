@@ -1518,6 +1518,3 @@ func TestContentRepository_ListDrafts(t *testing.T) {
 		t.Errorf("expected ErrInvalidKind for invalid kind, got: %v", err)
 	}
 }
-
-
-
