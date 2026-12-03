@@ -476,18 +476,18 @@ func (r *PostgresRepository) UpdateSchedule(ctx context.Context, facilitySlug st
 // within a single atomic PostgreSQL transaction. If either step fails, the entire transaction rolls back.
 //
 // Transaction Mechanics:
-// 1. Begins a transaction on the PostgreSQL pool.
-// 2. Selects the existing schedule row conditioned on BOTH schedule ID and facility slug,
-//    locking the schedule row with FOR UPDATE OF s to prevent concurrent conflicting writes and to capture
-//    the previous window parameters (dayOfWeek, startTime, endTime, audience) for the audit trail.
-// 3. Executes the schedule UPDATE, capturing the returned modified schedule.
-// 4. Marshals the audit details payload containing facilitySlug, facilityID, old_window, and new_window.
-// 5. Inserts an administrative audit log row into giki_sports.audit_logs capturing actorID,
-//    action 'schedule.update', target_type 'facility_schedule', target_id scheduleID, details, ip, userAgent,
-//    and status 'SUCCESS'.
-// 6. If the audit insert (or any preceding step) fails (e.g., actor foreign key violation), the deferred
-//    tx.Rollback() ensures the schedule update is completely rolled back, leaving the schedule unchanged.
-// 7. If both the update and audit insert succeed, tx.Commit() atomically commits both operations.
+//  1. Begins a transaction on the PostgreSQL pool.
+//  2. Selects the existing schedule row conditioned on BOTH schedule ID and facility slug,
+//     locking the schedule row with FOR UPDATE OF s to prevent concurrent conflicting writes and to capture
+//     the previous window parameters (dayOfWeek, startTime, endTime, audience) for the audit trail.
+//  3. Executes the schedule UPDATE, capturing the returned modified schedule.
+//  4. Marshals the audit details payload containing facilitySlug, facilityID, old_window, and new_window.
+//  5. Inserts an administrative audit log row into giki_sports.audit_logs capturing actorID,
+//     action 'schedule.update', target_type 'facility_schedule', target_id scheduleID, details, ip, userAgent,
+//     and status 'SUCCESS'.
+//  6. If the audit insert (or any preceding step) fails (e.g., actor foreign key violation), the deferred
+//     tx.Rollback() ensures the schedule update is completely rolled back, leaving the schedule unchanged.
+//  7. If both the update and audit insert succeed, tx.Commit() atomically commits both operations.
 func (r *PostgresRepository) UpdateScheduleWithAudit(
 	ctx context.Context,
 	facilitySlug string,
@@ -669,20 +669,20 @@ func (r *PostgresRepository) UpdateScheduleWithAudit(
 // recording a schedule.delete audit log entry within a single atomic PostgreSQL transaction (FR-09).
 //
 // Atomicity & Audit Guarantees:
-// 1. Begins a transaction on the PostgreSQL pool.
-// 2. Selects the existing schedule row conditioned on BOTH schedule ID and facility slug,
-//    locking the schedule row with FOR UPDATE OF s to verify facility ownership and to capture
-//    its previous window parameters (dayOfWeek, startTime, endTime, audience) before deletion.
-// 3. Executes DELETE FROM giki_sports.schedules WHERE id = $1.
-// 4. Marshals the audit details payload containing facility_slug, facility_id, and old_window.
-// 5. Inserts an administrative audit log row into giki_sports.audit_logs capturing actorID,
-//    action 'schedule.delete', target_type 'facility_schedule', target_id scheduleID, details, ip, userAgent,
-//    and status 'SUCCESS'.
-// 6. Because audit_logs.target_id has no foreign key constraint to schedules, the audit record remains
-//    permanently intact and readable even after the schedule row is removed.
-// 7. If the audit insert (or any preceding step) fails (e.g. actor foreign key violation), the deferred
-//    tx.Rollback() ensures the schedule row is NOT deleted, leaving the database state completely intact.
-// 8. Success is reported only after tx.Commit() atomically commits both the deletion and the audit log.
+//  1. Begins a transaction on the PostgreSQL pool.
+//  2. Selects the existing schedule row conditioned on BOTH schedule ID and facility slug,
+//     locking the schedule row with FOR UPDATE OF s to verify facility ownership and to capture
+//     its previous window parameters (dayOfWeek, startTime, endTime, audience) before deletion.
+//  3. Executes DELETE FROM giki_sports.schedules WHERE id = $1.
+//  4. Marshals the audit details payload containing facility_slug, facility_id, and old_window.
+//  5. Inserts an administrative audit log row into giki_sports.audit_logs capturing actorID,
+//     action 'schedule.delete', target_type 'facility_schedule', target_id scheduleID, details, ip, userAgent,
+//     and status 'SUCCESS'.
+//  6. Because audit_logs.target_id has no foreign key constraint to schedules, the audit record remains
+//     permanently intact and readable even after the schedule row is removed.
+//  7. If the audit insert (or any preceding step) fails (e.g. actor foreign key violation), the deferred
+//     tx.Rollback() ensures the schedule row is NOT deleted, leaving the database state completely intact.
+//  8. Success is reported only after tx.Commit() atomically commits both the deletion and the audit log.
 func (r *PostgresRepository) DeleteScheduleWithAudit(
 	ctx context.Context,
 	facilitySlug string,
@@ -815,19 +815,19 @@ func (r *PostgresRepository) DeleteScheduleWithAudit(
 // recording a schedule.create audit log entry within a single atomic PostgreSQL transaction (FR-09).
 //
 // Atomicity & Audit Guarantees:
-// 1. Validates input parameters (dayOfWeek 1-7, supported audience, start < end, 24:00:00 allowed only as end_time).
-// 2. Begins a transaction on the PostgreSQL pool.
-// 3. Resolves the facility ID by facility slug. If unknown or blank, returns &NotFoundError{Slug: facilitySlug}.
-// 4. Inserts the new schedule row, letting PostgreSQL generate a new UUID for id (gen_random_uuid()).
-//    If an exact duplicate window exists for the facility, returns &DuplicateScheduleError.
-// 5. Marshals the audit details payload containing facility_slug, facility_id, schedule_id, and saved_window.
-// 6. Inserts an administrative audit log row into giki_sports.audit_logs capturing actorID,
-//    action 'schedule.create', target_type 'facility_schedule', target_id scheduleID, details, ip, userAgent,
-//    and status 'SUCCESS'.
-// 7. If the audit insert (or any preceding step) fails (e.g. actor foreign key violation), the deferred
-//    tx.Rollback() ensures the schedule creation is completely rolled back, leaving the schedules table unchanged.
-// 8. The saved Schedule model is returned ONLY after tx.Commit() successfully commits both the schedule
-//    and the audit log.
+//  1. Validates input parameters (dayOfWeek 1-7, supported audience, start < end, 24:00:00 allowed only as end_time).
+//  2. Begins a transaction on the PostgreSQL pool.
+//  3. Resolves the facility ID by facility slug. If unknown or blank, returns &NotFoundError{Slug: facilitySlug}.
+//  4. Inserts the new schedule row, letting PostgreSQL generate a new UUID for id (gen_random_uuid()).
+//     If an exact duplicate window exists for the facility, returns &DuplicateScheduleError.
+//  5. Marshals the audit details payload containing facility_slug, facility_id, schedule_id, and saved_window.
+//  6. Inserts an administrative audit log row into giki_sports.audit_logs capturing actorID,
+//     action 'schedule.create', target_type 'facility_schedule', target_id scheduleID, details, ip, userAgent,
+//     and status 'SUCCESS'.
+//  7. If the audit insert (or any preceding step) fails (e.g. actor foreign key violation), the deferred
+//     tx.Rollback() ensures the schedule creation is completely rolled back, leaving the schedules table unchanged.
+//  8. The saved Schedule model is returned ONLY after tx.Commit() successfully commits both the schedule
+//     and the audit log.
 func (r *PostgresRepository) CreateScheduleWithAudit(
 	ctx context.Context,
 	facilitySlug string,

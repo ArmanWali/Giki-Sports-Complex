@@ -24,20 +24,20 @@ type FacilitySummaryDTO struct {
 
 // SlotsResponse represents the collection of slots for a facility on a specific business date.
 type SlotsResponse struct {
-	Date       string               `json:"date"`
-	FacilityID string               `json:"facilityId"`
-	Facility   *FacilitySummaryDTO  `json:"facility,omitempty"`
-	Slots      []SlotDTO            `json:"slots"`
+	Date       string              `json:"date"`
+	FacilityID string              `json:"facilityId"`
+	Facility   *FacilitySummaryDTO `json:"facility,omitempty"`
+	Slots      []SlotDTO           `json:"slots"`
 }
 
 // GenerateSlotsRequest provides parameters for bulk daily slot generation by sports administrators.
 type GenerateSlotsRequest struct {
 	FacilityID          string `json:"facilityId"`
-	Date                string `json:"date"` // Format: YYYY-MM-DD
-	StartHour           int    `json:"startHour"` // Default: 8 (08:00 PKT)
-	EndHour             int    `json:"endHour"`   // Default: 23 (23:00 PKT)
+	Date                string `json:"date"`                // Format: YYYY-MM-DD
+	StartHour           int    `json:"startHour"`           // Default: 8 (08:00 PKT)
+	EndHour             int    `json:"endHour"`             // Default: 23 (23:00 PKT)
 	SlotDurationMinutes int    `json:"slotDurationMinutes"` // Default: 60 minutes
-	PricePaisa          string `json:"pricePaisa"` // Paisa decimal string, e.g. "100000" (PKR 1,000.00)
+	PricePaisa          string `json:"pricePaisa"`          // Paisa decimal string, e.g. "100000" (PKR 1,000.00)
 }
 
 // GenerateSlotsResponse reports the outcome of a batch slot generation execution.

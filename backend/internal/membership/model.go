@@ -44,16 +44,16 @@ type GymMembershipPlan struct {
 }
 
 var (
-	ErrMembershipNotFound        = errors.New("membership not found")
-	ErrInvalidMembershipDates    = errors.New("invalid membership start or end time: start must precede end")
-	ErrInvalidPlanType           = errors.New("invalid membership plan type")
-	ErrInsufficientFunds         = errors.New("insufficient wallet balance for membership purchase")
-	ErrIdempotencyKeyRequired    = errors.New("idempotency key is required")
-	ErrDuplicatePurchase         = errors.New("duplicate membership purchase request")
-	ErrDatabase                  = errors.New("membership database error")
-	ErrInvalidPlanDuration       = errors.New("plan duration must be greater than zero days")
-	ErrNegativePlanFee           = errors.New("plan fee cannot be negative")
-	ErrPlanNotFound              = errors.New("gym membership plan not found")
+	ErrMembershipNotFound     = errors.New("membership not found")
+	ErrInvalidMembershipDates = errors.New("invalid membership start or end time: start must precede end")
+	ErrInvalidPlanType        = errors.New("invalid membership plan type")
+	ErrInsufficientFunds      = errors.New("insufficient wallet balance for membership purchase")
+	ErrIdempotencyKeyRequired = errors.New("idempotency key is required")
+	ErrDuplicatePurchase      = errors.New("duplicate membership purchase request")
+	ErrDatabase               = errors.New("membership database error")
+	ErrInvalidPlanDuration    = errors.New("plan duration must be greater than zero days")
+	ErrNegativePlanFee        = errors.New("plan fee cannot be negative")
+	ErrPlanNotFound           = errors.New("gym membership plan not found")
 )
 
 // Membership represents a 30-day gym pass belonging to a user.

@@ -96,4 +96,3 @@ func (c *TestClock) Advance(d time.Duration) {
 	defer c.mu.Unlock()
 	c.now = c.now.Add(d)
 }
-

@@ -150,4 +150,3 @@ func TestGetUserWallet_NilUserIDValidation(t *testing.T) {
 		t.Fatalf("expected ErrWalletNotFound for nil user history, got %v", err)
 	}
 }
-

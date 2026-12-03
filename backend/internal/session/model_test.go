@@ -71,4 +71,3 @@ func TestSession_TestClock(t *testing.T) {
 		t.Errorf("expected time after Advance %v, got %v", t2, clock.Now())
 	}
 }
-

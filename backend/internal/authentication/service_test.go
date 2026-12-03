@@ -194,10 +194,10 @@ func TestService_Login_Rejections_And_DummyVerification(t *testing.T) {
 	svc := authentication.NewServiceWithParams(userRepo, sessionRepo, "precomputed-dummy-hash", tokenGen, verifyFn)
 
 	tests := []struct {
-		name               string
-		email              string
-		password           string
-		expectDummyVerify  bool
+		name              string
+		email             string
+		password          string
+		expectDummyVerify bool
 	}{
 		{
 			name:              "Unknown user",

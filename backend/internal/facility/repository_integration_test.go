@@ -114,7 +114,6 @@ func dropDB(maintenanceDB *sql.DB, dbName string) error {
 	return err
 }
 
-
 // TestFacilityRepository_EmptyDatabase verifies return behavior when no facilities exist.
 func TestFacilityRepository_EmptyDatabase(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
@@ -913,10 +912,10 @@ func TestFacilityRepository_UpdateScheduleWithAudit_Success(t *testing.T) {
 }
 
 // TestFacilityRepository_UpdateScheduleWithAudit_RollbackOnAuditFailure verifies:
-// - Step 7C core requirement: when the audit insert fails (e.g. non-existent actor_id violating foreign key),
-//   the entire transaction is rolled back.
-// - The schedule row in giki_sports.schedules remains completely unchanged (timestamps and window untouched).
-// - Zero audit log entries are committed.
+//   - Step 7C core requirement: when the audit insert fails (e.g. non-existent actor_id violating foreign key),
+//     the entire transaction is rolled back.
+//   - The schedule row in giki_sports.schedules remains completely unchanged (timestamps and window untouched).
+//   - Zero audit log entries are committed.
 func TestFacilityRepository_UpdateScheduleWithAudit_RollbackOnAuditFailure(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()
@@ -1074,10 +1073,10 @@ func TestFacilityRepository_UpdateScheduleWithAudit_NotFound(t *testing.T) {
 }
 
 // TestFacilityRepository_DeleteScheduleWithAudit_Success verifies:
-// - Step 8A core requirement: single transaction deletes the selected schedule row and creates
-//   a matching 'schedule.delete' audit log entry capturing previous values.
-// - Only the selected schedule row is removed; other schedules belonging to the facility remain intact.
-// - The audit log entry remains fully intact and readable after the schedule row is gone.
+//   - Step 8A core requirement: single transaction deletes the selected schedule row and creates
+//     a matching 'schedule.delete' audit log entry capturing previous values.
+//   - Only the selected schedule row is removed; other schedules belonging to the facility remain intact.
+//   - The audit log entry remains fully intact and readable after the schedule row is gone.
 func TestFacilityRepository_DeleteScheduleWithAudit_Success(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()
@@ -1393,11 +1392,11 @@ func TestFacilityRepository_DeleteScheduleWithAudit_RollbackOnAuditFailure(t *te
 }
 
 // TestFacilityRepository_CreateScheduleWithAudit_Success verifies:
-// - Step 9A core requirement: create one weekly schedule window for a facility with an empty timetable.
-// - PostgreSQL generates a new schedule UUID and persists timestamps.
-// - Read-back through GetBySlug verifies the facility timetable contains the newly created schedule.
-// - Exactly one matching 'schedule.create' audit log entry is committed in the same transaction
-//   recording the actor, new schedule ID, facility context, and saved window values.
+//   - Step 9A core requirement: create one weekly schedule window for a facility with an empty timetable.
+//   - PostgreSQL generates a new schedule UUID and persists timestamps.
+//   - Read-back through GetBySlug verifies the facility timetable contains the newly created schedule.
+//   - Exactly one matching 'schedule.create' audit log entry is committed in the same transaction
+//     recording the actor, new schedule ID, facility context, and saved window values.
 func TestFacilityRepository_CreateScheduleWithAudit_Success(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()
@@ -1799,10 +1798,10 @@ func TestFacilityRepository_CreateScheduleWithAudit_InvalidInput(t *testing.T) {
 }
 
 // TestFacilityRepository_CreateScheduleWithAudit_DuplicateRejection verifies:
-// - Attempting to insert an exact duplicate window (same facility, day, start, end, audience)
-//   triggers uq_schedules_window and returns ErrDuplicateSchedule.
-// - Exactly 1 schedule remains in the database.
-// - Exactly 1 audit log remains (from initial successful creation).
+//   - Attempting to insert an exact duplicate window (same facility, day, start, end, audience)
+//     triggers uq_schedules_window and returns ErrDuplicateSchedule.
+//   - Exactly 1 schedule remains in the database.
+//   - Exactly 1 audit log remains (from initial successful creation).
 func TestFacilityRepository_CreateScheduleWithAudit_DuplicateRejection(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()
@@ -1862,10 +1861,10 @@ func TestFacilityRepository_CreateScheduleWithAudit_DuplicateRejection(t *testin
 }
 
 // TestFacilityRepository_CreateScheduleWithAudit_RollbackOnAuditFailure verifies:
-// - Step 9A core requirement: when audit insert fails (e.g. non-existent actor UUID violating foreign key),
-//   the entire transaction rolls back.
-// - Zero schedules are saved in giki_sports.schedules.
-// - Zero audit log entries are saved in giki_sports.audit_logs.
+//   - Step 9A core requirement: when audit insert fails (e.g. non-existent actor UUID violating foreign key),
+//     the entire transaction rolls back.
+//   - Zero schedules are saved in giki_sports.schedules.
+//   - Zero audit log entries are saved in giki_sports.audit_logs.
 func TestFacilityRepository_CreateScheduleWithAudit_RollbackOnAuditFailure(t *testing.T) {
 	pool, teardown := setupDisposableDB(t)
 	defer teardown()

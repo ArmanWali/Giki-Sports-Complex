@@ -366,11 +366,11 @@ func (e *DuplicateScheduleError) Is(target error) bool {
 // SupportedAudiences defines the allowable audience values for campus cohorts and GIKI varsity teams.
 var SupportedAudiences = map[string]struct{}{
 	// Campus Cohorts
-	"general":           {},
-	"student":           {},
-	"faculty":           {},
-	"women_only":        {},
-	"staff":             {},
+	"general":    {},
+	"student":    {},
+	"faculty":    {},
+	"women_only": {},
+	"staff":      {},
 	// GIKI Sports Teams & Dedicated Cohorts
 	"badminton_team":    {},
 	"basketball_boys":   {},

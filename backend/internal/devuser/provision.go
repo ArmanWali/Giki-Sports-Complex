@@ -304,4 +304,3 @@ func ProvisionUser(ctx context.Context, pool *pgxpool.Pool, email, displayName s
 		CreatedAt:     createdAt,
 	}, nil
 }
-
