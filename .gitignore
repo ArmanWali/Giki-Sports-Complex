@@ -36,3 +36,9 @@ Thumbs.db
 
 giki-wallet/
 commit_chunks.ps1
+
+# Test coverage outputs (published as CI artifacts instead)
+backend/coverage.out
+backend/coverage-summary.txt
+backend/test-output.txt
+frontend/coverage/

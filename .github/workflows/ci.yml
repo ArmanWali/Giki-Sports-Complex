@@ -2,17 +2,47 @@ name: GIKI Sports Complex CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'feature/**', 'fix/**', 'refactor/**', 'test/**', 'docs/**', 'ci/**' ]
   pull_request:
     branches: [ main ]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend-ci:
-    name: Backend Lint & Automated Unit Tests
+    name: Backend - vet, race-checked unit + integration tests, coverage
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+
+    # Disposable PostgreSQL so the `integration`-tagged suites (wallet ledger,
+    # padel checkout concurrency, failure injection, migrations) run on every push.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: giki_sports_complex
+          POSTGRES_USER: giki_sports_app
+          POSTGRES_PASSWORD: ci_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U giki_sports_app -d giki_sports_complex"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: giki_sports_complex
+      DB_USER: giki_sports_app
+      DB_PASSWORD: ci_only_password
+      DB_SSL_MODE: disable
+
     steps:
       - name: Checkout Code Repository
         uses: actions/checkout@v4
@@ -20,21 +50,59 @@ jobs:
       - name: Setup Go Runtime
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
-          check-latest: true
+          go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
 
       - name: Verify Go Module Dependencies
         run: go mod verify
 
-      - name: Static Analysis & Code Vetting (go vet)
-        run: go vet ./...
+      - name: Formatting Gate (gofmt)
+        run: |
+          unformatted=$(gofmt -l ./internal ./cmd)
+          if [ -n "$unformatted" ]; then
+            echo "::error::The following files are not gofmt-formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
 
-      - name: Run Backend Automated Test Suite
-        run: go test -v -count=1 ./internal/...
+      - name: Static Analysis (go vet)
+        run: go vet -tags integration ./...
+
+      - name: Apply Database Migrations
+        run: go run ./cmd/migrate up
+
+      - name: Run Test Suite (race detector + integration + coverage)
+        run: |
+          go test -tags integration -race -count=1 -p 1 -timeout 15m \
+            -coverprofile=coverage.out -covermode=atomic ./internal/... 2>&1 | tee test-output.txt
+
+      - name: Coverage Summary
+        if: always()
+        run: |
+          if [ -f coverage.out ]; then
+            go tool cover -func=coverage.out > coverage-summary.txt
+            total=$(tail -1 coverage-summary.txt | awk '{print $NF}')
+            {
+              echo "## Backend coverage: ${total}"
+              echo ''
+              echo '| Package | Coverage |'
+              echo '|---|---|'
+              grep -E '^ok ' test-output.txt | awk '{print "| " $2 " | " $5 " |"}'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Coverage Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: |
+            backend/coverage.out
+            backend/coverage-summary.txt
+            backend/test-output.txt
 
   frontend-ci:
-    name: Frontend Typecheck & Production Build
+    name: Frontend - typecheck, build, Vitest + coverage
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -55,3 +123,20 @@ jobs:
 
       - name: TypeScript Type Safety Check & Vite Production Build
         run: npm run build
+
+      - name: Run Vitest Suite with Coverage
+        run: npx vitest run --coverage --coverage.reporter=text --coverage.reporter=text-summary --coverage.reporter=json-summary
+
+      - name: Coverage Summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e "const t=require('./coverage/coverage-summary.json').total; console.log('## Frontend coverage\n\n| Metric | % |\n|---|---|\n' + ['statements','branches','functions','lines'].map(k=>'| '+k+' | '+t[k].pct+' |').join('\n'))" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Coverage Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
