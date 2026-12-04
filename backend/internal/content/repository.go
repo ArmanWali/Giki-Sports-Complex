@@ -11,6 +11,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"giki-sports-backend/internal/database"
 )
 
 // Repository defines read and write operations for content items and drafts.
@@ -199,7 +201,7 @@ func (r *PostgresRepository) CreateDraft(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin draft create transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "content.PostgresRepository.CreateDraft")
 
 	const insertDraftSQL = `
 		INSERT INTO giki_sports.content_items (
@@ -354,7 +356,7 @@ func (r *PostgresRepository) UpdateDraft(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin draft update transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "content.PostgresRepository.UpdateDraft")
 
 	// Execute UPDATE enforcing status = 'draft' in the write itself
 	const updateDraftSQL = `
@@ -453,7 +455,7 @@ func (r *PostgresRepository) PublishDraft(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin publish transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "content.PostgresRepository.PublishDraft")
 
 	// Step 1: Lock the target row and inspect the current version
 	const selectForUpdateSQL = `

@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"giki-sports-backend/internal/auth"
+	"giki-sports-backend/internal/database"
 	"giki-sports-backend/internal/user"
 )
 
@@ -204,7 +205,7 @@ func ProvisionUser(ctx context.Context, pool *pgxpool.Pool, email, displayName s
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "devuser.ProvisionUser")
 
 	// Step 1: Check if user already exists
 	var (
@@ -243,7 +244,7 @@ func ProvisionUser(ctx context.Context, pool *pgxpool.Pool, email, displayName s
 		}
 
 		// Rollback explicitly since no mutations were made
-		_ = tx.Rollback(ctx)
+		database.RollbackUnlessCommitted(ctx, tx, "devuser.ProvisionUser")
 
 		return &ProvisionResult{
 			UserID:        existingID,

@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"giki-sports-backend/internal/auth"
+	"giki-sports-backend/internal/database"
 )
 
 // Repository defines operations for PostgreSQL session persistence and atomic validation.
@@ -176,13 +177,7 @@ func (r *PostgresRepository) validateAndTouch(ctx context.Context, tokenHash str
 		}
 		return nil, fmt.Errorf("failed to begin session validation transaction: %w", err)
 	}
-	defer func() {
-		// Clean up any uncommitted transaction to release locks and return connections to the pool.
-		// A bounded background context ensures rollback succeeds even when request context was canceled.
-		rbCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		defer cancel()
-		_ = tx.Rollback(rbCtx)
-	}()
+	defer database.RollbackUnlessCommitted(ctx, tx, "session.PostgresRepository.validateAndTouch")
 
 	// 1. Find and lock the session row by token hash.
 	// FOR UPDATE OF s locks ONLY the session row s.

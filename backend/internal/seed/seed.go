@@ -8,6 +8,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"giki-sports-backend/internal/database"
 )
 
 // FacilityFixture defines a deterministic demonstration facility.
@@ -125,7 +127,7 @@ func ApplyFixtures(ctx context.Context, pool *pgxpool.Pool, fixtures []FacilityF
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin seed transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "seed.ApplyFixtures")
 
 	// Verify required tables exist
 	if err := VerifyRequiredSchema(ctx, tx); err != nil {

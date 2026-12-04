@@ -11,6 +11,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"giki-sports-backend/internal/database"
 )
 
 // Repository defines operations for sports facilities and their weekly schedules.
@@ -508,7 +510,7 @@ func (r *PostgresRepository) UpdateScheduleWithAudit(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin schedule update transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "facility.PostgresRepository.UpdateScheduleWithAudit")
 
 	// Step 1: Select existing schedule with FOR UPDATE OF s to capture previous window and verify facility ownership
 	const selectExistingSQL = `
@@ -702,7 +704,7 @@ func (r *PostgresRepository) DeleteScheduleWithAudit(
 	if err != nil {
 		return fmt.Errorf("failed to begin schedule delete transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "facility.PostgresRepository.DeleteScheduleWithAudit")
 
 	// Step 1: Select existing schedule with FOR UPDATE OF s to capture previous window and verify facility ownership
 	const selectExistingSQL = `
@@ -851,7 +853,7 @@ func (r *PostgresRepository) CreateScheduleWithAudit(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin schedule create transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "facility.PostgresRepository.CreateScheduleWithAudit")
 
 	// Step 1: Resolve the facility by slug
 	const selectFacilitySQL = `
@@ -1016,7 +1018,7 @@ func (r *PostgresRepository) CreateFacilityWithAudit(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin facility create transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "facility.PostgresRepository.CreateFacilityWithAudit")
 
 	const insertFacilitySQL = `
 		INSERT INTO giki_sports.facilities (
@@ -1169,7 +1171,7 @@ func (r *PostgresRepository) UpdateFacilityWithAudit(
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin facility update transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "facility.PostgresRepository.UpdateFacilityWithAudit")
 
 	// Step 1: Lock the facility row with FOR UPDATE
 	const selectExistingSQL = `
