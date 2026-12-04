@@ -1,14 +1,10 @@
 package facility
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
-	"mime"
-	"net/url"
 	"strings"
 	"time"
 
@@ -197,41 +193,10 @@ func (h *Handler) CreateFacility(c *fiber.Ctx) error {
 	c.Set("Cache-Control", "no-store")
 	c.Set("Pragma", "no-cache")
 
-	// 1. Content-Type Check: Require application/json
-	ct := c.Get("Content-Type")
-	mediaType, _, _ := mime.ParseMediaType(ct)
-	if mediaType != "application/json" {
-		return c.Status(fiber.StatusUnsupportedMediaType).JSON(ErrorResponse{
-			Error: "unsupported media type: Content-Type must be application/json",
-		})
-	}
-
-	// 2. Body Size Bound
-	body := c.Body()
-	if len(body) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "request body cannot be empty",
-		})
-	}
-	if len(body) > 8192 {
-		return c.Status(fiber.StatusRequestEntityTooLarge).JSON(ErrorResponse{
-			Error: "request body too large",
-		})
-	}
-
-	// 3. JSON Parsing with DisallowUnknownFields
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
+	// 1. Strict JSON body: Content-Type, size bound, unknown fields, single object
 	var req CreateFacilityRequest
-	if err := dec.Decode(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: fmt.Sprintf("malformed request payload: %v", err),
-		})
-	}
-	if dec.More() {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "malformed request payload: unexpected extra tokens after JSON object",
-		})
+	if rerr := decodeStrictJSON(c, maxFacilityBodyBytes, &req); rerr != nil {
+		return rerr.send(c)
 	}
 
 	// 4. Map to domain input
@@ -338,53 +303,15 @@ func (h *Handler) UpdateFacility(c *fiber.Ctx) error {
 	c.Set("Pragma", "no-cache")
 
 	// 1. Validate facility slug
-	rawSlug := c.Params("slug")
-	slug, err := url.PathUnescape(rawSlug)
-	if err != nil {
-		slug = rawSlug
-	}
-	slug = strings.TrimSpace(slug)
-	if slug == "" {
-		return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{
-			Error: "facility not found",
-		})
+	slug, rerr := slugParam(c)
+	if rerr != nil {
+		return rerr.send(c)
 	}
 
-	// 2. Content-Type Check: Require application/json
-	ct := c.Get("Content-Type")
-	mediaType, _, _ := mime.ParseMediaType(ct)
-	if mediaType != "application/json" {
-		return c.Status(fiber.StatusUnsupportedMediaType).JSON(ErrorResponse{
-			Error: "unsupported media type: Content-Type must be application/json",
-		})
-	}
-
-	// 3. Body Size Bound
-	body := c.Body()
-	if len(body) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "request body cannot be empty",
-		})
-	}
-	if len(body) > 8192 {
-		return c.Status(fiber.StatusRequestEntityTooLarge).JSON(ErrorResponse{
-			Error: "request body too large",
-		})
-	}
-
-	// 4. JSON Parsing
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
+	// 2. Strict JSON body: Content-Type, size bound, unknown fields, single object
 	var req UpdateFacilityRequest
-	if err := dec.Decode(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: fmt.Sprintf("malformed request payload: %v", err),
-		})
-	}
-	if dec.More() {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "malformed request payload: unexpected extra tokens after JSON object",
-		})
+	if rerr := decodeStrictJSON(c, maxFacilityBodyBytes, &req); rerr != nil {
+		return rerr.send(c)
 	}
 
 	// 5. Build domain input
@@ -401,43 +328,19 @@ func (h *Handler) UpdateFacility(c *fiber.Ctx) error {
 		if raw == "" {
 			clearStatusUntil = true
 		} else {
-			parsed, err := time.Parse(time.RFC3339, raw)
+			parsed, err := parseFlexibleTimestamp(raw)
 			if err != nil {
-				parsed, err = time.Parse("2006-01-02T15:04", raw)
-				if err != nil {
-					parsed, err = time.Parse("2006-01-02T15:04:05", raw)
-					if err != nil {
-						return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-							Error: fmt.Sprintf("invalid statusUntil timestamp: %v (expected ISO-8601 format)", err),
-						})
-					}
-				}
+				return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
+					Error: fmt.Sprintf("invalid statusUntil timestamp: %v (expected ISO-8601 format)", err),
+				})
 			}
 			statusUntil = &parsed
 		}
 	}
 
-	var statusNote *string
-	var clearStatusNote bool
-	if req.StatusNote != nil {
-		trimmed := strings.TrimSpace(*req.StatusNote)
-		if trimmed == "" {
-			clearStatusNote = true
-		} else {
-			statusNote = &trimmed
-		}
-	}
+	statusNote, clearStatusNote := optionalClearable(req.StatusNote)
 
-	var reservedFor *string
-	var clearReservedFor bool
-	if req.ReservedFor != nil {
-		trimmed := strings.TrimSpace(*req.ReservedFor)
-		if trimmed == "" {
-			clearReservedFor = true
-		} else {
-			reservedFor = &trimmed
-		}
-	}
+	reservedFor, clearReservedFor := optionalClearable(req.ReservedFor)
 
 	// If status is being set to active, clear any previous statusUntil and reservedFor unless explicitly specified
 	if opStatus != nil && *opStatus == StatusActive {
@@ -517,16 +420,9 @@ func (h *Handler) UpdateSchedule(c *fiber.Ctx) error {
 	c.Set("Pragma", "no-cache")
 
 	// 1. Validate facility slug
-	rawSlug := c.Params("slug")
-	slug, err := url.PathUnescape(rawSlug)
-	if err != nil {
-		slug = rawSlug
-	}
-	slug = strings.TrimSpace(slug)
-	if slug == "" {
-		return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{
-			Error: "facility not found",
-		})
+	slug, rerr := slugParam(c)
+	if rerr != nil {
+		return rerr.send(c)
 	}
 
 	// 2. Validate schedule UUID
@@ -538,41 +434,10 @@ func (h *Handler) UpdateSchedule(c *fiber.Ctx) error {
 		})
 	}
 
-	// 3. Content-Type Check: Require application/json
-	ct := c.Get("Content-Type")
-	mediaType, _, _ := mime.ParseMediaType(ct)
-	if mediaType != "application/json" {
-		return c.Status(fiber.StatusUnsupportedMediaType).JSON(ErrorResponse{
-			Error: "unsupported media type: Content-Type must be application/json",
-		})
-	}
-
-	// 4. Body Size Bound: Reject empty or payloads larger than 4KB
-	body := c.Body()
-	if len(body) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "request body cannot be empty",
-		})
-	}
-	if len(body) > 4096 {
-		return c.Status(fiber.StatusRequestEntityTooLarge).JSON(ErrorResponse{
-			Error: "request body too large",
-		})
-	}
-
-	// 5. JSON Parsing with DisallowUnknownFields to reject unexpected fields
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
+	// 3. Strict JSON body: Content-Type, size bound, unknown fields, single object
 	var req UpdateScheduleRequest
-	if err := dec.Decode(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: fmt.Sprintf("malformed request payload: %v", err),
-		})
-	}
-	if dec.More() {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "malformed request payload: unexpected extra tokens after JSON object",
-		})
+	if rerr := decodeStrictJSON(c, maxScheduleBodyBytes, &req); rerr != nil {
+		return rerr.send(c)
 	}
 
 	// 6. Map to domain input and validate contract rules
@@ -723,53 +588,15 @@ func (h *Handler) CreateSchedule(c *fiber.Ctx) error {
 	c.Set("Pragma", "no-cache")
 
 	// 1. Validate facility slug
-	rawSlug := c.Params("slug")
-	slug, err := url.PathUnescape(rawSlug)
-	if err != nil {
-		slug = rawSlug
-	}
-	slug = strings.TrimSpace(slug)
-	if slug == "" {
-		return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{
-			Error: "facility not found",
-		})
+	slug, rerr := slugParam(c)
+	if rerr != nil {
+		return rerr.send(c)
 	}
 
-	// 2. Content-Type Check: Require application/json
-	ct := c.Get("Content-Type")
-	mediaType, _, _ := mime.ParseMediaType(ct)
-	if mediaType != "application/json" {
-		return c.Status(fiber.StatusUnsupportedMediaType).JSON(ErrorResponse{
-			Error: "unsupported media type: Content-Type must be application/json",
-		})
-	}
-
-	// 3. Body Size Bound: Reject empty or payloads larger than 4KB
-	body := c.Body()
-	if len(body) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "request body cannot be empty",
-		})
-	}
-	if len(body) > 4096 {
-		return c.Status(fiber.StatusRequestEntityTooLarge).JSON(ErrorResponse{
-			Error: "request body too large",
-		})
-	}
-
-	// 4. JSON Parsing with DisallowUnknownFields to reject unexpected fields
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
+	// 2. Strict JSON body: Content-Type, size bound, unknown fields, single object
 	var req CreateScheduleRequest
-	if err := dec.Decode(&req); err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: fmt.Sprintf("malformed request payload: %v", err),
-		})
-	}
-	if dec.More() {
-		return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-			Error: "malformed request payload: unexpected extra tokens after JSON object",
-		})
+	if rerr := decodeStrictJSON(c, maxScheduleBodyBytes, &req); rerr != nil {
+		return rerr.send(c)
 	}
 
 	// 5. Map to domain input and validate contract rules
