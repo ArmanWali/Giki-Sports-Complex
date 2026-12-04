@@ -2,6 +2,7 @@ package padel
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
@@ -156,5 +157,41 @@ func TestHoldCleanerWorker_BackgroundTicker(t *testing.T) {
 
 	if !success {
 		t.Errorf("expected background cleaner ticker to release expired hold within deadline")
+	}
+}
+
+// TestHoldCleanerWorker_ConcurrentStartStopRestart hammers Start/Stop from many
+// goroutines across repeated restart cycles. It must be run with -race.
+// Regression test for M3 defect TE-DEF-03: Start() reassigned stopCh/doneCh
+// without holding stopMu, so a concurrent Stop() could observe a stale,
+// already-closed channel (data race / "close of closed channel" panic).
+func TestHoldCleanerWorker_ConcurrentStartStopRestart(t *testing.T) {
+	repo := newMockRepository()
+	worker := NewHoldCleanerWorkerWithClock(repo, staticClock{t: time.Now()}, CleanerConfig{
+		Interval:     time.Millisecond,
+		BatchTimeout: 10 * time.Millisecond,
+	}, nil)
+
+	const cycles = 50
+	const goroutines = 8
+	for c := 0; c < cycles; c++ {
+		var wg sync.WaitGroup
+		for g := 0; g < goroutines; g++ {
+			wg.Add(1)
+			go func(g int) {
+				defer wg.Done()
+				if g%2 == 0 {
+					worker.Start()
+				} else {
+					worker.Stop()
+				}
+			}(g)
+		}
+		wg.Wait()
+	}
+
+	worker.Stop()
+	if worker.IsRunning() {
+		t.Fatalf("expected worker to be stopped after final Stop()")
 	}
 }
