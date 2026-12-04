@@ -582,6 +582,19 @@ func TestHTTP_MembershipEndpoints_Integration(t *testing.T) {
 		t.Fatalf("expected initially inactive")
 	}
 
+	// 2b. EP-GYM-02 (M2 black-box design, first executed at M3): an unknown or
+	// unsupported plan must be rejected with 400 and must not create a membership.
+	for _, bad := range []string{`{"planType":"PADEL_PASS_7_DAY"}`, `{"plan":"gym-weekly"}`} {
+		reqBad := httptest.NewRequest(http.MethodPost, "/api/memberships/purchase", bytes.NewBufferString(bad))
+		reqBad.Header.Set("Content-Type", "application/json")
+		reqBad.Header.Set("Origin", "http://127.0.0.1:5173")
+		reqBad.AddCookie(&http.Cookie{Name: "giki_session", Value: studentToken})
+		resp, err = app.Test(reqBad)
+		if err != nil || resp.StatusCode != http.StatusBadRequest {
+			t.Fatalf("EP-GYM-02: expected 400 for unsupported plan %s, got %d (err=%v)", bad, resp.StatusCode, err)
+		}
+	}
+
 	// 3. POST /api/memberships/purchase with student session -> 200
 	purchasePayload := `{"planType":"STANDARD_30_DAY","idempotencyKey":"http-purchase-test-1"}`
 	reqPurchase := httptest.NewRequest(http.MethodPost, "/api/memberships/purchase", bytes.NewBufferString(purchasePayload))

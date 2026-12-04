@@ -281,3 +281,39 @@ func TestCalculateTermWithCustomDuration(t *testing.T) {
 		t.Fatalf("expected renewed duration to be 45 days, got %v", endRenew.Sub(startRenew))
 	}
 }
+
+// TestCalculateRenewalTermWithDuration_BasisPaths executes every basis path of the
+// M2 white-box CFG for CalculateRenewalTermWithDuration (V(G) = 4).
+// M3 finding TE-WB-01: the coverage profile showed basis Path 1 (duration <= 0 falls
+// back to PassDuration, validity.go:35) had never executed, although the M2 design
+// claimed it was covered by TestRenewal_WhenExpiredOrFirstPurchase.
+func TestCalculateRenewalTermWithDuration_BasisPaths(t *testing.T) {
+	renewal := time.Date(2026, 12, 3, 10, 30, 15, 999_000_000, time.UTC)
+	renewalTrunc := renewal.Truncate(time.Second)
+	active := renewalTrunc.Add(5 * 24 * time.Hour)
+	lapsed := renewalTrunc.Add(-10 * 24 * time.Hour)
+	custom := 45 * 24 * time.Hour
+
+	cases := []struct {
+		name      string
+		existing  *time.Time
+		duration  time.Duration
+		wantStart time.Time
+		wantEnd   time.Time
+	}{
+		{"Path 1a: zero duration defaults to 30 days, first purchase", nil, 0, renewalTrunc, renewalTrunc.Add(PassDuration)},
+		{"Path 1b: negative duration defaults to 30 days", nil, -time.Hour, renewalTrunc, renewalTrunc.Add(PassDuration)},
+		{"Path 2: first purchase with explicit duration", nil, custom, renewalTrunc, renewalTrunc.Add(custom)},
+		{"Path 3: lapsed pass restarts at renewal instant", &lapsed, custom, renewalTrunc, renewalTrunc.Add(custom)},
+		{"Path 4: active pass extends contiguously from old expiry", &active, custom, active, active.Add(custom)},
+		{"Boundary: expiry exactly at renewal instant is contiguous (not lapsed)", &renewalTrunc, custom, renewalTrunc, renewalTrunc.Add(custom)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			start, end := CalculateRenewalTermWithDuration(tc.existing, renewal, tc.duration)
+			if !start.Equal(tc.wantStart) || !end.Equal(tc.wantEnd) {
+				t.Fatalf("got [%s, %s), want [%s, %s)", start, end, tc.wantStart, tc.wantEnd)
+			}
+		})
+	}
+}
