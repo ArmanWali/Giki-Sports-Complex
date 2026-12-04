@@ -49,6 +49,13 @@ type LedgerRepository interface {
 // TransactionRepositoryFactory is the Abstract Factory interface supplying a compatible family
 // of transaction-bound repositories for atomic booking and financial settlement.
 // (SE-423 §6.1 Requirement: Creational Abstract Factory Pattern).
+//
+// Transaction contract (Fagan DEF-05 / CAPA-05): every repository returned by one
+// factory instance is bound to the SAME pgx.Tx owned by UnitOfWork.Execute. Writes
+// made through Bookings() and Ledger() therefore commit or roll back together, and
+// row locks taken by one (e.g. LockSlotForBooking) are held for the other. Callers
+// must not retain a factory or its repositories after the Execute callback returns:
+// the transaction is closed at that point.
 type TransactionRepositoryFactory interface {
 	Bookings() BookingRepository
 	Ledger() LedgerRepository
