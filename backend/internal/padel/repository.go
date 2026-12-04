@@ -602,11 +602,21 @@ func (r *PostgresRepository) VerifyTicket(ctx context.Context, checkInCode strin
 	}
 	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresRepository.VerifyTicket")
 
-	// 1. Lock the booking row with SELECT ... FOR UPDATE
-	var selectQuery string
-	var args []interface{}
-	if bookingID != nil && *bookingID != uuid.Nil {
-		selectQuery = `
+	// 1a. Code-only lookups: resolve the code to exactly one booking first.
+	// Check-in codes are 4-digit and NOT unique, so a bare "WHERE check_in_code = $1"
+	// with QueryRow would silently pick an arbitrary booking when codes collide
+	// (M3 audit finding AUD-02 / reopened CAPA-03). LIMIT 2 is enough to detect ambiguity.
+	if bookingID == nil || *bookingID == uuid.Nil {
+		resolved, err := resolveUniqueBookingByCode(ctx, tx, checkInCode)
+		if err != nil {
+			return nil, err
+		}
+		bookingID = &resolved
+	}
+
+	// 1b. Lock the (now uniquely identified) booking row with SELECT ... FOR UPDATE.
+	// The code is still matched so a wrong code + valid booking ID is rejected.
+	selectQuery := `
 			SELECT 
 				b.id,
 				b.slot_id,
@@ -629,33 +639,7 @@ func (r *PostgresRepository) VerifyTicket(ctx context.Context, checkInCode strin
 			WHERE b.check_in_code = $1 AND b.id = $2
 			FOR UPDATE OF b;
 		`
-		args = []interface{}{checkInCode, *bookingID}
-	} else {
-		selectQuery = `
-			SELECT 
-				b.id,
-				b.slot_id,
-				b.user_id,
-				b.status,
-				b.fee_paisa,
-				b.check_in_code,
-				b.checked_in_at,
-				b.checked_in_by,
-				s.facility_id,
-				s.start_time,
-				s.end_time,
-				f.name AS facility_name,
-				u.email AS user_email,
-				u.display_name AS user_name
-			FROM giki_sports.padel_bookings b
-			JOIN giki_sports.padel_slots s ON b.slot_id = s.id
-			JOIN giki_sports.facilities f ON s.facility_id = f.id
-			JOIN giki_sports.users u ON b.user_id = u.id
-			WHERE b.check_in_code = $1
-			FOR UPDATE OF b;
-		`
-		args = []interface{}{checkInCode}
-	}
+	args := []interface{}{checkInCode, *bookingID}
 
 	var bID, slotID, userID, facilityID uuid.UUID
 	var status, code, facilityName, userEmail, userName string
@@ -765,4 +749,40 @@ func (r *PostgresRepository) VerifyTicket(ctx context.Context, checkInCode strin
 		CheckedInAt:  now.UTC().Format(time.RFC3339),
 		CheckedInBy:  attendantID.String(),
 	}, nil
+}
+
+// resolveUniqueBookingByCode returns the single booking ID carrying checkInCode.
+// It returns ErrBookingNotFound for no match and ErrAmbiguousCheckInCode when more
+// than one booking shares the code, so the caller never guesses between bookings.
+func resolveUniqueBookingByCode(ctx context.Context, tx pgx.Tx, checkInCode string) (uuid.UUID, error) {
+	rows, err := tx.Query(ctx, `
+		SELECT id FROM giki_sports.padel_bookings
+		WHERE check_in_code = $1
+		LIMIT 2;
+	`, checkInCode)
+	if err != nil {
+		return uuid.Nil, fmt.Errorf("failed to resolve check-in code: %w", err)
+	}
+	defer rows.Close()
+
+	ids := make([]uuid.UUID, 0, 2)
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return uuid.Nil, fmt.Errorf("failed to scan booking id: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return uuid.Nil, fmt.Errorf("failed to iterate check-in code matches: %w", err)
+	}
+
+	switch len(ids) {
+	case 0:
+		return uuid.Nil, ErrBookingNotFound
+	case 1:
+		return ids[0], nil
+	default:
+		return uuid.Nil, ErrAmbiguousCheckInCode
+	}
 }

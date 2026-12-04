@@ -491,6 +491,10 @@ func (h *Handler) VerifyTicket(c *fiber.Ctx) error {
 			return c.Status(fiber.StatusConflict).JSON(ErrorResponse{
 				Error: "ticket has already been checked in",
 			})
+		case errors.Is(err, ErrAmbiguousCheckInCode):
+			return c.Status(fiber.StatusConflict).JSON(ErrorResponse{
+				Error: "check-in code matches multiple bookings; scan the ticket QR or enter the booking ID",
+			})
 		case errors.Is(err, ErrBookingCancelled):
 			return c.Status(fiber.StatusConflict).JSON(ErrorResponse{
 				Error: "cannot check in a cancelled booking",
