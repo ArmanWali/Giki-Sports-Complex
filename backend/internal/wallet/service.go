@@ -9,6 +9,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"giki-sports-backend/internal/database"
 )
 
 // queryable abstracts query operations for either *pgxpool.Pool or pgx.Tx.
@@ -124,9 +126,7 @@ func (s *Service) PostTransactionWithResult(ctx context.Context, params Transfer
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin database transaction: %w", err)
 	}
-	defer func() {
-		_ = tx.Rollback(ctx)
-	}()
+	defer database.RollbackUnlessCommitted(ctx, tx, "wallet.Service.PostTransactionWithResult")
 
 	res, err := s.PostTransactionTx(ctx, tx, params)
 	if err != nil {

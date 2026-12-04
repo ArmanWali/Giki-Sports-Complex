@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"giki-sports-backend/internal/database"
 	"giki-sports-backend/internal/wallet"
 )
 
@@ -479,9 +480,7 @@ func (u *PostgresUnitOfWork) Execute(ctx context.Context, fn func(factory Transa
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer func() {
-		_ = tx.Rollback(ctx)
-	}()
+	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresUnitOfWork.Execute")
 
 	factory := &postgresTransactionRepositoryFactory{
 		tx:        tx,

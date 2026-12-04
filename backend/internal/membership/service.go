@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"giki-sports-backend/internal/database"
 	"giki-sports-backend/internal/wallet"
 )
 
@@ -58,7 +59,7 @@ func (s *Service) PurchaseOrRenewPass(ctx context.Context, userID uuid.UUID, pla
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	defer database.RollbackUnlessCommitted(ctx, tx, "membership.Service.PurchaseOrRenewPass")
 
 	// 1. Idempotency replay check
 	existing, err := s.repo.GetMembershipByIdempotencyTx(ctx, tx, userID, trimmedKey)

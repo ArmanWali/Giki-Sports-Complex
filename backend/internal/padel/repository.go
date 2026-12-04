@@ -11,6 +11,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"giki-sports-backend/internal/database"
 )
 
 // Repository defines database operations for padel facilities and slots inventory.
@@ -230,7 +232,7 @@ func (r *PostgresRepository) BatchCreateSlots(ctx context.Context, slots []Slot)
 	if err != nil {
 		return 0, 0, fmt.Errorf("failed to begin batch slot insert transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresRepository.BatchCreateSlots")
 
 	const insertSQL = `
 		INSERT INTO giki_sports.padel_slots (
@@ -292,7 +294,7 @@ func (r *PostgresRepository) UpdateSlot(ctx context.Context, id uuid.UUID, price
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin update transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresRepository.UpdateSlot")
 
 	// Fetch current slot state with row lock
 	const selectSQL = `
@@ -398,7 +400,7 @@ func (r *PostgresRepository) HoldSlot(ctx context.Context, slotID uuid.UUID, use
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin hold transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresRepository.HoldSlot")
 
 	const selectSQL = `
 		SELECT 
@@ -505,7 +507,7 @@ func (r *PostgresRepository) ReleaseHold(ctx context.Context, slotID uuid.UUID, 
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin release hold transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresRepository.ReleaseHold")
 
 	const selectSQL = `
 		SELECT status, holder_id
@@ -598,7 +600,7 @@ func (r *PostgresRepository) VerifyTicket(ctx context.Context, checkInCode strin
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback(ctx)
+	defer database.RollbackUnlessCommitted(ctx, tx, "padel.PostgresRepository.VerifyTicket")
 
 	// 1. Lock the booking row with SELECT ... FOR UPDATE
 	var selectQuery string
