@@ -40,17 +40,17 @@ func (h *Handler) RegisterRoutes(router fiber.Router, requireAuth fiber.Handler)
 // GetMyWallet handles GET /api/wallet/me.
 //
 // Security & Invariants:
-// - Ownership check: User ID is extracted strictly from the authenticated principal in Fiber locals.
-//   Client-supplied query parameters, path variables, or headers (e.g. X-User-ID) are ignored.
-// - No administrative role is required; any authenticated user can read their own personal wallet.
-// - Cache-Control: no-store and Pragma: no-cache are set to prevent intermediate and browser caching.
-// - Bounded execution context protects against hanging queries.
-// - Strictly read-only: does not create a wallet or insert ledger records.
-// - Distinguishes "no wallet exists" (returns 200 with wallet: null, activity: []) from an existing wallet
-//   with zero balance (returns 200 with wallet: {status, currency, balancePaisa: "0"}, activity: []).
-// - Monetary amounts are serialized as decimal strings in integer paisa (e.g. "40000", "-5000") to prevent
-//   precision loss in JavaScript (which limits exact integers to 2^53 - 1).
-// - Privacy: Counterparty information, system balances, and internal reference IDs are not exposed.
+//   - Ownership check: User ID is extracted strictly from the authenticated principal in Fiber locals.
+//     Client-supplied query parameters, path variables, or headers (e.g. X-User-ID) are ignored.
+//   - No administrative role is required; any authenticated user can read their own personal wallet.
+//   - Cache-Control: no-store and Pragma: no-cache are set to prevent intermediate and browser caching.
+//   - Bounded execution context protects against hanging queries.
+//   - Strictly read-only: does not create a wallet or insert ledger records.
+//   - Distinguishes "no wallet exists" (returns 200 with wallet: null, activity: []) from an existing wallet
+//     with zero balance (returns 200 with wallet: {status, currency, balancePaisa: "0"}, activity: []).
+//   - Monetary amounts are serialized as decimal strings in integer paisa (e.g. "40000", "-5000") to prevent
+//     precision loss in JavaScript (which limits exact integers to 2^53 - 1).
+//   - Privacy: Counterparty information, system balances, and internal reference IDs are not exposed.
 //
 // CONCURRENCY SNAPSHOT CAVEAT:
 // Balance and recent activity are derived via independent database queries under Read Committed isolation.
@@ -148,4 +148,3 @@ func requestContext(c *fiber.Ctx, timeout time.Duration) (context.Context, conte
 	}
 	return context.WithTimeout(parent, timeout)
 }
-

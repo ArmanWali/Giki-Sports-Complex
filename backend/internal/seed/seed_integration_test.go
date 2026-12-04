@@ -196,8 +196,8 @@ func TestSeedDemo_FirstAndRepeatedExecution(t *testing.T) {
 }
 
 // TestSeedDemo_PreservesAdministratorEdits verifies:
-// - If an administrator modifies facility fields or schedules, a seed rerun
-//   does NOT overwrite the modifications or recreate original schedules.
+//   - If an administrator modifies facility fields or schedules, a seed rerun
+//     does NOT overwrite the modifications or recreate original schedules.
 func TestSeedDemo_PreservesAdministratorEdits(t *testing.T) {
 	pool, teardown := setupDisposableDB(t, true)
 	defer teardown()

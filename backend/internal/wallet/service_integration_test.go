@@ -1331,4 +1331,3 @@ func TestWalletService_OwnerScopedBalanceAndHistory(t *testing.T) {
 	}
 	t.Log("Verified: read operations are strictly side-effect free.")
 }
-

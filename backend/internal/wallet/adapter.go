@@ -59,10 +59,10 @@ type PaymentGateway interface {
 
 // JazzCashConfig holds integration credentials and secret keys for the JazzCash adapter.
 type JazzCashConfig struct {
-	MerchantID string
-	Password   string
+	MerchantID    string
+	Password      string
 	IntegritySalt string
-	GatewayURL string
+	GatewayURL    string
 }
 
 // JazzCashRawCallback represents the proprietary Adaptee payload format sent by JazzCash HTTP webhooks.

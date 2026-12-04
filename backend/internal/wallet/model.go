@@ -79,4 +79,3 @@ type WalletActivityItem struct {
 	Amount        int64     `json:"amount"` // Signed integer paisa (negative for debits, positive for credits)
 	CreatedAt     time.Time `json:"created_at"`
 }
-

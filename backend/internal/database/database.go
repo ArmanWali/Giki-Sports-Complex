@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
+	"giki-sports-backend/internal/config"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
-	"giki-sports-backend/internal/config"
 )
 
 // NewPool initializes and validates a PostgreSQL connection pool using pgxpool.
@@ -143,4 +143,3 @@ func NewSQLDB(ctx context.Context, cfg config.DatabaseConfig) (*sql.DB, error) {
 
 	return db, nil
 }
-

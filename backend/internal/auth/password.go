@@ -23,29 +23,29 @@ const (
 // These defensive limits ensure that stored or untrusted inputs cannot trigger
 // algorithmic denial-of-service, excessive memory allocation, or unbounded CPU consumption.
 const (
-	MaxPasswordLength    = 1024  // Maximum password length in bytes to bound hashing input
-	MaxEncodedHashLength = 512   // Maximum encoded hash string length to prevent parsing DoS
-	MinMemory            = 8192  // Minimum allowed memory: 8 MiB (8192 KiB)
+	MaxPasswordLength    = 1024   // Maximum password length in bytes to bound hashing input
+	MaxEncodedHashLength = 512    // Maximum encoded hash string length to prevent parsing DoS
+	MinMemory            = 8192   // Minimum allowed memory: 8 MiB (8192 KiB)
 	MaxMemory            = 262144 // Maximum allowed memory: 256 MiB (262144 KiB)
-	MinIterations        = 1     // Minimum allowed iterations (passes)
-	MaxIterations        = 10    // Maximum allowed iterations to bound CPU time
-	MinParallelism       = 1     // Minimum lanes/threads
-	MaxParallelism       = 16    // Maximum lanes/threads to bound thread overhead
-	MinSaltLength        = 16    // Minimum salt length: 16 bytes (128 bits)
-	MaxSaltLength        = 64    // Maximum salt length: 64 bytes
-	MinKeyLength         = 16    // Minimum key length: 16 bytes (128 bits)
-	MaxKeyLength         = 64    // Maximum key length: 64 bytes
+	MinIterations        = 1      // Minimum allowed iterations (passes)
+	MaxIterations        = 10     // Maximum allowed iterations to bound CPU time
+	MinParallelism       = 1      // Minimum lanes/threads
+	MaxParallelism       = 16     // Maximum lanes/threads to bound thread overhead
+	MinSaltLength        = 16     // Minimum salt length: 16 bytes (128 bits)
+	MaxSaltLength        = 64     // Maximum salt length: 64 bytes
+	MinKeyLength         = 16     // Minimum key length: 16 bytes (128 bits)
+	MaxKeyLength         = 64     // Maximum key length: 64 bytes
 )
 
 // Common authentication errors.
 var (
-	ErrInvalidHashFormat     = errors.New("auth: invalid encoded hash format")
-	ErrUnsupportedAlgorithm  = errors.New("auth: unsupported password hashing algorithm")
-	ErrUnsupportedVersion    = errors.New("auth: unsupported argon2 version")
-	ErrExcessiveParameters   = errors.New("auth: hash parameters exceed resource bounds")
-	ErrPasswordTooLong       = errors.New("auth: password exceeds maximum length of 1024 bytes")
-	ErrSaltGenerationFailed  = errors.New("auth: failed to generate cryptographically secure random salt")
-	ErrInvalidParams         = errors.New("auth: invalid hashing parameters")
+	ErrInvalidHashFormat    = errors.New("auth: invalid encoded hash format")
+	ErrUnsupportedAlgorithm = errors.New("auth: unsupported password hashing algorithm")
+	ErrUnsupportedVersion   = errors.New("auth: unsupported argon2 version")
+	ErrExcessiveParameters  = errors.New("auth: hash parameters exceed resource bounds")
+	ErrPasswordTooLong      = errors.New("auth: password exceeds maximum length of 1024 bytes")
+	ErrSaltGenerationFailed = errors.New("auth: failed to generate cryptographically secure random salt")
+	ErrInvalidParams        = errors.New("auth: invalid hashing parameters")
 )
 
 // Params defines the configuration parameters for Argon2id key derivation.

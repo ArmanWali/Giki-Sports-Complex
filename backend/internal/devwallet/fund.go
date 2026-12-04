@@ -45,22 +45,22 @@ type FundResult struct {
 // FundDevWallet provisions and funds one existing demo user's Sports wallet with synthetic test credit.
 //
 // Operational Lifecycle & Guarantees:
-// 1. Preset Verification: Maps preset ('student' or 'director') to its designated synthetic example.test email.
-// 2. User Existence Guard: Queries giki_sports.users. Fails clearly if the user is missing or inactive. Never creates users.
-// 3. Wallet Idempotency: Finds or creates the user's personal wallet and the dedicated test clearing wallet.
-//    Reuses existing accounts without changing their status, ownership, or currency.
-//    Handles concurrent creation safely through ON CONFLICT DO NOTHING.
-// 4. Double-Entry Posting: Posts fixed synthetic credit (50,000 paisa = PKR 500.00) via wallet.Service.PostTransaction.
-//    Sender: dedicated test clearing account (SYS_LIABILITY).
-//    Receiver: user's personal wallet (PERSONAL).
-//    Type: DEV_TEST_CREDIT.
-//    ReferenceID: stable reference tied to the user ID (DEV_CREDIT_<user.ID>).
-//    Never inserts ledger entries directly.
-// 5. Replay Protection: Rerunning returns the original transaction ID without adding duplicate funds,
-//    even if the user has already spent some of the credit.
-// 6. Decoupled Transaction Isolation: Account provisioning and PostTransaction are intentionally NOT wrapped
-//    in an outer database transaction. PostTransaction manages its own atomic pgx.Tx with row locks.
-//    If wallet creation succeeds but posting fails, wallets remain safely intact and ready for retry.
+//  1. Preset Verification: Maps preset ('student' or 'director') to its designated synthetic example.test email.
+//  2. User Existence Guard: Queries giki_sports.users. Fails clearly if the user is missing or inactive. Never creates users.
+//  3. Wallet Idempotency: Finds or creates the user's personal wallet and the dedicated test clearing wallet.
+//     Reuses existing accounts without changing their status, ownership, or currency.
+//     Handles concurrent creation safely through ON CONFLICT DO NOTHING.
+//  4. Double-Entry Posting: Posts fixed synthetic credit (50,000 paisa = PKR 500.00) via wallet.Service.PostTransaction.
+//     Sender: dedicated test clearing account (SYS_LIABILITY).
+//     Receiver: user's personal wallet (PERSONAL).
+//     Type: DEV_TEST_CREDIT.
+//     ReferenceID: stable reference tied to the user ID (DEV_CREDIT_<user.ID>).
+//     Never inserts ledger entries directly.
+//  5. Replay Protection: Rerunning returns the original transaction ID without adding duplicate funds,
+//     even if the user has already spent some of the credit.
+//  6. Decoupled Transaction Isolation: Account provisioning and PostTransaction are intentionally NOT wrapped
+//     in an outer database transaction. PostTransaction manages its own atomic pgx.Tx with row locks.
+//     If wallet creation succeeds but posting fails, wallets remain safely intact and ready for retry.
 func FundDevWallet(ctx context.Context, pool *pgxpool.Pool, preset devuser.Preset) (*FundResult, error) {
 	presetDef, err := devuser.GetPreset(string(preset))
 	if err != nil {

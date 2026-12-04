@@ -159,10 +159,10 @@ func TestValidateTarget(t *testing.T) {
 			wantErrText: "target database \"postgres\" is not permitted",
 		},
 		{
-			name:        "custom allowedDBs list matched",
-			host:        "127.0.0.1",
-			dbName:      "custom_disposable_db",
-			allowedDBs:  []string{"custom_disposable_db"},
+			name:       "custom allowedDBs list matched",
+			host:       "127.0.0.1",
+			dbName:     "custom_disposable_db",
+			allowedDBs: []string{"custom_disposable_db"},
 		},
 		{
 			name:        "custom allowedDBs list unmatched rejected",
@@ -277,4 +277,3 @@ func TestReadPasswordInteractive(t *testing.T) {
 		}
 	})
 }
-

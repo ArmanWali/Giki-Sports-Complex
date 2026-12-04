@@ -3018,6 +3018,3 @@ func TestMigrationIntegration_GymMembershipLifecycle(t *testing.T) {
 	}
 	t.Log("Verified: migration 8 reapplied cleanly, restoring gym_memberships at version 8.")
 }
-
-
-
