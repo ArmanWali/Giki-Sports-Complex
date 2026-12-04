@@ -2,6 +2,8 @@ package padel
 
 import (
 	"context"
+	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -193,5 +195,72 @@ func TestHoldCleanerWorker_ConcurrentStartStopRestart(t *testing.T) {
 	worker.Stop()
 	if worker.IsRunning() {
 		t.Fatalf("expected worker to be stopped after final Stop()")
+	}
+}
+
+// flakyCleanRepo injects a failure into the first `failures` cleanup sweeps
+// (e.g. DB connection reset), then delegates to the real mock.
+type flakyCleanRepo struct {
+	*mockRepository
+	mu       sync.Mutex
+	failures int
+	calls    int
+}
+
+func (f *flakyCleanRepo) CleanExpiredHolds(ctx context.Context, now time.Time) (int64, error) {
+	f.mu.Lock()
+	f.calls++
+	fail := f.calls <= f.failures
+	f.mu.Unlock()
+	if fail {
+		return 0, errors.New("injected: connection reset by peer")
+	}
+	return f.mockRepository.CleanExpiredHolds(ctx, now)
+}
+
+// TestHoldCleanerWorker_SurvivesSweepFailures_InjectedFailure: a transient
+// database failure during a background sweep must be logged and must NOT kill
+// the worker goroutine; the next tick must still release expired holds.
+// (M3 concurrency robustness, injected failure scenario FI-03.)
+func TestHoldCleanerWorker_SurvivesSweepFailures_InjectedFailure(t *testing.T) {
+	base := newMockRepository()
+	now := time.Date(2026, 12, 3, 10, 0, 0, 0, time.UTC)
+	expired := now.Add(-time.Minute)
+	holder := uuid.New()
+	slotID := uuid.New()
+	base.slots[slotID] = Slot{ID: slotID, FacilityID: uuid.New(), StartTime: now.Add(time.Hour), EndTime: now.Add(2 * time.Hour),
+		Status: SlotStatusHeld, HolderID: &holder, HoldExpiresAt: &expired, PricePaisa: 100000}
+
+	repo := &flakyCleanRepo{mockRepository: base, failures: 3}
+
+	var logMu sync.Mutex
+	var warnings int
+	logger := func(format string, args ...any) {
+		logMu.Lock()
+		defer logMu.Unlock()
+		if strings.HasPrefix(format, "[WARN]") {
+			warnings++
+		}
+	}
+
+	worker := NewHoldCleanerWorkerWithClock(repo, staticClock{t: now}, CleanerConfig{Interval: 5 * time.Millisecond, BatchTimeout: 50 * time.Millisecond}, logger)
+	worker.Start()
+	defer worker.Stop()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) && base.slot(slotID).Status != SlotStatusAvailable {
+		time.Sleep(5 * time.Millisecond)
+	}
+
+	if got := base.slot(slotID).Status; got != SlotStatusAvailable {
+		t.Fatalf("worker did not recover after injected failures: slot status %s", got)
+	}
+	if !worker.IsRunning() {
+		t.Fatal("worker goroutine stopped after a failed sweep")
+	}
+	logMu.Lock()
+	defer logMu.Unlock()
+	if warnings < 3 {
+		t.Fatalf("expected each injected failure to be logged as [WARN], got %d warnings", warnings)
 	}
 }
