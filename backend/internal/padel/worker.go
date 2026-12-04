@@ -86,13 +86,23 @@ func (w *HoldCleanerWorker) IsRunning() bool {
 
 // Start launches the cleaner background goroutine.
 // Calling Start on an already running worker is a no-op.
+//
+// Start and Stop are serialised by stopMu so the stopCh/doneCh pair is never
+// replaced while a concurrent Stop() is closing or waiting on it (M3 defect
+// TE-DEF-03). The loop goroutine receives its own copies of the channels, so
+// it never reads struct fields that a later restart rewrites.
 func (w *HoldCleanerWorker) Start() {
+	w.stopMu.Lock()
+	defer w.stopMu.Unlock()
+
 	if !w.running.CompareAndSwap(false, true) {
 		return // already running
 	}
-	w.stopCh = make(chan struct{})
-	w.doneCh = make(chan struct{})
-	go w.loop()
+	stopCh := make(chan struct{})
+	doneCh := make(chan struct{})
+	w.stopCh = stopCh
+	w.doneCh = doneCh
+	go w.loop(stopCh, doneCh)
 }
 
 // Stop signals the background cleaner to terminate and blocks until the loop has exited.
@@ -119,14 +129,14 @@ func (w *HoldCleanerWorker) RunOnce(ctx context.Context) (int64, error) {
 	return cleaned, nil
 }
 
-func (w *HoldCleanerWorker) loop() {
-	defer close(w.doneCh)
+func (w *HoldCleanerWorker) loop(stopCh <-chan struct{}, doneCh chan<- struct{}) {
+	defer close(doneCh)
 	ticker := time.NewTicker(w.cfg.Interval)
 	defer ticker.Stop()
 
 	for {
 		select {
-		case <-w.stopCh:
+		case <-stopCh:
 			return
 		case <-ticker.C:
 			ctx, cancel := context.WithTimeout(context.Background(), w.cfg.BatchTimeout)
