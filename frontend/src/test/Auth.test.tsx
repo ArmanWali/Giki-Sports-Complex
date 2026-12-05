@@ -423,4 +423,32 @@ describe("Frontend Authentication Flow", () => {
       expect(screen.queryByText("Student (Dev)")).not.toBeInTheDocument();
     });
   });
+
+  // -------------------------------------------------------------------------
+  // 11. Non-Error Fallbacks on Session Check & Logout
+  // -------------------------------------------------------------------------
+  it("falls back to generic messages when checkSession or logout throws non-Error values", async () => {
+    vi.mocked(api.me)
+      .mockRejectedValueOnce("network-down")
+      .mockResolvedValueOnce(mockStudentUser);
+    vi.mocked(api.logout).mockRejectedValueOnce("logout-failed");
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AuthProvider>
+          <Navbar />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Session check failed")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("Student (Dev)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
+    expect(
+      await screen.findByText("Sign out failed: Failed to sign out from server.")
+    ).toBeInTheDocument();
+  });
 });
