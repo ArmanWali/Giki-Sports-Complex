@@ -49,7 +49,7 @@ The GIKI Sports Complex system is a **modular monolith** backed by **Go (Fiber v
 - **Backend (Go `go test -tags integration -race -count=1 -p 1 -covermode=atomic ./internal/...`):**
   - **14 packages**, **293 test functions + 403 subtests = 696 tests**, **696 passed / 0 failed** (see `docs/evidence/m3/backend-test-summary.txt`).
   - **Core business logic (9 domain packages): 73.3% (2539/3463 statements)** — exceeds the ≥ 60% requirement by +13.3 percentage points.
-  - Per-package breakdown: `authentication` 90.5%, `auth` 87.6%, `user` 87.5%, `session` 80.6%, `content` 78.9%, `padel` 76.4%, `facility` 67.2%, `wallet` 67.2%, `membership` 56.7%.
+  - Per-package breakdown: `authentication` 90.5%, `auth` 87.6%, `user` 87.5%, `session` 80.6%, `content` 78.9%, `padel` 76.4%, `membership` **69.9%** (closed `OPEN-02` from 56.7% via `handler_test.go`), `facility` 67.2%, `wallet` 67.2%.
 - **Frontend (Vitest + `@vitest/coverage-v8`):**
   - **15 test files**, **231 tests**, **231 passed / 0 failed**.
   - **Statements: 80.96% (7062/8722)** · **Branches: 80.93% (1320/1631)** · **Functions: 58.13% (175/301)** · **Lines: 80.96%**.

@@ -74,7 +74,7 @@ Full data and collection commands are in `docs/m3-gqm-measurement-program.md`.
 - **Goal G1:** Analyze the backend verification process to evaluate and improve its ability to detect concurrency and data-integrity defects before release from the viewpoint of the SQA team.
 - **Q1 (Core logic exercised by CI):**
   - `M1.1` Core statement coverage seen by CI: **41.4% (M2)** → **73.3% (M3)** (+31.9 pp, driven by enabling `integration` tests in CI).
-  - `M1.2` Weakest core package: `user` 6.9% (M2) → `membership` **56.7% (M3)**.
+  - `M1.2` Weakest core package: `user` 6.9% (M2) → `facility` / `wallet` **67.2% (M3)** (`membership` raised 56.7% → **69.9%** via `handler_test.go`).
   - `M1.3` Share of backend tests run by CI: **60.1% (167/278)** → **100% (293/293+)**.
   - `M1.4` Frontend tests run by CI: **0** → **231/231 (80.96% stmts)**.
 - **Q2 (Defect-finding effectiveness):**

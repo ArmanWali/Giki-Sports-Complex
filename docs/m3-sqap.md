@@ -93,7 +93,7 @@ case traces to a requirement ID in `docs/m3-rtm-v3.md`.
 | Backend core business logic (9 domain packages) | 73.3% (2539/3463 statements) | ≥ 60%: met |
 | Backend, all internal packages | 73.4% | n/a |
 | Frontend statements / branches | 80.96% / 80.93% | n/a |
-| Weakest core package | `membership` 56.7% | Below 60% on its own; tracked as OPEN-02 |
+| Weakest core package | `facility` / `wallet` 67.2% (`membership` raised 56.7% → 69.9%) | All core packages ≥ 60% |
 
 ### 7.4 Test effectiveness
 
@@ -106,7 +106,7 @@ FI-01…FI-04 (AB/BA deadlock, client cancel, database outage, worker sweep fail
 | ID | Item | Disposition |
 |---|---|---|
 | OPEN-01 | FR-05 cashier top-up has no HTTP endpoint or UI | **Closed (merged in PR #16 `e07cacb`, verified in CI):** `00014_create_user_permissions.sql`, `RequirePermission(user.PermissionCashier)`, `POST /api/wallet/top-up/cash` (with `wallet.cashier_topup` audit log), JazzCash initiation/webhook endpoints, and `Wallet.tsx` UI verified by `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, and `Wallet.test.tsx` (commits `94b925b`–`0b39d5b`, CI runs `47520130660`, `47524176592`) |
-| OPEN-02 | `membership` coverage 56.7% | Handler unit tests (owner: Arman) |
+| OPEN-02 | `membership` coverage 56.7% | **Closed:** `backend/internal/membership/handler_test.go` raised `membership` coverage to **69.9%** (all core packages now ≥ 60%) |
 
 ---
 
