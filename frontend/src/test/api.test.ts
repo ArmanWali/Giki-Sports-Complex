@@ -418,7 +418,7 @@ describe("API Client wallet & membership endpoints", () => {
       );
 
     const me = await api.getMyWallet();
-    expect(me.wallet.balancePaisa).toBe("150000");
+    expect(me.wallet?.balancePaisa).toBe("150000");
 
     await api.initiateJazzCashTopUp(1000, "https://giki.test/cb");
     expect(fetchMock).toHaveBeenNthCalledWith(
@@ -431,9 +431,9 @@ describe("API Client wallet & membership endpoints", () => {
     );
 
     await api.cashierCashTopUp({
-      targetEmail: "u2023050@giki.edu.pk",
-      amountPkr: 1000,
-      receiptNumber: "RCP-101",
+      email: "u2023050@giki.edu.pk",
+      amountPaisa: "100000",
+      receiptReference: "RCP-101",
     });
     expect(fetchMock).toHaveBeenNthCalledWith(
       3,
@@ -475,7 +475,7 @@ describe("API Client wallet & membership endpoints", () => {
     await api.getGymMembershipPlan();
     expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/membership/plan", expect.any(Object));
 
-    await api.updateGymMembershipPlan({ pricePaisa: "350000", durationDays: 30 });
+    await api.updateGymMembershipPlan({ pricePaisa: 350000, durationDays: 30 });
     expect(fetchMock).toHaveBeenNthCalledWith(
       5,
       "/api/admin/membership/plan",
