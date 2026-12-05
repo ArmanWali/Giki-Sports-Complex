@@ -13,11 +13,11 @@ All figures below are copied from tool output in `docs/evidence/m3/`. None are e
 | Suite | Executed | Pass | Fail | Skip | Evidence |
 |---|---|---|---|---|---|
 | Backend: 14 packages, unit + PostgreSQL integration, race detector on | 293 test functions + 403 subtests = **696** | **696** | 0 | 0 | `backend-test-summary.txt` |
-| Frontend: 13 files (React Testing Library, jsdom) | **213** | **213** | 0 | 0 | `frontend-test-and-coverage.txt` |
+| Frontend: 15 files (React Testing Library, jsdom) | **231** | **231** | 0 | 0 | `frontend-test-and-coverage.txt` |
 
 **Change from M2:** M2's CI executed only the 167 backend test functions that lack the
 `integration` build tag, i.e. **60% of the 278 that existed**. It ran no frontend tests and no race
-detector. The final pipeline runs all 293 backend test functions and all 213 frontend tests on
+detector. The final pipeline runs all 293+ backend test functions and all 231 frontend tests on
 every push.
 
 ### 1.1 Failures found during M3 execution and their corrective actions
@@ -101,7 +101,7 @@ first item for further test work. It does not affect the ≥ 60% aggregate requi
 
 ### 4.2 Frontend
 
-Statements **79.06%** (6762/8552) · Branches **80.26%** · Functions 57.53% · Lines 79.06%.
+Statements **80.96%** (7062/8722) · Branches **80.93%** (1320/1631) · Functions **58.13%** (175/301) · Lines **80.96%** (7062/8722).
 
 ### 4.3 Test effectiveness, beyond the percentage
 
@@ -145,6 +145,10 @@ Evidence that they detect real faults:
 | 3 | PR #15 (`fix/padel-contracts-and-legacy-routes`) | `5f76df9` | **failure** (`chk_padel_bookings_updated_after_created` from `.Truncate(time.Second)`) | success | [run 47520123154](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520123154) |
 | 4 | PR #15 (`fix/padel-contracts-and-legacy-routes`) | `dc8ef03` | **success** (reverted `.Truncate(time.Second)`) | success | [run 47520514298](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520514298) |
 | 5 | PR #16 (`feat/wallet-cashier-rbac-and-jazzcash`) | `0b39d5b` | **success** (`-race -tags integration`, Postgres 17) | success | [run 47520130660](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520130660) |
+| 6 | `test/content-image-urls` (`CON-T1`/`CON-T2`) | `dc80a23` | **success** | success | [run 47514961175](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47514961175) |
+| 7 | push `main` (`FE-T1`) | `d29166c` | **success** | success | [run 47515099510](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47515099510) |
+| 8 | PR #16 (`feat/wallet-cashier-rbac-and-jazzcash` final) | `220c2b7` | **success** | success | [run 47520816159](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520816159) |
+| 9 | push `main` (PR #16 merge) | `e07cacb` | **success** | success | [run 47524176592](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47524176592) |
 
 Download each run's `backend-coverage` and `frontend-coverage` artifacts. The coverage figures in
 the GitHub job summary must match §4.
