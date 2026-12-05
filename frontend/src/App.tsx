@@ -13,6 +13,7 @@ const Login = lazy(() => import("./pages/Login").then((m) => ({ default: m.Login
 const AdminContent = lazy(() => import("./pages/AdminContent").then((m) => ({ default: m.AdminContent })));
 const DraftEditor = lazy(() => import("./pages/DraftEditor").then((m) => ({ default: m.DraftEditor })));
 const Wallet = lazy(() => import("./pages/Wallet").then((m) => ({ default: m.Wallet })));
+const Events = lazy(() => import("./pages/Events").then((m) => ({ default: m.Events })));
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
 
 function PageFallback() {
@@ -40,6 +41,7 @@ function App() {
             <Route path="/admin/content/new" element={<DraftEditor />} />
             <Route path="/admin/content/:id" element={<DraftEditor />} />
             <Route path="/wallet" element={<Wallet />} />
+            <Route path="/events" element={<Events />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

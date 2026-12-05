@@ -33,6 +33,7 @@ describe("Navbar component", () => {
     );
 
     expect(screen.getByText("GIKI Sports Complex")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("href", "/events");
     expect(screen.getByRole("link", { name: "Sign In" })).toHaveAttribute("href", "/login");
     expect(screen.queryByRole("link", { name: "My wallet" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Manage content" })).not.toBeInTheDocument();

@@ -833,6 +833,44 @@ export interface UpdateGymMembershipPlanInput {
   description?: string;
 }
 
+// -- Events & Facility Blockouts (Module 7 / FR-08) -------------------------
+export interface EventBlockout {
+  id: string;
+  eventId: string;
+  facilityId: string;
+  facilityName: string;
+  facilitySlug: string;
+  startTime: string;
+  endTime: string;
+  status: "ACTIVE" | "CANCELLED";
+  cancelledBookingsCount: number;
+}
+
+export interface CampusEvent {
+  id: string;
+  title: string;
+  description: string;
+  organizerId: string;
+  status: "CONFIRMED" | "CANCELLED";
+  createdAt: string;
+  blockouts: EventBlockout[];
+}
+
+export interface CreateEventInput {
+  title: string;
+  description?: string;
+  facilityId: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface CreateEventResponse {
+  event: CampusEvent;
+  refundedBookingsCount: number;
+  blockedSlotsCount: number;
+  refundTransactionIds: string[];
+}
+
 
 
 
