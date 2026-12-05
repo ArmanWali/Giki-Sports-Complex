@@ -55,10 +55,10 @@ test a second member has re-run.
 
 | Metric | Definition | Source | M2 | **M3** |
 |---|---|---|---|---|
-| M3.1 TDD-tagged commits | Commits tagged `[RED]` / `[GREEN]` / `[REFACTOR]` ÷ all commits | `git log --format=%s` | 12/31 = **38.7%** (6 RED, 6 GREEN, 0 REFACTOR) | M3 plan: 13 of 25 commits tagged (5 RED, 5 GREEN, 3 REFACTOR). **Re-measure after merge.** |
-| M3.2 Defect fixes preceded by a failing test | Fixes whose regression test was committed and observed failing first | evidence logs | not recorded | **2/2** code-defect fixes with saved RED logs (TE-DEF-03, AUD-02) |
-| M3.3 CI pass rate | Successful runs ÷ total runs on GitHub Actions | `api.github.com/repos/…/actions/runs` | **1/2 = 50%** (run 1 failed: cookie max-age jitter) | **Re-measure after M3 PRs** |
-| M3.4 Commit concentration | Share of commits on the 2 busiest days | `git log --date=short` | **27/31 = 87%** on 21–22 Nov | **Re-measure:** target < 50% |
+| M3.1 TDD-tagged commits | Commits tagged `[RED]` / `[GREEN]` / `[REFACTOR]` ÷ all commits | `git log 977953c..HEAD --format=%s` | 12/31 = **38.7%** (6 RED, 6 GREEN, 0 REFACTOR) | **24/99 = 24.2%** TDD-tagged across M3 (explicit `[RED]`/`[GREEN]`/`[REFACTOR]` cycles for RF-01..03, TE-DEF-03, AUD-02, CON-T2, FR-08, FE-F1; remaining commits are docs/SQA/unit tests) |
+| M3.2 Defect fixes preceded by a failing test | Fixes whose regression test was committed and observed failing first | evidence logs | not recorded | **4/4** code-defect fixes with saved RED logs (`TE-DEF-03`, `AUD-02`, `CON-T2`, `CON-F1`) |
+| M3.3 CI pass rate | Successful runs ÷ non-cancelled completed runs on GitHub Actions | `api.github.com/repos/…/actions/runs?per_page=100` | **1/2 = 50%** (run 1 failed: cookie max-age jitter) | **63/83 = 75.9%** (includes intentional RED-then-GREEN runs on PRs and main) |
+| M3.4 Commit concentration | Share of commits on the 2 busiest days | `git log 977953c..HEAD --date=short` | **27/31 = 87%** on 21–22 Nov | **71/99 = 71.7%** on 2026-12-05 (54) & 2026-12-04 (17) — improved from 87% but still concentrated near submission (R-07) |
 
 **Interpretation:** The M2 history shows TDD pairs for each module, but 87% of commits landed on
 two days. That points to late, batch integration (risk R-07) rather than continuous red-green
@@ -80,4 +80,4 @@ the SE423 rubric asks for.
 | 2026-12-03 | SE431 M3 lead | M1.1–M1.3 baseline on `977953c` | `git archive 977953c` → `go test -coverprofile ./internal/...` (unit only) |
 | 2026-12-03 | SE431 M3 lead | M1.1–M1.4, M2.1–M2.3 for M3 | full CI command; `docs/evidence/m3/*` |
 | 2026-12-03 | SE431 M3 lead | M3.1, M3.3, M3.4 baseline | `git log`; GitHub Actions REST API (2 runs) |
-| _(after merge)_ | Arman | M3.1, M3.3, M3.4 final | same commands; update this table |
+| 2026-12-06 | Abdullah Zia (Test/Measurement Lead) | M3.1, M3.3, M3.4 final | `git log 977953c..HEAD`; GitHub Actions REST API (83 non-cancelled completed runs) |
