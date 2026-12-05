@@ -75,3 +75,18 @@ func TestSanitizeImageURLs_BasicBehaviour(t *testing.T) {
 		t.Fatalf("empty strings must be dropped and order kept, got %#v", got)
 	}
 }
+
+// Whitespace-only entries are blank in practice and must not be stored as image URLs;
+// surrounding whitespace must be trimmed (the helper's own variable is named "trimmed").
+func TestSanitizeImageURLs_TrimsAndDropsWhitespaceOnlyEntries(t *testing.T) {
+	got := SanitizeImageURLs([]string{"  ", "\t", " /a.png ", "/b.png\n", ""})
+	want := []string{"/a.png", "/b.png"}
+	if len(got) != len(want) {
+		t.Fatalf("got %#v, want %#v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("got %#v, want %#v", got, want)
+		}
+	}
+}

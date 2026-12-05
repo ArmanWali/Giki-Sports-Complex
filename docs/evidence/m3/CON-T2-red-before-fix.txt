@@ -1,0 +1,8 @@
+=== RUN   TestSanitizeImageURLs_BasicBehaviour
+--- PASS: TestSanitizeImageURLs_BasicBehaviour (0.00s)
+=== RUN   TestSanitizeImageURLs_TrimsAndDropsWhitespaceOnlyEntries
+    image_urls_test.go:85: got []string{"  ", "\t", " /a.png ", "/b.png\n"}, want []string{"/a.png", "/b.png"}
+--- FAIL: TestSanitizeImageURLs_TrimsAndDropsWhitespaceOnlyEntries (0.00s)
+FAIL
+FAIL	giki-sports-backend/internal/content	0.003s
+FAIL
