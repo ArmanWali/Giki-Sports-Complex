@@ -366,7 +366,7 @@ describe("Padel Court Booking Client (Step 12I)", () => {
     ).toBeInTheDocument();
 
     const confirmBtn = screen.getByRole("button", { name: "Confirm & Pay" });
-    expect(confirmBtn).not.toBeDisabled();
+    await waitFor(() => expect(confirmBtn).not.toBeDisabled());
     fireEvent.click(confirmBtn);
 
     // Digital ticket confirmation appears
