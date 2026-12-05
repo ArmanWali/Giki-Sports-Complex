@@ -1,0 +1,27 @@
+# Cyclomatic complexity BEFORE M3 refactoring (HEAD 977953c), top 25
+ 37   109 lines  auth.ParseHash                                          backend/internal/auth/password.go:199
+ 33   175 lines  facility.Handler.UpdateFacility                         backend/internal/facility/handler.go:336
+ 33   202 lines  padel.Service.Checkout                                  backend/internal/padel/service.go:348
+ 27    95 lines  config.Config.Validate                                  backend/internal/config/config.go:209
+ 27   257 lines  facility.PostgresRepository.UpdateFacilityWithAudit     backend/internal/facility/repository.go:1149
+ 26   136 lines  facility.Handler.CreateFacility                         backend/internal/facility/handler.go:196
+ 25   128 lines  session.PostgresRepository.validateAndTouch             backend/internal/session/repository.go:167
+ 24    32 lines  facility.ParseWallClockSeconds                          backend/internal/facility/model.go:460
+ 23   133 lines  facility.Handler.UpdateSchedule                         backend/internal/facility/handler.go:515
+ 22   125 lines  config.LoadFromEnv                                      backend/internal/config/config.go:82
+ 22    92 lines  padel.Service.GenerateDailySlots                        backend/internal/padel/service.go:157
+ 21   132 lines  membership.Service.PurchaseOrRenewPass                  backend/internal/membership/service.go:45
+ 21   113 lines  content.Handler.UpdateDraft                             backend/internal/content/handler.go:312
+ 21   124 lines  facility.Handler.CreateSchedule                         backend/internal/facility/handler.go:721
+ 20    77 lines  facility.UpdateFacilityInput.Validate                   backend/internal/facility/model.go:193
+ 20   123 lines  wallet.Service.PostTransactionTx                        backend/internal/wallet/service.go:152
+ 19    82 lines  padel.Handler.Checkout                                  backend/internal/padel/handler.go:370
+ 18    67 lines  facility.CreateFacilityInput.Validate                   backend/internal/facility/model.go:111
+ 18    96 lines  seed.ApplyFixtures                                      backend/internal/seed/seed.go:122
+ 18    85 lines  content.Handler.PublishDraft                            backend/internal/content/handler.go:430
+ 17    38 lines  authentication.ValidateOrigin                           backend/internal/authentication/cookie.go:103
+ 17   176 lines  facility.PostgresRepository.UpdateScheduleWithAudit     backend/internal/facility/repository.go:491
+ 17   168 lines  facility.PostgresRepository.CreateScheduleWithAudit     backend/internal/facility/repository.go:831
+ 17   126 lines  content.PostgresRepository.PublishDraft                 backend/internal/content/repository.go:440
+ 17   123 lines  devuser.ProvisionUser                                   backend/internal/devuser/provision.go:184
+functions=349 avgCC=5.09 funcsCC>10=54

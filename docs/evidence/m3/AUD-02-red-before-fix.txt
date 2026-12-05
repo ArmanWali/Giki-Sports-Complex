@@ -1,0 +1,6 @@
+=== RUN   TestVerifyTicket_DuplicateCode_RequiresBookingID_Integration
+    ticket_ambiguity_integration_test.go:107: expected ErrAmbiguousCheckInCode, got <nil>
+--- FAIL: TestVerifyTicket_DuplicateCode_RequiresBookingID_Integration (0.28s)
+FAIL
+FAIL	giki-sports-backend/internal/padel	0.723s
+FAIL

@@ -1,0 +1,27 @@
+# Cyclomatic complexity AFTER M3 refactoring (working tree), top 25
+ 37   109 lines  auth.ParseHash                                          internal/auth/password.go:199
+ 33   202 lines  padel.Service.Checkout                                  internal/padel/service.go:348
+ 27   257 lines  facility.PostgresRepository.UpdateFacilityWithAudit     internal/facility/repository.go:1151
+ 27    95 lines  config.Config.Validate                                  internal/config/config.go:209
+ 25   122 lines  session.PostgresRepository.validateAndTouch             internal/session/repository.go:168
+ 24    32 lines  facility.ParseWallClockSeconds                          internal/facility/model.go:460
+ 22   125 lines  config.LoadFromEnv                                      internal/config/config.go:82
+ 22   105 lines  facility.Handler.CreateFacility                         internal/facility/handler.go:192
+ 22   113 lines  facility.Handler.UpdateFacility                         internal/facility/handler.go:301
+ 22    92 lines  padel.Service.GenerateDailySlots                        internal/padel/service.go:157
+ 21   132 lines  membership.Service.PurchaseOrRenewPass                  internal/membership/service.go:46
+ 20   123 lines  wallet.Service.PostTransactionTx                        internal/wallet/service.go:152
+ 20    77 lines  facility.UpdateFacilityInput.Validate                   internal/facility/model.go:193
+ 19    82 lines  padel.Handler.Checkout                                  internal/padel/handler.go:370
+ 18    67 lines  facility.CreateFacilityInput.Validate                   internal/facility/model.go:111
+ 18    96 lines  seed.ApplyFixtures                                      internal/seed/seed.go:125
+ 18    95 lines  facility.Handler.UpdateSchedule                         internal/facility/handler.go:418
+ 17   126 lines  content.PostgresRepository.PublishDraft                 internal/content/repository.go:442
+ 17   176 lines  facility.PostgresRepository.UpdateScheduleWithAudit     internal/facility/repository.go:493
+ 17   168 lines  facility.PostgresRepository.CreateScheduleWithAudit     internal/facility/repository.go:833
+ 17    38 lines  authentication.ValidateOrigin                           internal/authentication/cookie.go:103
+ 17   123 lines  devuser.ProvisionUser                                   internal/devuser/provision.go:185
+ 17   111 lines  padel.Service.CancelBooking                             internal/padel/service.go:577
+ 16    86 lines  facility.Handler.CreateSchedule                         internal/facility/handler.go:586
+ 15    69 lines  padel.Handler.GetSlots                                  internal/padel/handler.go:98
+functions=361 avgCC=4.87 funcsCC>10=52
