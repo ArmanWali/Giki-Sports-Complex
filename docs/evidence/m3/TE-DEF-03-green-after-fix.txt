@@ -1,0 +1,42 @@
+=== RUN   TestHoldCleanerWorker_Lifecycle
+--- PASS: TestHoldCleanerWorker_Lifecycle (0.00s)
+=== RUN   TestHoldCleanerWorker_RunOnce
+--- PASS: TestHoldCleanerWorker_RunOnce (0.00s)
+=== RUN   TestHoldCleanerWorker_BackgroundTicker
+--- PASS: TestHoldCleanerWorker_BackgroundTicker (0.02s)
+=== RUN   TestHoldCleanerWorker_ConcurrentStartStopRestart
+--- PASS: TestHoldCleanerWorker_ConcurrentStartStopRestart (0.00s)
+=== RUN   TestHoldCleanerWorker_Lifecycle
+--- PASS: TestHoldCleanerWorker_Lifecycle (0.00s)
+=== RUN   TestHoldCleanerWorker_RunOnce
+--- PASS: TestHoldCleanerWorker_RunOnce (0.00s)
+=== RUN   TestHoldCleanerWorker_BackgroundTicker
+--- PASS: TestHoldCleanerWorker_BackgroundTicker (0.02s)
+=== RUN   TestHoldCleanerWorker_ConcurrentStartStopRestart
+--- PASS: TestHoldCleanerWorker_ConcurrentStartStopRestart (0.00s)
+=== RUN   TestHoldCleanerWorker_Lifecycle
+--- PASS: TestHoldCleanerWorker_Lifecycle (0.00s)
+=== RUN   TestHoldCleanerWorker_RunOnce
+--- PASS: TestHoldCleanerWorker_RunOnce (0.00s)
+=== RUN   TestHoldCleanerWorker_BackgroundTicker
+--- PASS: TestHoldCleanerWorker_BackgroundTicker (0.02s)
+=== RUN   TestHoldCleanerWorker_ConcurrentStartStopRestart
+--- PASS: TestHoldCleanerWorker_ConcurrentStartStopRestart (0.00s)
+=== RUN   TestHoldCleanerWorker_Lifecycle
+--- PASS: TestHoldCleanerWorker_Lifecycle (0.00s)
+=== RUN   TestHoldCleanerWorker_RunOnce
+--- PASS: TestHoldCleanerWorker_RunOnce (0.00s)
+=== RUN   TestHoldCleanerWorker_BackgroundTicker
+--- PASS: TestHoldCleanerWorker_BackgroundTicker (0.03s)
+=== RUN   TestHoldCleanerWorker_ConcurrentStartStopRestart
+--- PASS: TestHoldCleanerWorker_ConcurrentStartStopRestart (0.00s)
+=== RUN   TestHoldCleanerWorker_Lifecycle
+--- PASS: TestHoldCleanerWorker_Lifecycle (0.00s)
+=== RUN   TestHoldCleanerWorker_RunOnce
+--- PASS: TestHoldCleanerWorker_RunOnce (0.00s)
+=== RUN   TestHoldCleanerWorker_BackgroundTicker
+--- PASS: TestHoldCleanerWorker_BackgroundTicker (0.02s)
+=== RUN   TestHoldCleanerWorker_ConcurrentStartStopRestart
+--- PASS: TestHoldCleanerWorker_ConcurrentStartStopRestart (0.02s)
+PASS
+ok  	giki-sports-backend/internal/padel	1.555s

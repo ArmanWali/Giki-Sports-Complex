@@ -1,0 +1,149 @@
+ RUN  v3.2.7 frontend
+      Coverage enabled with v8
+ ✓ src/test/FacilityDetail.test.tsx (60 tests) 5596ms
+   ✓ Facility Detail Page Component > Step 7E: Weekly Schedule Inline Editor > maps 400, 401, 403, 404, 409 errors to specific feedback and keeps the draft intact  598ms
+   ✓ Facility Detail Page Component > Step 8C: Weekly Schedule Deletion Confirmation > handles 401, 403, 404, and 500 errors gracefully, leaving the row intact  439ms
+stderr | src/test/DraftEditor.test.tsx > Draft Editor Component (Step 10J) > Step 10K: Publish Saved Draft > locks UI controls and prevents duplicate publish calls while in progress
+An update to DraftEditor inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to MemoryRouter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to DraftEditor inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+ ✓ src/test/DraftEditor.test.tsx (23 tests) 1435ms
+ ✓ src/test/PadelBooking.test.tsx (7 tests) 1318ms
+   ✓ Padel Court Booking Client (Step 12I) > allows holding an available slot, displaying the 5-minute countdown banner and releasing hold  310ms
+ ✓ src/test/TimePicker.test.tsx (8 tests) 1184ms
+   ✓ TimePicker Component > opens popover on click and allows selecting a curated 30-min slot  365ms
+   ✓ TimePicker Component > allows selecting quick preset pills  338ms
+   ✓ TimePicker Component > supports custom time stepper tab  361ms
+ ✓ src/test/Membership.test.tsx (7 tests) 619ms
+ ✓ src/test/AdminContent.test.tsx (10 tests) 684ms
+ ✓ src/test/Auth.test.tsx (10 tests) 549ms
+ ✓ src/test/Wallet.test.tsx (9 tests) 440ms
+ ✓ src/test/FacilityModals.test.tsx (14 tests) 293ms
+stderr | src/test/HomeFeeds.test.tsx > Homepage Public Feeds Component (Step 10M) > shows loading states for both announcements and achievements sections while pending
+An update to Home inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Home inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+ ✓ src/test/HomeFeeds.test.tsx (5 tests) 251ms
+stderr | src/test/FacilityList.test.tsx > Facility List / Home Component > shows loading state while fetching facilities
+An update to AnnouncementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AnnouncementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AnnouncementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AchievementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AchievementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AchievementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+ ✓ src/test/FacilityList.test.tsx (4 tests) 193ms
+ ✓ src/test/FacilityAccessAndFilter.test.tsx (8 tests) 192ms
+ ✓ src/test/validation.test.ts (48 tests) 22ms
+ Test Files  13 passed (13)
+      Tests  213 passed (213)
+   Start at  14:26:39
+   Duration  24.43s (transform 616ms, setup 974ms, collect 2.24s, tests 12.78s, environment 4.53s, prepare 754ms)
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   79.06 |    80.26 |   57.53 |   79.06 |                   
+ src               |   42.56 |    91.17 |   35.71 |   42.56 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-51              
+  api.ts           |   10.56 |        0 |       0 |   10.56 | ...22-525,528-536 
+  main.tsx         |       0 |        0 |       0 |       0 | 1-10              
+  types.ts         |   90.29 |    92.53 |   89.28 |   90.29 | ...37-742,745-749 
+ src/components    |   79.14 |    78.19 |   53.84 |   79.14 |                   
+  ...tsSection.tsx |   74.85 |    73.07 |   66.66 |   74.85 | ...-45,49,139-180 
+  ...tsSection.tsx |   96.09 |    79.16 |     100 |   96.09 | 15-16,44-45,49    
+  ...lityModal.tsx |   77.93 |    62.96 |   47.05 |   77.93 | ...04,425,427,429 
+  ...lityModal.tsx |   84.29 |    72.41 |      60 |   84.29 | ...72,321-327,367 
+  ...itiesGrid.tsx |   88.88 |    95.45 |      20 |   88.88 | 32-35,108-115     
+  FacilityCard.tsx |    91.4 |    82.14 |     100 |    91.4 | ...04-106,110-112 
+  Footer.tsx       |     100 |      100 |     100 |     100 |                   
+  Hero.tsx         |     100 |      100 |     100 |     100 |                   
+  Navbar.tsx       |   68.15 |       80 |   33.33 |   68.15 | 156-227           
+  StatsStrip.tsx   |       0 |        0 |       0 |       0 | 1-97              
+  TimePicker.tsx   |   94.94 |    88.23 |      60 |   94.94 | ...81,403,427,437 
+  icons.ts         |       0 |        0 |       0 |       0 | 1-34              
+ src/context       |   94.59 |       92 |   33.33 |   94.59 |                   
+  AuthContext.tsx  |   94.59 |       92 |   33.33 |   94.59 | ...1,33-34,83,130 
+ src/data          |       0 |        0 |       0 |       0 |                   
+  facilities.ts    |       0 |        0 |       0 |       0 | 1-235             
+ src/pages         |   87.84 |    78.54 |   72.26 |   87.84 |                   
+  AdminContent.tsx |   98.55 |    90.41 |   88.88 |   98.55 | 22-23,79-80,336   
+  DraftEditor.tsx  |   85.84 |     77.3 |   57.89 |   85.84 | ...57-762,818-846 
+  ...ityDetail.tsx |   84.84 |    77.46 |   86.27 |   84.84 | ...2254,2264-2270 
+  Home.tsx         |   90.76 |       75 |      50 |   90.76 | 33,49-54          
+  Login.tsx        |   95.95 |    84.84 |      80 |   95.95 | ...41,68-69,71-72 
+  Membership.tsx   |   94.38 |    69.56 |      60 |   94.38 | ...50-554,626-628 
+  NotFound.tsx     |       0 |        0 |       0 |       0 | 1-20              
+  PadelBooking.tsx |   85.38 |    76.13 |    62.5 |   85.38 | ...1117,1144-1146 
+  Wallet.tsx       |   99.17 |    94.82 |   66.66 |   99.17 | 39-40             
+-------------------|---------|----------|---------|---------|-------------------
+=============================== Coverage summary ===============================
+Statements   : 79.06% ( 6762/8552 )
+Branches     : 80.26% ( 1269/1581 )
+Functions    : 57.53% ( 168/292 )
+Lines        : 79.06% ( 6762/8552 )
+================================================================================

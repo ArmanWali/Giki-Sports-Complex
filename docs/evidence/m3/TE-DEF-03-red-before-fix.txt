@@ -1,0 +1,237 @@
+==================
+WARNING: DATA RACE
+Write at 0x00c0001085d0 by goroutine 9:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start()
+      backend/internal/padel/worker.go:93 +0x5c
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:184 +0x74
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Previous read at 0x00c0001085d0 by goroutine 12:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Stop()
+      backend/internal/padel/worker.go:107 +0x90
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:186 +0x80
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Goroutine 9 (running) created at:
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart()
+      backend/internal/padel/worker_test.go:181 +0x2f4
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x34
+
+Goroutine 12 (running) created at:
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart()
+      backend/internal/padel/worker_test.go:181 +0x2f4
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x34
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c0001085d8 by goroutine 15:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start()
+      backend/internal/padel/worker.go:94 +0xac
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:184 +0x74
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Previous read at 0x00c0001085d8 by goroutine 12:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Stop()
+      backend/internal/padel/worker.go:108 +0xa8
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:186 +0x80
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Goroutine 15 (running) created at:
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart()
+      backend/internal/padel/worker_test.go:181 +0x2f4
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x34
+
+Goroutine 12 (running) created at:
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart()
+      backend/internal/padel/worker_test.go:181 +0x2f4
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001085d8 by goroutine 18:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).loop()
+      backend/internal/padel/worker.go:123 +0x38
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start.gowrap1()
+      backend/internal/padel/worker.go:95 +0x2c
+
+Previous write at 0x00c0001085d8 by goroutine 9:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start()
+      backend/internal/padel/worker.go:94 +0xac
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:184 +0x74
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Goroutine 18 (running) created at:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start()
+      backend/internal/padel/worker.go:95 +0x13c
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:184 +0x74
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Goroutine 9 (finished) created at:
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart()
+      backend/internal/padel/worker_test.go:181 +0x2f4
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0001085d0 by goroutine 17:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).loop()
+      backend/internal/padel/worker.go:129 +0xf4
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start.gowrap1()
+      backend/internal/padel/worker.go:95 +0x2c
+
+Previous write at 0x00c0001085d0 by goroutine 15:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start()
+      backend/internal/padel/worker.go:93 +0x5c
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:184 +0x74
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Goroutine 17 (running) created at:
+  giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start()
+      backend/internal/padel/worker.go:95 +0x13c
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1()
+      backend/internal/padel/worker_test.go:184 +0x74
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.gowrap1()
+      backend/internal/padel/worker_test.go:188 +0x38
+
+Goroutine 15 (finished) created at:
+  giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart()
+      backend/internal/padel/worker_test.go:181 +0x2f4
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x34
+==================
+panic: test timed out after 30s
+	running tests:
+		TestHoldCleanerWorker_ConcurrentStartStopRestart (30s)
+
+goroutine 65 [running]:
+testing.(*M).startAlarm.func1()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2961 +0x490
+created by time.goFunc
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/time/sleep.go:182 +0x44
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0xc000166248, {0x1048fdb11, 0x30}, 0x104cb6678)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2268 +0x7dc
+testing.runTests.func1(0xc000166248)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2744 +0x78
+testing.tRunner(0xc000166248, 0xc00011da28)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x168
+testing.runTests({0x1048eebe9, 0x13}, {0x1048f71d2, 0x22}, 0xc000010600, {0x104d4cf58, 0x13, 0x13}, {0x0?, 0xc000125e60?, ...})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2742 +0x7a4
+testing.(*M).Run(0xc00010c6e0)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2602 +0xb3c
+main.main()
+	_testmain.go:82 +0x104
+
+goroutine 8 [sync.WaitGroup.Wait]:
+sync.runtime_SemacquireWaitGroup(0xc00006ede8?, 0x98?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/sema.go:114 +0x38
+sync.(*WaitGroup).Wait(0xc0000126f0)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/sync/waitgroup.go:206 +0xb8
+giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart(0xc000166488)
+	backend/internal/padel/worker_test.go:190 +0x298
+testing.tRunner(0xc000166488, 0x104cb6678)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x168
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x7c0
+
+goroutine 10 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0xc000095e48?, 0xf8?, 0xc000095e78?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0xc0001085e4)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/sync/mutex.go:149 +0x1e0
+internal/sync.(*Mutex).Lock(0xc0001085e4)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/sync/mutex.go:70 +0x4c
+sync.(*Mutex).Lock(0xc0001085e4?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/sync/mutex.go:46 +0x20
+giki-sports-backend/internal/padel.(*HoldCleanerWorker).Stop(0xc0001085a0)
+	backend/internal/padel/worker.go:101 +0x38
+giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1(0x1)
+	backend/internal/padel/worker_test.go:186 +0x84
+created by giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart in goroutine 8
+	backend/internal/padel/worker_test.go:181 +0x2f8
+
+goroutine 17 [select]:
+giki-sports-backend/internal/padel.(*HoldCleanerWorker).loop(0xc0001085a0)
+	backend/internal/padel/worker.go:128 +0x164
+created by giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start in goroutine 9
+	backend/internal/padel/worker.go:95 +0x140
+
+goroutine 12 [chan receive]:
+giki-sports-backend/internal/padel.(*HoldCleanerWorker).Stop(0xc0001085a0)
+	backend/internal/padel/worker.go:108 +0xbc
+giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1(0x3)
+	backend/internal/padel/worker_test.go:186 +0x84
+created by giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart in goroutine 8
+	backend/internal/padel/worker_test.go:181 +0x2f8
+
+goroutine 14 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0xc000090e48?, 0xf8?, 0xc000090e78?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0xc0001085e4)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/sync/mutex.go:149 +0x1e0
+internal/sync.(*Mutex).Lock(0xc0001085e4)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/sync/mutex.go:70 +0x4c
+sync.(*Mutex).Lock(0xc0001085e4?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/sync/mutex.go:46 +0x20
+giki-sports-backend/internal/padel.(*HoldCleanerWorker).Stop(0xc0001085a0)
+	backend/internal/padel/worker.go:101 +0x38
+giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1(0x5)
+	backend/internal/padel/worker_test.go:186 +0x84
+created by giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart in goroutine 8
+	backend/internal/padel/worker_test.go:181 +0x2f8
+
+goroutine 16 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0xc000096e48?, 0xf8?, 0xc000096e78?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0xc0001085e4)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/sync/mutex.go:149 +0x1e0
+internal/sync.(*Mutex).Lock(0xc0001085e4)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/internal/sync/mutex.go:70 +0x4c
+sync.(*Mutex).Lock(0xc0001085e4?)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/sync/mutex.go:46 +0x20
+giki-sports-backend/internal/padel.(*HoldCleanerWorker).Stop(0xc0001085a0)
+	backend/internal/padel/worker.go:101 +0x38
+giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart.func1(0x7)
+	backend/internal/padel/worker_test.go:186 +0x84
+created by giki-sports-backend/internal/padel.TestHoldCleanerWorker_ConcurrentStartStopRestart in goroutine 8
+	backend/internal/padel/worker_test.go:181 +0x2f8
+
+goroutine 33 [select]:
+giki-sports-backend/internal/padel.(*HoldCleanerWorker).loop(0xc0001085a0)
+	backend/internal/padel/worker.go:128 +0x164
+created by giki-sports-backend/internal/padel.(*HoldCleanerWorker).Start in goroutine 15
+	backend/internal/padel/worker.go:95 +0x140
+FAIL	giki-sports-backend/internal/padel	30.679s
+FAIL

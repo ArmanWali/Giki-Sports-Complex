@@ -1,0 +1,91 @@
+// Computes McCabe cyclomatic complexity (1 + decision points) and length for every func.
+package main
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+type row struct {
+	cc, lines int
+	name, pos string
+}
+
+func main() {
+	var rows []row
+	fset := token.NewFileSet()
+	filepath.Walk(os.Args[1], func(p string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() || !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
+			return nil
+		}
+		f, err := parser.ParseFile(fset, p, nil, 0)
+		if err != nil {
+			return nil
+		}
+		for _, d := range f.Decls {
+			fn, ok := d.(*ast.FuncDecl)
+			if !ok || fn.Body == nil {
+				continue
+			}
+			cc := 1
+			ast.Inspect(fn.Body, func(n ast.Node) bool {
+				switch x := n.(type) {
+				case *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt:
+					cc++
+				case *ast.CaseClause:
+					if x.List != nil {
+						cc++
+					}
+				case *ast.CommClause:
+					if x.Comm != nil {
+						cc++
+					}
+				case *ast.BinaryExpr:
+					if x.Op == token.LAND || x.Op == token.LOR {
+						cc++
+					}
+				}
+				return true
+			})
+			name := fn.Name.Name
+			if fn.Recv != nil && len(fn.Recv.List) > 0 {
+				t := fn.Recv.List[0].Type
+				if s, ok := t.(*ast.StarExpr); ok {
+					t = s.X
+				}
+				if id, ok := t.(*ast.Ident); ok {
+					name = id.Name + "." + name
+				}
+			}
+			start, end := fset.Position(fn.Pos()), fset.Position(fn.End())
+			rows = append(rows, row{cc, end.Line - start.Line + 1, f.Name.Name + "." + name, fmt.Sprintf("%s:%d", p, start.Line)})
+		}
+		return nil
+	})
+	sort.Slice(rows, func(i, j int) bool { return rows[i].cc > rows[j].cc })
+	total := 0
+	for _, r := range rows {
+		total += r.cc
+	}
+	n := 20
+	if len(os.Args) > 2 {
+		fmt.Sscan(os.Args[2], &n)
+	}
+	for i := 0; i < n && i < len(rows); i++ {
+		r := rows[i]
+		fmt.Printf("%3d  %4d lines  %-55s %s\n", r.cc, r.lines, r.name, r.pos)
+	}
+	over10 := 0
+	for _, r := range rows {
+		if r.cc > 10 {
+			over10++
+		}
+	}
+	fmt.Printf("functions=%d avgCC=%.2f funcsCC>10=%d\n", len(rows), float64(total)/float64(len(rows)), over10)
+}
