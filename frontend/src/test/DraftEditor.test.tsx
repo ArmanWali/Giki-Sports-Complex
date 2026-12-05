@@ -966,5 +966,29 @@ describe("Draft Editor Component (Step 10J)", () => {
       expect(publishBtn).toHaveFocus();
       expect(api.publishDraft).not.toHaveBeenCalled();
     });
+
+    it("shows load error when getDraft fails with 404 and preserves back navigation", async () => {
+      vi.mocked(api.me).mockResolvedValue(mockDirectorUser);
+      vi.mocked(api.getDraft).mockRejectedValueOnce(new ApiError(404, "Draft not found"));
+
+      render(
+        <MemoryRouter initialEntries={["/admin/content/missing-draft-id"]}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/admin/content/:id" element={<DraftEditor />} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>
+      );
+
+      expect(
+        await screen.findByText(/Draft not found\. The draft may have been deleted/i)
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Back to draft list/i })).toHaveAttribute(
+        "href",
+        "/admin/content"
+      );
+      expect(screen.getByRole("button", { name: "Retry loading" })).toBeInTheDocument();
+    });
   });
 });
