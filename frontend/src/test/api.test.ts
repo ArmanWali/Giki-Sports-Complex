@@ -232,3 +232,150 @@ describe("API Client facilities & schedules endpoints", () => {
     );
   });
 });
+
+describe("API Client padel & events endpoints", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("queries padel slots with date and optional facilityId, and holds/releases slots", async () => {
+    const slotsPayload = {
+      date: "2026-12-06",
+      facility: {
+        id: "fac-p1",
+        slug: "padel-court-1",
+        name: "Padel Court 1",
+        description: null,
+        status: "active",
+        schedules: [],
+      },
+      slots: [],
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(slotsPayload), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ slotId: "slot-1", status: "HELD" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ slotId: "slot-1", status: "AVAILABLE" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    await api.getPadelSlots("2026-12-06", "fac-p1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/padel/slots?date=2026-12-06&facilityId=fac-p1",
+      expect.any(Object)
+    );
+
+    await api.holdPadelSlot("slot/1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/padel/slots/slot%2F1/hold",
+      expect.objectContaining({ method: "POST" })
+    );
+
+    await api.releasePadelHold("slot/1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/padel/slots/slot%2F1/release-hold",
+      expect.objectContaining({ method: "POST" })
+    );
+  });
+
+  it("sends checkout, ticket verification (with optional bookingId), and admin cancel", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+    );
+
+    await api.checkoutPadelSlot({ slotId: "slot-1", idempotencyKey: "idem-1" });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/padel/checkout",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ slotId: "slot-1", idempotencyKey: "idem-1" }),
+      })
+    );
+
+    await api.verifyPadelTicket("7419", "book-99");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/padel/bookings/verify-ticket",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ checkInCode: "7419", bookingId: "book-99" }),
+      })
+    );
+
+    await api.cancelPadelBooking("book-99", "Rainout");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/admin/bookings/book-99/cancel",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ reason: "Rainout" }),
+      })
+    );
+  });
+
+  it("fetches, creates, and cancels university events", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+    );
+
+    await api.getEvents();
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/events", expect.any(Object));
+
+    await api.createEvent({
+      title: "Intervarsity",
+      description: "Finals",
+      facilityId: "fac-p1",
+      startTime: "2026-12-10T09:00:00Z",
+      endTime: "2026-12-10T12:00:00Z",
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/admin/events",
+      expect.objectContaining({ method: "POST" })
+    );
+
+    await api.cancelEvent("ev-1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/admin/events/ev-1/cancel",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ reason: "Cancelled by administrator" }),
+      })
+    );
+  });
+});
