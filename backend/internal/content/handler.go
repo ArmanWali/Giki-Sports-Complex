@@ -12,8 +12,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
-
-	"giki-sports-backend/internal/authentication"
 )
 
 // MaxDraftPayloadBytes limits the allowable request body size for draft authoring and editing (64KB).
@@ -219,17 +217,9 @@ func (h *Handler) CreateDraft(c *fiber.Ctx) error {
 	}
 
 	// 5. Extract Actor ID from authenticated principal
-	principal, ok := authentication.GetPrincipal(c)
-	if !ok || principal == nil || principal.User == nil || principal.User.ID == uuid.Nil {
-		return c.Status(fiber.StatusUnauthorized).JSON(ErrorResponse{
-			Error: "unauthorized: authentication required",
-		})
-	}
-
-	audit := AuditParams{
-		ActorID:   principal.User.ID,
-		IPAddress: c.IP(),
-		UserAgent: c.Get("User-Agent"),
+	audit, ok := auditFromPrincipal(c)
+	if !ok {
+		return respondUnauthorized(c)
 	}
 
 	// 6. Execute draft creation under bounded context deadline
@@ -238,22 +228,7 @@ func (h *Handler) CreateDraft(c *fiber.Ctx) error {
 
 	draft, err := h.repo.CreateDraft(ctx, input, audit)
 	if err != nil {
-		var valErr *DraftValidationError
-		if errors.As(err, &valErr) || errors.Is(err, ErrInvalidInput) || errors.Is(err, ErrInvalidKind) {
-			return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-				Error: err.Error(),
-			})
-		}
-		if errors.Is(err, context.DeadlineExceeded) {
-			log.Printf("[WARN] Draft creation timed out after %s: %v", h.queryTimeout, err)
-			return c.Status(fiber.StatusServiceUnavailable).JSON(ErrorResponse{
-				Error: "service unavailable: request timed out",
-			})
-		}
-		log.Printf("[ERROR] Draft creation failed: %v", err)
-		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{
-			Error: "internal server error",
-		})
+		return respondDraftError(c, err, "Draft creation", uuid.Nil, h.queryTimeout)
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(ToDraftResponse(*draft))
@@ -279,28 +254,7 @@ func (h *Handler) GetDraftByID(c *fiber.Ctx) error {
 
 	draft, err := h.repo.GetDraftByID(ctx, id)
 	if err != nil {
-		var notFoundErr *DraftNotFoundError
-		if errors.As(err, &notFoundErr) || errors.Is(err, ErrDraftNotFound) {
-			return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{
-				Error: "draft not found",
-			})
-		}
-		var notDraftErr *NotADraftError
-		if errors.As(err, &notDraftErr) || errors.Is(err, ErrNotADraft) {
-			return c.Status(fiber.StatusConflict).JSON(ErrorResponse{
-				Error: "content item is not a draft",
-			})
-		}
-		if errors.Is(err, context.DeadlineExceeded) {
-			log.Printf("[WARN] GetDraftByID query for %s timed out after %s: %v", id, h.queryTimeout, err)
-			return c.Status(fiber.StatusServiceUnavailable).JSON(ErrorResponse{
-				Error: "service unavailable: request timed out",
-			})
-		}
-		log.Printf("[ERROR] GetDraftByID failed for %s: %v", id, err)
-		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{
-			Error: "internal server error",
-		})
+		return respondDraftError(c, err, "GetDraftByID", id, h.queryTimeout)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(ToDraftResponse(*draft))
@@ -371,17 +325,9 @@ func (h *Handler) UpdateDraft(c *fiber.Ctx) error {
 	}
 
 	// 5. Extract Actor ID from authenticated principal
-	principal, ok := authentication.GetPrincipal(c)
-	if !ok || principal == nil || principal.User == nil || principal.User.ID == uuid.Nil {
-		return c.Status(fiber.StatusUnauthorized).JSON(ErrorResponse{
-			Error: "unauthorized: authentication required",
-		})
-	}
-
-	audit := AuditParams{
-		ActorID:   principal.User.ID,
-		IPAddress: c.IP(),
-		UserAgent: c.Get("User-Agent"),
+	audit, ok := auditFromPrincipal(c)
+	if !ok {
+		return respondUnauthorized(c)
 	}
 
 	// 6. Execute draft update under bounded context deadline
@@ -390,34 +336,7 @@ func (h *Handler) UpdateDraft(c *fiber.Ctx) error {
 
 	draft, err := h.repo.UpdateDraft(ctx, id, input, audit)
 	if err != nil {
-		var notFoundErr *DraftNotFoundError
-		if errors.As(err, &notFoundErr) || errors.Is(err, ErrDraftNotFound) {
-			return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{
-				Error: "draft not found",
-			})
-		}
-		var notDraftErr *NotADraftError
-		if errors.As(err, &notDraftErr) || errors.Is(err, ErrNotADraft) {
-			return c.Status(fiber.StatusConflict).JSON(ErrorResponse{
-				Error: "content item is not a draft",
-			})
-		}
-		var valErr *DraftValidationError
-		if errors.As(err, &valErr) || errors.Is(err, ErrInvalidInput) {
-			return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-				Error: err.Error(),
-			})
-		}
-		if errors.Is(err, context.DeadlineExceeded) {
-			log.Printf("[WARN] Draft update for %s timed out after %s: %v", id, h.queryTimeout, err)
-			return c.Status(fiber.StatusServiceUnavailable).JSON(ErrorResponse{
-				Error: "service unavailable: request timed out",
-			})
-		}
-		log.Printf("[ERROR] Draft update failed for %s: %v", id, err)
-		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{
-			Error: "internal server error",
-		})
+		return respondDraftError(c, err, "Draft update", id, h.queryTimeout)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(ToDraftResponse(*draft))
@@ -448,17 +367,9 @@ func (h *Handler) PublishDraft(c *fiber.Ctx) error {
 	}
 
 	// 3. Extract Actor ID from authenticated principal
-	principal, ok := authentication.GetPrincipal(c)
-	if !ok || principal == nil || principal.User == nil || principal.User.ID == uuid.Nil {
-		return c.Status(fiber.StatusUnauthorized).JSON(ErrorResponse{
-			Error: "unauthorized: authentication required",
-		})
-	}
-
-	audit := AuditParams{
-		ActorID:   principal.User.ID,
-		IPAddress: c.IP(),
-		UserAgent: c.Get("User-Agent"),
+	audit, ok := auditFromPrincipal(c)
+	if !ok {
+		return respondUnauthorized(c)
 	}
 
 	// 4. Execute audited publication under bounded context deadline
@@ -467,47 +378,7 @@ func (h *Handler) PublishDraft(c *fiber.Ctx) error {
 
 	item, err := h.repo.PublishDraft(ctx, id, audit)
 	if err != nil {
-		// Map incomplete draft to 422 Unprocessable Entity
-		// Note: IncompleteDraftError also satisfies ErrInvalidInput, so check ErrIncompleteDraft first.
-		var incompleteErr *IncompleteDraftError
-		if errors.As(err, &incompleteErr) || errors.Is(err, ErrIncompleteDraft) {
-			return c.Status(fiber.StatusUnprocessableEntity).JSON(ErrorResponse{
-				Error: err.Error(),
-			})
-		}
-
-		var notFoundErr *DraftNotFoundError
-		if errors.As(err, &notFoundErr) || errors.Is(err, ErrDraftNotFound) {
-			return c.Status(fiber.StatusNotFound).JSON(ErrorResponse{
-				Error: "draft not found",
-			})
-		}
-
-		var notDraftErr *NotADraftError
-		if errors.As(err, &notDraftErr) || errors.Is(err, ErrNotADraft) {
-			return c.Status(fiber.StatusConflict).JSON(ErrorResponse{
-				Error: "content item is not a draft",
-			})
-		}
-
-		var valErr *DraftValidationError
-		if errors.As(err, &valErr) || errors.Is(err, ErrInvalidInput) {
-			return c.Status(fiber.StatusBadRequest).JSON(ErrorResponse{
-				Error: err.Error(),
-			})
-		}
-
-		if errors.Is(err, context.DeadlineExceeded) {
-			log.Printf("[WARN] Draft publish query for %s timed out after %s: %v", id, h.queryTimeout, err)
-			return c.Status(fiber.StatusServiceUnavailable).JSON(ErrorResponse{
-				Error: "service unavailable: request timed out",
-			})
-		}
-
-		log.Printf("[ERROR] Draft publish failed for %s: %v", id, err)
-		return c.Status(fiber.StatusInternalServerError).JSON(ErrorResponse{
-			Error: "internal server error",
-		})
+		return respondDraftError(c, err, "Draft publish", id, h.queryTimeout)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(ToPublicContentResponse(*item))
