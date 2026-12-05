@@ -105,6 +105,7 @@ export function PadelBooking() {
 
   // Checkout modal
   const [checkoutSlot, setCheckoutSlot] = useState<PadelSlot | null>(null);
+  const [checkoutIdempotencyKey, setCheckoutIdempotencyKey] = useState<string>("");
   const [isCheckingOut, setIsCheckingOut] = useState<boolean>(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
@@ -119,6 +120,7 @@ export function PadelBooking() {
 
   // Ticket verification state
   const [verifyCode, setVerifyCode] = useState<string>("");
+  const [verifyBookingId, setVerifyBookingId] = useState<string>("");
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [verifiedTicket, setVerifiedTicket] = useState<PadelVerifyTicketResponse | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);
@@ -218,7 +220,7 @@ export function PadelBooking() {
         setSlots(res.slots);
 
         // Check if caller currently holds any slot
-        const callerHold = res.slots.find((s) => s.status === "HELD" && s.heldByCaller);
+        const callerHold = res.slots.find((s) => s.status === "HELD" && s.isHeldByMe);
         if (callerHold) {
           setHeldSlot(callerHold);
           if (callerHold.holdExpiresAt) {
@@ -288,7 +290,7 @@ export function PadelBooking() {
       const updatedSlot: PadelSlot = {
         ...slot,
         status: "HELD",
-        heldByCaller: true,
+        isHeldByMe: true,
         holdExpiresAt: res.holdExpiresAt,
       };
       setHeldSlot(updatedSlot);
@@ -328,9 +330,14 @@ export function PadelBooking() {
     }
   };
 
-  // Open Checkout Modal
+  // Open Checkout Modal — generates one stable idempotency key per hold/checkout session
   const openCheckout = (slot: PadelSlot) => {
+    const newKey =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `padel-checkout-${slot.id}-${crypto.randomUUID()}`
+        : `padel-checkout-${slot.id}-${Date.now()}`;
     setCheckoutSlot(slot);
+    setCheckoutIdempotencyKey(newKey);
     setCheckoutError(null);
     fetchWallet();
   };
@@ -338,6 +345,7 @@ export function PadelBooking() {
   // Close Checkout Modal
   const closeCheckout = () => {
     setCheckoutSlot(null);
+    setCheckoutIdempotencyKey("");
     setCheckoutError(null);
   };
 
@@ -347,7 +355,8 @@ export function PadelBooking() {
     setIsCheckingOut(true);
     setCheckoutError(null);
 
-    const idempotencyKey = `padel-checkout-${checkoutSlot.id}-${Date.now()}`;
+    const idempotencyKey =
+      checkoutIdempotencyKey || `padel-checkout-${checkoutSlot.id}-${Date.now()}`;
 
     try {
       const res = await api.checkoutPadelSlot({
@@ -357,6 +366,7 @@ export function PadelBooking() {
 
       if (!isMountedRef.current) return;
       setCheckoutSlot(null);
+      setCheckoutIdempotencyKey("");
       setHeldSlot(null);
       setRemainingHoldSeconds(0);
       setConfirmedTicket(res);
@@ -380,7 +390,10 @@ export function PadelBooking() {
     setVerifiedTicket(null);
 
     try {
-      const res = await api.verifyPadelTicket(verifyCode.trim());
+      const bookingId = verifyBookingId.trim();
+      const res = bookingId
+        ? await api.verifyPadelTicket(verifyCode.trim(), bookingId)
+        : await api.verifyPadelTicket(verifyCode.trim());
       if (!isMountedRef.current) return;
       setVerifiedTicket(res);
     } catch (err) {
@@ -424,12 +437,12 @@ export function PadelBooking() {
 
     try {
       await api.generatePadelSlots({
-        facility_id: selectedFacilityId,
+        facilityId: selectedFacilityId,
         date: genDate.trim(),
-        start_hour: 8,
-        end_hour: 23,
-        slot_duration_minutes: 60,
-        price_paisa: genPrice.trim() || "100000",
+        startHour: 8,
+        endHour: 23,
+        slotDurationMinutes: 60,
+        pricePaisa: genPrice.trim() || "100000",
       });
       if (!isMountedRef.current) return;
       setGenResult(`Successfully generated slots for ${genDate}.`);
@@ -592,7 +605,7 @@ export function PadelBooking() {
               Enter the 4-digit check-in code presented by the player to verify attendance and unlock court entry.
             </p>
 
-            <form onSubmit={handleVerifyTicket} className="flex flex-col sm:flex-row gap-3 max-w-md">
+            <form onSubmit={handleVerifyTicket} className="flex flex-col sm:flex-row gap-3 max-w-2xl">
               <input
                 type="text"
                 maxLength={4}
@@ -600,6 +613,14 @@ export function PadelBooking() {
                 onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="4-digit code (e.g. 4821)"
                 className="rounded-lg border border-[var(--color-border)] bg-white px-4 py-2 font-mono text-base tracking-widest text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+              />
+              <input
+                type="text"
+                value={verifyBookingId}
+                onChange={(e) => setVerifyBookingId(e.target.value)}
+                placeholder="Optional Booking UUID (if code collides)"
+                aria-label="Optional Booking UUID"
+                className="flex-1 rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 font-mono text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
               />
               <button
                 type="submit"
@@ -952,8 +973,8 @@ export function PadelBooking() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {slots.map((slot) => {
                     const isAvailable = slot.status === "AVAILABLE";
-                    const isHeldByMe = slot.status === "HELD" && slot.heldByCaller;
-                    const isHeldByOther = slot.status === "HELD" && !slot.heldByCaller;
+                    const isHeldByMe = slot.status === "HELD" && slot.isHeldByMe;
+                    const isHeldByOther = slot.status === "HELD" && !slot.isHeldByMe;
                     const isBooked = slot.status === "BOOKED";
                     const isBlocked = slot.status === "BLOCKED";
 

@@ -83,7 +83,7 @@ describe("Padel Court Booking Client (Step 12I)", () => {
       pricePaisa: "100000", // PKR 1,000.00
       isHoldExpired: false,
       holdExpiresAt: null,
-      heldByCaller: false,
+      isHeldByMe: false,
     },
     {
       id: "slot-0900",
@@ -94,7 +94,7 @@ describe("Padel Court Booking Client (Step 12I)", () => {
       pricePaisa: "100000",
       isHoldExpired: false,
       holdExpiresAt: null,
-      heldByCaller: false,
+      isHeldByMe: false,
     },
     {
       id: "slot-1000",
@@ -105,7 +105,7 @@ describe("Padel Court Booking Client (Step 12I)", () => {
       pricePaisa: "100000",
       isHoldExpired: false,
       holdExpiresAt: "2026-11-14T10:05:00Z",
-      heldByCaller: false,
+      isHeldByMe: false,
     },
   ];
 
@@ -199,10 +199,15 @@ describe("Padel Court Booking Client (Step 12I)", () => {
     // Mock successful hold response
     const holdExpiry = new Date(Date.now() + 300 * 1000).toISOString();
     vi.mocked(api.holdPadelSlot).mockResolvedValueOnce({
-      id: "slot-0800",
+      slotId: "slot-0800",
+      facilityId: "fac-padel-1",
+      startTime: "2026-11-14T08:00:00Z",
+      endTime: "2026-11-14T09:00:00Z",
       status: "HELD",
+      pricePaisa: "100000",
+      holderId: mockStudentUser.id,
       holdExpiresAt: holdExpiry,
-      heldByCaller: true,
+      remainingSeconds: 300,
     });
 
     render(
@@ -232,10 +237,9 @@ describe("Padel Court Booking Client (Step 12I)", () => {
 
     // Release hold
     vi.mocked(api.releasePadelHold).mockResolvedValueOnce({
-      id: "slot-0800",
+      slotId: "slot-0800",
       status: "AVAILABLE",
-      holdExpiresAt: null,
-      heldByCaller: false,
+      message: "Hold released successfully",
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Release Hold" }));
@@ -264,7 +268,7 @@ describe("Padel Court Booking Client (Step 12I)", () => {
         {
           ...mockSlots[0],
           status: "HELD",
-          heldByCaller: true,
+          isHeldByMe: true,
           holdExpiresAt: new Date(Date.now() + 250 * 1000).toISOString(),
         },
       ],
@@ -325,7 +329,7 @@ describe("Padel Court Booking Client (Step 12I)", () => {
         {
           ...mockSlots[0],
           status: "HELD",
-          heldByCaller: true,
+          isHeldByMe: true,
           holdExpiresAt: new Date(Date.now() + 250 * 1000).toISOString(),
         },
       ],
@@ -516,5 +520,105 @@ describe("Padel Court Booking Client (Step 12I)", () => {
       await screen.findByText("Booking Cancelled & 100% Refund Issued")
     ).toBeInTheDocument();
     expect(screen.getByText("tx-refund-456")).toBeInTheDocument();
+  });
+
+  it("reuses the same idempotencyKey when retrying checkout in the same modal session", async () => {
+    vi.mocked(api.me).mockResolvedValue(mockStudentUser);
+    vi.mocked(api.getMyWallet).mockResolvedValue({
+      wallet: { status: "ACTIVE", currency: "PKR", balancePaisa: "300000" },
+      activity: [],
+    });
+    vi.mocked(api.getPadelSlots).mockResolvedValue({
+      date: "2026-11-14",
+      facility: mockFacilities[0],
+      slots: [
+        {
+          ...mockSlots[0],
+          status: "HELD",
+          isHeldByMe: true,
+          holdExpiresAt: new Date(Date.now() + 250 * 1000).toISOString(),
+        },
+      ],
+    });
+
+    vi.mocked(api.checkoutPadelSlot)
+      .mockRejectedValueOnce(new Error("Temporary network timeout"))
+      .mockResolvedValueOnce({
+        bookingId: "b0000000-0000-0000-0000-000000000999",
+        slotId: "slot-0800",
+        facilityId: "fac-padel-1",
+        startTime: "2026-11-14T08:00:00Z",
+        endTime: "2026-11-14T09:00:00Z",
+        status: "CONFIRMED",
+        feePaisa: "100000",
+        checkInCode: "7419",
+        createdAt: new Date().toISOString(),
+      });
+
+    render(
+      <MemoryRouter initialEntries={["/padel"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/padel" element={<PadelBooking />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Proceed to Checkout" }));
+    const confirmBtn = await screen.findByRole("button", { name: "Confirm & Pay" });
+    fireEvent.click(confirmBtn);
+
+    expect(await screen.findByText("Temporary network timeout")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm & Pay" }));
+
+    expect(await screen.findByText("Booking Confirmed!")).toBeInTheDocument();
+    expect(api.checkoutPadelSlot).toHaveBeenCalledTimes(2);
+    const firstKey = vi.mocked(api.checkoutPadelSlot).mock.calls[0][0].idempotencyKey;
+    const secondKey = vi.mocked(api.checkoutPadelSlot).mock.calls[1][0].idempotencyKey;
+    expect(firstKey).toBeTruthy();
+    expect(secondKey).toBe(firstKey);
+  });
+
+  it("passes optional bookingId when disambiguating a colliding check-in code", async () => {
+    vi.mocked(api.me).mockResolvedValue(mockDirectorUser);
+    vi.mocked(api.getMyWallet).mockResolvedValue({ wallet: null, activity: [] });
+    vi.mocked(api.verifyPadelTicket).mockResolvedValueOnce({
+      bookingId: "b0000000-0000-0000-0000-000000000777",
+      slotId: "slot-0800",
+      facilityId: "fac-padel-1",
+      userId: "usr-student-alice",
+      startTime: "2026-11-14T08:00:00Z",
+      endTime: "2026-11-14T09:00:00Z",
+      status: "CHECKED_IN",
+      feePaisa: "100000",
+      checkInCode: "4242",
+      checkedInAt: new Date().toISOString(),
+      checkedInBy: mockDirectorUser.id,
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/padel"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/padel" element={<PadelBooking />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Attendant Ticket Check-In (FR-03)" }));
+    fireEvent.change(screen.getByPlaceholderText(/4-digit code/i), { target: { value: "4242" } });
+    fireEvent.change(screen.getByLabelText("Optional Booking UUID"), {
+      target: { value: "b0000000-0000-0000-0000-000000000777" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Verify Ticket" }));
+
+    await waitFor(() => {
+      expect(api.verifyPadelTicket).toHaveBeenCalledWith(
+        "4242",
+        "b0000000-0000-0000-0000-000000000777"
+      );
+    });
   });
 });

@@ -62,7 +62,7 @@ func TestPadelHTTP_Integration(t *testing.T) {
 	api := app.Group("/api")
 
 	authHandler.RegisterRoutes(api)
-	padelHandler.RegisterPublicRoutes(api)
+	padelHandler.RegisterPublicRoutes(api, authHandler.OptionalAuth())
 	padelHandler.RegisterAuthenticatedRoutes(
 		api,
 		authHandler.RequireTrustedOrigin(),

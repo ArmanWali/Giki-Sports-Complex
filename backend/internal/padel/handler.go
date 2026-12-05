@@ -33,9 +33,12 @@ func NewHandler(service *Service, queryTimeout time.Duration) *Handler {
 }
 
 // RegisterPublicRoutes mounts public, read-only padel endpoints on the supplied Fiber router.
-func (h *Handler) RegisterPublicRoutes(router fiber.Router) {
+// Optional authentication middleware may be passed so GET /padel/slots can populate `isHeldByMe`
+// for signed-in callers while still permitting anonymous visitors.
+func (h *Handler) RegisterPublicRoutes(router fiber.Router, optionalAuth ...fiber.Handler) {
 	router.Get("/padel/facilities", h.ListFacilities)
-	router.Get("/padel/slots", h.GetSlots)
+	slotHandlers := append(append([]fiber.Handler(nil), optionalAuth...), h.GetSlots)
+	router.Get("/padel/slots", slotHandlers...)
 }
 
 // RegisterAuthenticatedRoutes mounts protected endpoints requiring an authenticated session.

@@ -294,3 +294,77 @@ func TestHandler_HoldAndReleaseSlot(t *testing.T) {
 		}
 	})
 }
+
+func TestHandler_GetSlotsPopulatesIsHeldByMeWithOptionalAuth(t *testing.T) {
+	repo := newMockRepository()
+	facID := uuid.New()
+	repo.facilities = append(repo.facilities, FacilitySummaryDTO{
+		ID:     facID.String(),
+		Slug:   "padel-court-1",
+		Name:   "Padel Court 1",
+		Status: "active",
+	})
+
+	holderID := uuid.New()
+	otherUserID := uuid.New()
+	now := time.Now().UTC().Truncate(time.Second)
+	slotID := uuid.New()
+	expiry := now.Add(5 * time.Minute)
+	dayPKT := time.Date(2026, 11, 15, 10, 0, 0, 0, DefaultPakistanLocation())
+	repo.slots[slotID] = Slot{
+		ID:            slotID,
+		FacilityID:    facID,
+		StartTime:     dayPKT.UTC(),
+		EndTime:       dayPKT.Add(time.Hour).UTC(),
+		Status:        SlotStatusHeld,
+		HolderID:      &holderID,
+		HoldExpiresAt: &expiry,
+		PricePaisa:    100000,
+	}
+
+	svc := NewServiceWithClock(repo, nil, nil, staticClock{t: now}, DefaultPakistanLocation())
+	handler := NewHandler(svc, 2*time.Second)
+
+	makeApp := func(viewer *user.User) *fiber.App {
+		app := fiber.New()
+		api := app.Group("/api")
+		optionalAuth := func(c *fiber.Ctx) error {
+			if viewer != nil {
+				authentication.SetPrincipalForTest(c, &authentication.AuthenticatedPrincipal{User: viewer})
+			}
+			return c.Next()
+		}
+		handler.RegisterPublicRoutes(api, optionalAuth)
+		return app
+	}
+
+	holderApp := makeApp(&user.User{ID: holderID, Roles: []user.Role{user.RoleStudent}})
+	otherApp := makeApp(&user.User{ID: otherUserID, Roles: []user.Role{user.RoleStudent}})
+	anonApp := makeApp(nil)
+
+	check := func(t *testing.T, app *fiber.App, wantHeldByMe bool) {
+		t.Helper()
+		req := httptest.NewRequest("GET", "/api/padel/slots?date=2026-11-15&facilityId="+facID.String(), nil)
+		resp, err := app.Test(req)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("expected 200, got %d", resp.StatusCode)
+		}
+		var body SlotsResponse
+		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+			t.Fatalf("decode failed: %v", err)
+		}
+		if len(body.Slots) != 1 {
+			t.Fatalf("expected 1 slot, got %d", len(body.Slots))
+		}
+		if body.Slots[0].IsHeldByMe != wantHeldByMe {
+			t.Errorf("expected isHeldByMe=%v, got %v", wantHeldByMe, body.Slots[0].IsHeldByMe)
+		}
+	}
+
+	check(t, holderApp, true)
+	check(t, otherApp, false)
+	check(t, anonApp, false)
+}

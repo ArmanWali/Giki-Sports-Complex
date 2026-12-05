@@ -582,6 +582,68 @@ func TestMiddleware_CookieExpiry_And_SecurityModes(t *testing.T) {
 	})
 }
 
+func TestMiddleware_OptionalAuth(t *testing.T) {
+	cookieCfg := defaultTestAuthConfig()
+	cm := NewCookieManager(cookieCfg)
+	testUser := &user.User{
+		ID:          uuid.New(),
+		Email:       "viewer@giki.edu.pk",
+		DisplayName: "Viewer",
+		Status:      user.StatusActive,
+		Roles:       []user.Role{user.RoleStudent},
+	}
+
+	fake := &fakeAuthenticator{
+		validateSessionFn: func(ctx context.Context, rawToken string) (*AuthenticatedPrincipal, error) {
+			if rawToken == "valid-token" {
+				return &AuthenticatedPrincipal{User: testUser}, nil
+			}
+			return nil, ErrInvalidSession
+		},
+	}
+
+	app := fiber.New()
+	app.Get("/public", OptionalAuth(fake, cm, 2*time.Second), func(c *fiber.Ctx) error {
+		p, ok := GetPrincipal(c)
+		if !ok || p == nil {
+			return c.SendString("anon")
+		}
+		return c.SendString(p.User.Email)
+	})
+
+	t.Run("no cookie continues anonymously", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/public", nil)
+		resp, _ := app.Test(req, 2000)
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode != http.StatusOK || string(body) != "anon" {
+			t.Errorf("expected 200 anon, got %d %q", resp.StatusCode, string(body))
+		}
+	})
+
+	t.Run("invalid cookie continues anonymously without 401", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/public", nil)
+		req.Header.Set("Cookie", "giki_session=expired-or-bad")
+		resp, _ := app.Test(req, 2000)
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode != http.StatusOK || string(body) != "anon" {
+			t.Errorf("expected 200 anon, got %d %q", resp.StatusCode, string(body))
+		}
+	})
+
+	t.Run("valid cookie populates principal", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/public", nil)
+		req.Header.Set("Cookie", "giki_session=valid-token")
+		resp, _ := app.Test(req, 2000)
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode != http.StatusOK || string(body) != testUser.Email {
+			t.Errorf("expected 200 %q, got %d %q", testUser.Email, resp.StatusCode, string(body))
+		}
+	})
+}
+
 func TestMiddleware_RequirePermission(t *testing.T) {
 	t.Run("missing principal returns 401", func(t *testing.T) {
 		app := fiber.New()
