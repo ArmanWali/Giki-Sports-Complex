@@ -1,240 +1,139 @@
-# ⚡ GIKI Sports Complex — Web Application
+# GIKI Sports Complex: Web Application
 
-Official sports facility booking, timings directory, and Director of Sports achievements portal for **Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI)**.
+Facility timings, padel court booking with a digital wallet, gym memberships, and a Director of
+Sports announcements/achievements portal for GIKI. Semester project for **SE423 Software
+Construction & Development** and **SE431 Software Quality Assurance**.
 
----
+[![CI](https://github.com/ArmanWali/Giki-Sports-Complex/actions/workflows/ci.yml/badge.svg)](https://github.com/ArmanWali/Giki-Sports-Complex/actions/workflows/ci.yml)
 
-## 🌟 Overview
-
-The **GIKI Sports Complex Portal** is designed to provide students, faculty, and administrative staff with a seamless digital platform for:
-1. **Sports & Court Timings**: View all 9 sports facilities with distinct student hours and faculty-dedicated priority slots.
-2. **Court Slot Reservation**: Instant, real-time booking for high-demand courts (Padel, Badminton, Squash, Tennis, Futsal, and more).
-3. **Director of Sports Showcase**: A dedicated portal for the Director of Sports to publish tournament victories, HEC Intervarsity championship trophies, medals, and official campus sports notices.
-4. **Passes & Memberships**: Manage semester racquet club passes, gym/pool memberships, and priority court passes.
-
----
-
-## 🚀 Technology Stack
-
-### Backend (Ultra-Fast)
-- **Language & Runtime**: [Go 1.26](https://go.dev/)
-- **Web Framework**: [Go Fiber v2](https://gofiber.io/) — powered by `fasthttp`, the fastest HTTP engine in Go, delivering sub-millisecond responses.
-- **Concurrency & Safety**: Thread-safe mutex locking (`sync.RWMutex`) to guarantee zero double-booking race conditions during high-demand slot reservation rushes.
-- **Data Persistence**: Atomic JSON storage (`backend/data/store.json`) with automatic seeding of realistic GIKI sports complex facilities, achievements, notices, and test bookings.
-
-### Frontend
-- **Framework**: [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- **Bundler & Dev Server**: [Vite](https://vite.dev/) with configured `/api` proxy to the Go backend.
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) with `@tailwindcss/vite` Oxide engine.
-- **API Client & Types**: Ready-to-use typed client in [`frontend/src/api.ts`](frontend/src/api.ts) and TypeScript models in [`frontend/src/types.ts`](frontend/src/types.ts).
+| Team member | Reg. no | Primary modules |
+|---|---|---|
+| Arman Wali | 2023129 | Facilities & schedules (Strategy pattern), gym memberships, migrations, CI |
+| Zohaib Malik | 2023787 | Auth/sessions/RBAC, padel booking (Abstract Factory / Unit of Work), hold-cleaner worker, wallet ledger (Adapter) |
+| Abdullah Zia | 2023050 | Announcements & achievements, React frontend |
 
 ---
 
-## 📁 Repository Structure
+## Architecture
 
-```text
-giki sports complex/
-├── README.md                     # Project documentation & API guide
-├── backend/
-│   ├── data/
-│   │   └── store.json            # Persistent database (facilities, bookings, achievements)
-│   ├── giki-backend.exe          # Compiled ultra-fast Go binary
-│   ├── go.mod                    # Go module definition
-│   ├── go.sum                    # Dependency checksums
-│   └── main.go                   # Go Fiber REST API implementation
-└── frontend/
-    ├── package.json              # React dependencies (Vite, Tailwind v4, Lucide)
-    ├── vite.config.ts            # Vite config with Tailwind v4 & backend proxy
-    ├── index.html                # Entry HTML with athletic typography
-    └── src/
-        ├── api.ts                # Full REST API client for Go backend
-        ├── types.ts              # TypeScript interfaces for facilities, slots, bookings
-        ├── index.css             # Tailwind CSS v4 base & design tokens
-        ├── App.tsx               # Main React entry component
-        └── main.tsx              # React DOM bootstrap
-```
+A modular monolith. Each module is a Go package under `backend/internal/` with its own handler →
+service → repository layers and PostgreSQL tables.
+
+| Module | Package | Key design decisions |
+|---|---|---|
+| Authentication & RBAC | `auth`, `authentication`, `session`, `user` | Argon2id, server-side sessions (30 min idle / 8 h absolute), `RequireAnyRole` + trusted-Origin middleware |
+| Facilities & schedules | `facility`, `seed` | **Strategy** pattern for audience eligibility; every write is audited in the same transaction |
+| Padel booking | `padel` | 5-minute holds; checkout through a **Unit of Work + Abstract Factory** so booking and wallet debit share one `pgx.Tx`; background `HoldCleanerWorker` goroutine |
+| Wallet | `wallet` | Double-entry ledger, balances derived from entries; **deadlock-free locking in sorted-UUID order**; idempotent references; **Adapter** for JazzCash |
+| Memberships | `membership` | 30-day passes on a half-open interval `[T, T+30d)`; contiguous renewal |
+| Content | `content` | Draft → published state machine with audit log |
+| Shared | `database`, `config` | Pool, goose migrations (13), `RollbackUnlessCommitted` transaction cleanup |
+
+Design and pattern rationale: `backend/GIKI_SPORTS_COMPLEX_BACKEND_DESIGN.md`, `docs/padel-booking-design.md`,
+`docs/wallet-ledger-design.md`. Thread-safety strategy: `docs/m3-test-execution-and-coverage.md` §5.
+
+Frontend: React 19 + TypeScript + Vite + Tailwind CSS v4. Routes are lazy-loaded.
 
 ---
 
-## ⚡ Getting Started
+## Getting started
 
-### 1. Run the Ultra-Fast Go Backend
+**Prerequisites:** Go (version in `backend/go.mod`), Node 20+, Docker Desktop.
 
-Navigate to the `backend` folder and run the server:
+```bash
+# 1. Configuration: copy and set DB_PASSWORD (any non-empty local value)
+cp .env.example .env
 
-```powershell
+# 2. Database: PostgreSQL 17 on 127.0.0.1:${DB_PORT:-5434}
+docker compose up -d
+
+# 3. Schema + demo data
 cd backend
+go run ./cmd/migrate up
+go run ./cmd/seed --campus                              # 11 GIKI facilities + weekly schedules
+go run ./cmd/provision-dev-user --dev --preset student  # also: --preset director
+go run ./cmd/fund-dev-wallet --dev --preset student     # dev wallet credit (cashier top-up is CLI-only, see FR-05)
+
+# 4. API server → http://localhost:8081  (PORT in .env)
 go run .
-```
 
-*Or run the compiled executable directly:*
-```powershell
-cd backend
-.\giki-backend.exe
-```
-
-The Go API server will start on:
-👉 **`http://localhost:8080`**
-
-To test backend health:
-```powershell
-curl http://localhost:8080/api/health
-```
-
----
-
-### 2. Run the React Frontend
-
-Open a new terminal window, navigate to the `frontend` folder, and start Vite:
-
-```powershell
+# 5. Frontend (new terminal) → http://localhost:5173, proxies /api to :8081
 cd frontend
+npm ci
 npm run dev
 ```
 
-The frontend dev server will launch on:
-👉 **`http://localhost:5173`** (with automatic `/api` proxy to port 8080).
+Health checks: `GET /api/health` (process up), `GET /api/ready` (database reachable).
 
 ---
 
-## 📡 REST API Reference
+## Testing
 
-All endpoints return JSON and provide sub-millisecond response latency.
-
-### 🟢 System & Health
-| Method | Endpoint | Description |
+| Suite | Command | Needs |
 |---|---|---|
-| `GET` | `/api/health` | Returns server health status and runtime engine (`Go Fiber v2 / fasthttp`). |
-| `GET` | `/api/stats` | Aggregated dashboard metrics (total facilities, today's active bookings, trophies, memberships). |
+| Backend unit tests | `cd backend && go test ./internal/...` | nothing |
+| **Full backend suite** (unit + PostgreSQL integration, race detector, coverage). This is what CI runs. | `cd backend && go run ./cmd/migrate up && go test -tags integration -race -p 1 -coverprofile=coverage.out ./internal/...` | Postgres from step 2 and `.env` |
+| Frontend tests + coverage | `cd frontend && npx vitest run --coverage` | nothing |
+| Formatting / vet gates | `gofmt -l backend/internal backend/cmd` (must print nothing), `go vet -tags integration ./...` | |
+
+Integration suites create and drop a **disposable database per test**, and they assert that the dev
+database is never modified. Run the migrations against the dev DB first.
+
+**Current results (final M3 build):** 696/696 backend tests and 213/213 frontend tests pass. Core
+business-logic coverage is 73.3%; frontend statement coverage is 79.06%. Evidence is in
+`docs/evidence/m3/`.
+
+### CI
+
+`.github/workflows/ci.yml` runs on every push and every PR to `main`:
+backend: `go mod verify` → gofmt gate → `go vet` → migrations on a Postgres 17 service → `go test -tags integration -race` with coverage;
+frontend: `npm ci` → `tsc -b && vite build` → Vitest with coverage.
+Coverage summaries are posted to the job summary, and the profiles are uploaded as artifacts.
 
 ---
 
-### 🏸 Facilities & Timings
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/facilities` | List all sports facilities with operating hours, student timings, faculty priority slots, status, and schedules. |
-| `GET` | `/api/facilities/:slug` | Retrieve specific facility details by URL slug (e.g., `gymnasium`, `table-tennis`, `padel`). |
-| `POST` | `/api/facilities` | **Director / Super Admin**: Create a new sports facility with auto/custom slug and audit logging. |
-| `PATCH` | `/api/facilities/:slug` | **Director / Super Admin**: Edit existing facility attributes (name, status, description) with audit trail. |
-| `POST` | `/api/facilities/:slug/schedules` | **Director / Super Admin**: Add a weekly operating window for a facility with audit logging. |
-| `PUT` | `/api/facilities/:slug/schedules/:id` | **Director / Super Admin**: Modify an existing operating schedule window with audit logging. |
-| `DELETE` | `/api/facilities/:slug/schedules/:id` | **Director / Super Admin**: Delete a weekly operating window with audit logging. |
+## REST API
 
-#### Example Create Facility Request:
-```http
-POST /api/facilities
-Content-Type: application/json
-Authorization: Session-based cookie auth (sports_director or super_admin)
+All routes are under `/api`. Mutating routes need a session cookie (`POST /api/auth/login`) and a
+trusted `Origin` header. Admin routes need the `sports_director` or `super_admin` role.
 
-{
-  "name": "Squash Complex",
-  "slug": "squash-complex",
-  "status": "active",
-  "description": "Three ASB glass-backed squash courts with Junckers sprung beechwood flooring and electronic scoring."
-}
+| Area | Routes |
+|---|---|
+| Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Facilities | `GET /facilities`, `GET /facilities/:slug`; admin: `POST /facilities`, `PATCH /facilities/:slug`, `POST /facilities/:slug/schedules`, `PUT`/`DELETE /facilities/:slug/schedules/:id` |
+| Padel | `GET /padel/facilities`, `GET /padel/slots`, `POST /padel/slots/:id/hold`, `POST /padel/slots/:id/release-hold`, `POST /padel/checkout`, `POST /padel/bookings/:id/cancel`, `POST /padel/bookings/verify-ticket` (409 if a code matches several bookings: send `bookingId`); admin: `POST /admin/padel/slots/generate`, `PATCH /admin/padel/slots/:id`, `POST /admin/padel/bookings/:id/cancel` |
+| Wallet | `GET /wallet/me` |
+| Memberships | `GET /memberships/plan`, `GET /memberships/me`, `POST /memberships/purchase`; admin: `GET /admin/memberships`, `PUT`/`PATCH /admin/membership/plan` |
+| Content | `GET /content/announcements`, `GET /content/achievements`; admin: `GET`/`POST /admin/content/drafts`, `GET`/`PUT /admin/content/drafts/:id`, `POST /admin/content/drafts/:id/publish`, `POST /admin/content/upload` |
+| Legacy prototype (JSON file store, not used by the current UI) | `GET`/`POST /bookings`, `DELETE /bookings/:id`, `GET /achievements`, `GET /announcements`, `GET /stats` |
+
+Request/response contracts: `docs/facility-api.md`, `docs/authentication-http.md`, `docs/padel-booking-design.md`.
+
+---
+
+## Repository layout
+
+```text
+backend/
+  main.go                 server wiring, routes, background worker lifecycle
+  cmd/                    migrate, seed, provision-dev-user, fund-dev-wallet
+  internal/<module>/      handler, service, repository, model, *_test.go (+ *_integration_test.go)
+  migrations/             00001 … 00013 (goose)
+frontend/src/             pages/, components/, context/, api.ts, test/
+docs/                     design docs, M2/M3 quality reports, docs/evidence/m3/ (tool output)
+.github/workflows/ci.yml  CI pipeline
 ```
 
-#### Example Update Facility Request:
-```http
-PATCH /api/facilities/squash-complex
-Content-Type: application/json
-Authorization: Session-based cookie auth (sports_director or super_admin)
+## Quality documentation (SE431)
 
-{
-  "name": "Main Squash Complex",
-  "status": "maintenance",
-  "description": "Under scheduled glass polishing and annual floor recoating until Monday."
-}
-```
-
----
-
-### 📅 Court Slot Bookings
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/bookings` | Query bookings. Optional query parameters: `?date=YYYY-MM-DD` and `?facilityId=padel-court-1`. |
-| `POST` | `/api/bookings` | Reserve a court time slot. Concurrency-safe; prevents double booking. |
-| `DELETE` | `/api/bookings/:id` | Cancel a booking reservation. |
-
-#### Example Booking Request:
-```http
-POST /api/bookings
-Content-Type: application/json
-
-{
-  "facilityId": "padel-court-1",
-  "date": "2026-09-26",
-  "timeSlot": "19:00 - 20:00",
-  "bookerType": "student",
-  "bookerName": "Hamza Tariq",
-  "bookerId": "2023-CS-104",
-  "bookerEmail": "u2023104@giki.edu.pk",
-  "bookerPhone": "+92 300 1234567",
-  "equipmentRentals": ["Babolat Padel Racket", "Pro Padel Balls (Can of 3)"]
-}
-```
-
----
-
-### 🏆 Director of Sports Achievements & Honors
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/achievements` | List all university athletic achievements, trophies, and tournament highlights. |
-| `POST` | `/api/achievements` | Upload a new achievement (Title, Sport, Date, Category, Team Roster, Photo, Director Note). |
-| `DELETE` | `/api/achievements/:id` | Remove an achievement record. |
-
-#### Example Create Achievement Request:
-```http
-POST /api/achievements
-Content-Type: application/json
-
-{
-  "title": "GIKI Padel Team Clinches All-Pakistan Intervarsity Gold 2026",
-  "sport": "Padel Tennis",
-  "date": "September 2026",
-  "category": "National Gold",
-  "description": "Defeated IBA Karachi in a 3-set finale to hoist the national university padel trophy.",
-  "teamMembers": "Hamza Tariq (Captain), Daniyal Munir, Saad Ali, Rayyan Shah",
-  "image": "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=1200&q=80",
-  "directorNote": "Historic victory! The investments in our glass padel courts are already producing national champions.",
-  "featured": true
-}
-```
-
----
-
-### 📢 Announcements & Notices
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/announcements` | List complex notices (court maintenance, floodlight upgrades, sports gala trials). |
-| `POST` | `/api/announcements` | Post a new official notice (`priority`: `urgent`, `info`, or `maintenance`). |
-
----
-
-### 💳 Passes & Memberships
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/memberships` | List registered membership passes. |
-| `POST` | `/api/memberships` | Apply for a court or semester pass (e.g., Padel Priority Pass, Faculty All-Access Pass). |
-
----
-
-## 🏛️ Sports Facilities Included
-
-1. **Padel (Court 1 & 2)**: Panoramic tempered glass, synthetic turf, 800 Lux LED tournament floodlights.
-2. **Badminton**: 4 BWF-certified teakwood sprung courts with climate cooling.
-3. **Squash (Courts 1-3)**: Junckers beech flooring and electronic score monitors.
-4. **Tennis (Courts 1 & 2)**: US Open-grade acrylic cushioned hard courts.
-5. **Futsal**: FIFA Quality artificial turf with rebound netting.
-6. **Table Tennis**: 6 ITTF-approved Butterfly tournament tables.
-7. **Gymnasium**: Olympic racks, cardio zone, functional rigs.
-8. **Swimming Pool**: 25-meter 6-lane temperature-controlled pool with ozone filtration.
-
----
-
-## 📝 Frontend Development Notes
-
-When you are ready to design your frontend UI:
-- Use the typed API client already configured in [`frontend/src/api.ts`](frontend/src/api.ts). It contains methods like `api.getFacilities()`, `api.createBooking()`, `api.createAchievement()`, and `api.getStats()`.
-- Data types are defined in [`frontend/src/types.ts`](frontend/src/types.ts).
-- Tailwind CSS v4 is configured with `@tailwindcss/vite` in [`frontend/vite.config.ts`](frontend/vite.config.ts).
+| Milestone 3 artefact | File |
+|---|---|
+| Test execution, coverage, concurrency & failure injection | `docs/m3-test-execution-and-coverage.md` |
+| Refactoring (before/after) | `docs/m3-refactoring-report.md` |
+| Final audit & CAPA closure | `docs/m3-final-audit-and-capa.md` |
+| Final risk register | `docs/m3-final-risk-register.md` |
+| GQM measurement program | `docs/m3-gqm-measurement-program.md` |
+| RTM v3 | `docs/m3-rtm-v3.md` |
+| SCM workflow & contribution plan | `docs/m3-scm-and-contribution-plan.md` |
+| AI usage log | `docs/ai-usage-log.md` |
+| M2 artefacts (inspection, static analysis, V&V, test design) | `docs/m2-*.md` |
