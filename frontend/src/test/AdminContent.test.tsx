@@ -462,4 +462,33 @@ describe("Admin Content Drafts Page (Step 10I)", () => {
     // (i.e. untitled drafts from the older "all" request should not appear)
     expect(screen.queryByText("Untitled draft")).not.toBeInTheDocument();
   });
+
+  it("switches to Achievements filter and recovers from listDrafts error on Retry", async () => {
+    vi.mocked(api.me).mockResolvedValueOnce(mockDirectorUser);
+    vi.mocked(api.listDrafts)
+      .mockRejectedValueOnce(new Error("Drafts service unavailable"))
+      .mockResolvedValueOnce([mockDrafts[2]]);
+
+    render(
+      <MemoryRouter initialEntries={["/admin/content"]}>
+        <AuthProvider>
+          <AdminContent />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText("Drafts service unavailable")
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => {
+      expect(api.listDrafts).toHaveBeenCalledTimes(2);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Achievements" }));
+    await waitFor(() => {
+      expect(api.listDrafts).toHaveBeenCalledWith("achievement", expect.any(Object));
+    });
+  });
 });
