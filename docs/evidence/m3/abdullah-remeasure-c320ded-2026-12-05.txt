@@ -1,0 +1,21 @@
+Re-measurement on main at c320ded (after PRs #15-#19), 2026-12-05
+Environment: Go 1.27.4, PostgreSQL 16 (local), Node 22, race detector on.
+
+Backend: go test -tags integration -race -count=1 -p 1 -json -coverprofile=cover.out -covermode=atomic ./internal/...
+  packages passed 15 / 15 (adds event)
+  test functions passed 314, subtests passed 455, total 769, failed 0
+  total statement coverage 75.4%
+  10 domain packages (auth, authentication, content, facility, membership, padel, session, user, wallet, event):
+    3077 / 4074 statements = 75.5%
+  per package: auth 87.6, authentication 88.8, content 88.0, event 71.6, facility 67.2,
+               membership 69.9, padel 76.5, session 80.6, user 76.2, wallet 72.3
+  go build ./... and go vet -tags integration ./... : clean
+
+Frontend: npm run build; npx vitest run --coverage
+  16 files, 236 tests passed, 0 failed
+  statements 81.46% (7338/9007), branches 81.13%, functions 59.1%
+  production build passes, main chunk 329.57 kB
+
+Repository settings queried through the GitHub API (collaborator token):
+  GET /repos/ArmanWali/Giki-Sports-Complex/branches/main -> protected: false, enforcement_level: off
+  GET /repos/ArmanWali/Giki-Sports-Complex/tags          -> empty list
