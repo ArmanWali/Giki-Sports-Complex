@@ -211,6 +211,7 @@ export interface AuthUser {
   email: string;
   displayName: string;
   roles: string[];
+  permissions?: string[];
 }
 
 export function isAuthUser(value: unknown): value is AuthUser {
@@ -224,7 +225,10 @@ export function isAuthUser(value: unknown): value is AuthUser {
     typeof u.displayName === "string" &&
     u.displayName.trim().length > 0 &&
     Array.isArray(u.roles) &&
-    u.roles.every((r) => typeof r === "string" && r.trim().length > 0)
+    u.roles.every((r) => typeof r === "string" && r.trim().length > 0) &&
+    (u.permissions === undefined ||
+      (Array.isArray(u.permissions) &&
+        u.permissions.every((p) => typeof p === "string" && p.trim().length > 0)))
   );
 }
 
@@ -622,6 +626,30 @@ export function formatTransactionTimestamp(isoString: string): string {
 /**
  * Formats transaction type string into a human-readable title.
  */
+export interface GatewayTopUpInitiation {
+  checkoutUrl: string;
+  formFields: Record<string, string>;
+  trackingId: string;
+}
+
+export interface WalletTopUpResponse {
+  transactionId: string;
+  userId: string;
+  type: string;
+  referenceId: string;
+  amountPaisa: string;
+  alreadyPosted: boolean;
+  balancePaisa: string;
+}
+
+export interface CashierTopUpInput {
+  userId?: string;
+  email?: string;
+  amountPaisa: string;
+  receiptReference: string;
+  description?: string;
+}
+
 export function formatTransactionType(type: string): string {
   switch (type) {
     case "PADEL_BOOKING":
@@ -631,6 +659,8 @@ export function formatTransactionType(type: string): string {
     case "TOPUP":
     case "CASHIER_CASH_TOPUP":
       return "Wallet Top-Up";
+    case "JAZZCASH_TOPUP":
+      return "JazzCash Wallet Top-Up";
     default:
       return type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   }

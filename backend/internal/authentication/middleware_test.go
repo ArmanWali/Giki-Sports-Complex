@@ -643,3 +643,65 @@ func TestMiddleware_OptionalAuth(t *testing.T) {
 		}
 	})
 }
+
+func TestMiddleware_RequirePermission(t *testing.T) {
+	t.Run("missing principal returns 401", func(t *testing.T) {
+		app := fiber.New()
+		app.Post("/cash", RequirePermission(user.PermissionCashier), func(c *fiber.Ctx) error {
+			return c.SendStatus(http.StatusOK)
+		})
+		req := httptest.NewRequest(http.MethodPost, "/cash", nil)
+		resp, _ := app.Test(req, 2000)
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusUnauthorized {
+			t.Errorf("expected 401, got %d", resp.StatusCode)
+		}
+	})
+
+	t.Run("sports_director and super_admin without cashier permission get 403", func(t *testing.T) {
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			SetPrincipalForTest(c, &AuthenticatedPrincipal{
+				User: &user.User{
+					ID:     uuid.New(),
+					Status: user.StatusActive,
+					Roles:  []user.Role{user.RoleSportsDirector, user.RoleSuperAdmin},
+				},
+			})
+			return c.Next()
+		})
+		app.Post("/cash", RequirePermission(user.PermissionCashier), func(c *fiber.Ctx) error {
+			return c.SendStatus(http.StatusOK)
+		})
+		req := httptest.NewRequest(http.MethodPost, "/cash", nil)
+		resp, _ := app.Test(req, 2000)
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusForbidden {
+			t.Errorf("expected 403, got %d", resp.StatusCode)
+		}
+	})
+
+	t.Run("user with explicit cashier permission passes", func(t *testing.T) {
+		app := fiber.New()
+		app.Use(func(c *fiber.Ctx) error {
+			SetPrincipalForTest(c, &AuthenticatedPrincipal{
+				User: &user.User{
+					ID:          uuid.New(),
+					Status:      user.StatusActive,
+					Roles:       []user.Role{user.RoleFaculty},
+					Permissions: []user.Permission{user.PermissionCashier},
+				},
+			})
+			return c.Next()
+		})
+		app.Post("/cash", RequirePermission(user.PermissionCashier), func(c *fiber.Ctx) error {
+			return c.SendStatus(http.StatusOK)
+		})
+		req := httptest.NewRequest(http.MethodPost, "/cash", nil)
+		resp, _ := app.Test(req, 2000)
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Errorf("expected 200, got %d", resp.StatusCode)
+		}
+	})
+}

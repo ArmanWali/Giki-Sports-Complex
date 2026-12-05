@@ -19,7 +19,7 @@ Changes from v2 are marked **Δ**.
 | FR-02 | Facilities directory, timetables, Strategy eligibility | Arman | `facility`, `seed` | `policy_test.go` (**Δ** v2 cited non-existent `facility/service_test.go`), `TestFacility*HTTP_Integration`, `TestDecodeStrictJSON` | Verified (auto) |
 | FR-03 | 5-min padel holds, checkout, ticket check-in | Zohaib | `padel` | `TestCheckout_Concurrency_50Contenders_Integration`, `TestSlot_EffectiveStatusAndHoldExpiration`, `TestHoldCleanerWorker_*`, **Δ** `TestVerifyTicket_DuplicateCode_RequiresBookingID_Integration` | Verified (auto) |
 | FR-04 | 30-day gym membership purchase/renewal | Arman | `membership` | `TestPurchase_*_Integration` (**Δ** v2 cited non-existent `membership/service_test.go`), `TestCalculateRenewalTermWithDuration_BasisPaths`, `TestHTTP_MembershipEndpoints_Integration` (incl. EP-GYM-02) | Verified (auto) |
-| FR-05 | Double-entry wallet ledger, **cashier top-up**, JazzCash | Zohaib | `wallet`, `devwallet` | Ledger: `TestWalletService_*` (14 integration + unit). JazzCash: `adapter_test.go`. **Cashier top-up: no HTTP endpoint/UI. Top-up only via the `fund-dev-wallet` CLI** | **Δ Partially verified: OPEN-01** (see test-execution report §6) |
+| FR-05 | Double-entry wallet ledger, **cashier top-up**, JazzCash | Zohaib | `wallet`, `devwallet`, `user_permissions` (`00014`), `Wallet.tsx` | Ledger: `TestWalletService_*` (14 integration + unit). JazzCash & Cashier HTTP/RBAC/UI: `adapter_test.go`, `TestMiddleware_RequirePermission`, `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, `Wallet.test.tsx` (CI runs `47520130660`, `47524176592`, PR #16 `e07cacb`) | **Δ Verified (auto)** (closes `OPEN-01`) |
 | FR-06 | Admin cancellation with single refund | Zohaib | `padel` `CancelBooking` | `cancellation_test.go`, `cancellation_integration_test.go` | Verified (auto) |
 | FR-07 | Announcements/achievements draft → published | Abdullah | `content` | `TestPostgresRepository_PublishDraft_*` (**Δ** v2 cited non-existent `content/service_test.go`), `TestRespondDraftError_Mapping`, frontend `AdminContent.test.tsx`, `DraftEditor.test.tsx`. **Δ** EP-CNT-02 corrected: blank title is allowed in a draft and rejected at publish | Verified (auto) |
 | FR-08 | Event reservations & blockouts | Arman (v2 listed Abdullah; schedule code is in facility) | `facility` schedules, migration `00010` | `TestFacilityScheduleCreateHTTP_Integration`, `…UpdateHTTP…`, `…DeleteHTTP…` | Verified (auto) |
@@ -50,10 +50,10 @@ Changes from v2 are marked **Δ**.
 | | Count |
 |---|---|
 | Requirements | 24 (9 FR + 15 QR) |
-| Verified (auto) | 18 |
+| Verified (auto) | 19 |
 | Verified (manual) | 4 (QR-07 indirect, QR-08, QR-09, QR-11) |
-| Partially verified | 1 (FR-05: cashier top-up, OPEN-01) |
+| Partially verified | 0 (`OPEN-01` closed by `94b925b`–`0b39d5b`) |
 | Not met (with disposition) | 1 (QR-14 complexity criterion) |
 
 **v2 → v3 corrections:** 3 references to non-existent test files fixed; 2 "PASSED" claims without
-evidence (QR-07, QR-14) downgraded; FR-05 downgraded to partial; FR-08 owner corrected.
+evidence (QR-07, QR-14) downgraded; FR-05 verified via `POST /api/wallet/top-up/cash`, JazzCash endpoints, and `Wallet.tsx`; FR-08 owner corrected.

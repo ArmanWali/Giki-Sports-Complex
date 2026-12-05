@@ -29,4 +29,13 @@ var (
 
 	// ErrTransactionConflict is returned when a transaction with the same (type, reference_id) already exists but with conflicting transfer parameters (different sender, receiver, or amount).
 	ErrTransactionConflict = errors.New("transaction reference exists with conflicting transfer parameters")
+
+	// ErrGatewayNotConfigured is returned when an external payment gateway adapter is not configured on the service.
+	ErrGatewayNotConfigured = errors.New("payment gateway is not configured")
+
+	// ErrTargetUserNotFound is returned when the target user account for a top-up does not exist or is inactive.
+	ErrTargetUserNotFound = errors.New("target user account not found or inactive")
+
+	// ErrUnverifiedPayment is returned when a gateway response is pending, uncertain, or missing required verification fields.
+	ErrUnverifiedPayment = errors.New("payment outcome is unverified and cannot be credited")
 )

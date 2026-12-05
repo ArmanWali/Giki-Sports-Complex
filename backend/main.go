@@ -628,10 +628,22 @@ func main() {
 		authentication.RequireAnyRole(user.RoleSportsDirector, user.RoleSuperAdmin),
 	)
 
-	// Step 11E: Sports Digital Wallet (Owner-scoped balance & recent activity reads)
-	walletService := wallet.NewService(dbPool)
+	// Step 11E & Module 5 Gateway/Cashier Integration: Sports Digital Wallet + JazzCashAdapter
+	jazzCashAdapter := wallet.NewJazzCashAdapter(wallet.JazzCashConfig{
+		MerchantID:    cfg.JazzCash.MerchantID,
+		Password:      cfg.JazzCash.Password,
+		IntegritySalt: cfg.JazzCash.IntegritySalt,
+		GatewayURL:    cfg.JazzCash.GatewayURL,
+	})
+	walletService := wallet.NewServiceWithGateway(dbPool, jazzCashAdapter)
 	walletHandler := wallet.NewHandler(walletService, 5*time.Second)
 	walletHandler.RegisterRoutes(api, authHandler.RequireAuth())
+	walletHandler.RegisterTopUpRoutes(
+		api,
+		authHandler.RequireTrustedOrigin(),
+		authHandler.RequireAuth(),
+		authentication.RequirePermission(user.PermissionCashier),
+	)
 
 	// Step 12C, 12D, 12E & 12F: Padel Court Booking Engine, UnitOfWork & Background Cleaner
 	padelRepo := padel.NewRepository(dbPool)

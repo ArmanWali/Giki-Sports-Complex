@@ -4,12 +4,14 @@ import { MemoryRouter } from "react-router-dom";
 import { StatsStrip } from "../components/StatsStrip";
 import { NotFound } from "../pages/NotFound";
 import { AchievementsSection } from "../components/AchievementsSection";
+import { AnnouncementsSection } from "../components/AnnouncementsSection";
 import { api } from "../api";
 import type { PublicContentItem } from "../types";
 
 vi.mock("../api", () => ({
   api: {
     getAchievementsFeed: vi.fn(),
+    getAnnouncements: vi.fn(),
   },
 }));
 
@@ -109,6 +111,56 @@ describe("AchievementsSection states", () => {
     vi.mocked(api.getAchievementsFeed).mockRejectedValueOnce(abort);
     render(<AchievementsSection />);
     await waitFor(() => expect(api.getAchievementsFeed).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("AnnouncementsSection states", () => {
+  const notice: PublicContentItem = {
+    id: "ann-1",
+    kind: "announcement",
+    title: "Padel Court Maintenance",
+    content: "Court 1 closed Friday morning for resurfacing.",
+    publishedAt: "2026-11-10T09:00:00Z",
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("shows the empty state when no announcements are published", async () => {
+    vi.mocked(api.getAnnouncements).mockResolvedValue([]);
+    render(<AnnouncementsSection />);
+    expect(await screen.findByRole("region", { name: "No announcements" })).toBeInTheDocument();
+  });
+
+  it("shows the server error and recovers when Retry succeeds", async () => {
+    vi.mocked(api.getAnnouncements)
+      .mockRejectedValueOnce(new Error("Announcements unavailable"))
+      .mockResolvedValueOnce([notice]);
+
+    render(<AnnouncementsSection />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Announcements unavailable");
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await waitFor(() => expect(screen.getByText("Padel Court Maintenance")).toBeInTheDocument());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(api.getAnnouncements).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to a generic message when a non-Error value is thrown", async () => {
+    vi.mocked(api.getAnnouncements).mockRejectedValueOnce("network-down");
+    render(<AnnouncementsSection />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Failed to load announcements from server");
+  });
+
+  it("ignores an aborted request instead of showing an error", async () => {
+    const abort = new DOMException("aborted", "AbortError");
+    vi.mocked(api.getAnnouncements).mockRejectedValueOnce(abort);
+    render(<AnnouncementsSection />);
+    await waitFor(() => expect(api.getAnnouncements).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

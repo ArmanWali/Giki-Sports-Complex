@@ -84,7 +84,7 @@ case traces to a requirement ID in `docs/m3-rtm-v3.md`.
 | Suite | Executed | Passed | Failed |
 |---|---|---|---|
 | Backend, 14 packages, unit + PostgreSQL integration, `-race` | 696 (293 test functions + 403 subtests) | 696 | 0 |
-| Frontend, 13 files | 213 | 213 | 0 |
+| Frontend, 15 files | 231 | 231 | 0 |
 
 ### 7.3 Coverage (tool output, `docs/m3-test-execution-and-coverage.md` §4)
 
@@ -92,7 +92,7 @@ case traces to a requirement ID in `docs/m3-rtm-v3.md`.
 |---|---|---|
 | Backend core business logic (9 domain packages) | 73.3% (2539/3463 statements) | ≥ 60%: met |
 | Backend, all internal packages | 73.4% | n/a |
-| Frontend statements / branches | 79.06% / 80.26% | n/a |
+| Frontend statements / branches | 80.96% / 80.93% | n/a |
 | Weakest core package | `membership` 56.7% | Below 60% on its own; tracked as OPEN-02 |
 
 ### 7.4 Test effectiveness
@@ -105,7 +105,7 @@ FI-01…FI-04 (AB/BA deadlock, client cancel, database outage, worker sweep fail
 
 | ID | Item | Disposition |
 |---|---|---|
-| OPEN-01 | FR-05 cashier top-up has no HTTP endpoint, so EP-WAL-07/08 cannot execute | Team decision pending: implement test-first, or descope and record in RTM |
+| OPEN-01 | FR-05 cashier top-up has no HTTP endpoint or UI | **Closed (merged in PR #16 `e07cacb`, verified in CI):** `00014_create_user_permissions.sql`, `RequirePermission(user.PermissionCashier)`, `POST /api/wallet/top-up/cash` (with `wallet.cashier_topup` audit log), JazzCash initiation/webhook endpoints, and `Wallet.tsx` UI verified by `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, and `Wallet.test.tsx` (commits `94b925b`–`0b39d5b`, CI runs `47520130660`, `47524176592`) |
 | OPEN-02 | `membership` coverage 56.7% | Handler unit tests (owner: Arman) |
 
 ---
@@ -132,9 +132,8 @@ FI-01…FI-04 (AB/BA deadlock, client cancel, database outage, worker sweep fail
 
 ### 8.3 CAPA status
 
-Authoritative register: `docs/m3-final-audit-and-capa.md` §3. CAPA-01…05, CAPA-M3-01 and SA-06
-are closed with verification. CAPA-M3-02 (CI gaps) closes once three green Actions runs are
-recorded in `docs/m3-test-execution-and-coverage.md` §7.
+Authoritative register: `docs/m3-final-audit-and-capa.md` §3. CAPA-01…05, CAPA-M3-01, CAPA-M3-02, and SA-06
+are all closed with verification. Six green M3 Actions runs are recorded in `docs/m3-test-execution-and-coverage.md` §7.
 
 ### 8.4 Retained items
 

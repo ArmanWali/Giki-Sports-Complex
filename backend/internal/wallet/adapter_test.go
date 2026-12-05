@@ -52,7 +52,7 @@ func TestAdapterPattern_JazzCashWebhookVerification(t *testing.T) {
 	cfg := wallet.JazzCashConfig{
 		MerchantID:    "TEST_MERCHANT_01",
 		Password:      "SecretPass123",
-		IntegritySalt: "", // Disable hash verification for simple payload test
+		IntegritySalt: "TEST_SALT_XYZ",
 	}
 	adapter := wallet.NewJazzCashAdapter(cfg)
 
@@ -65,6 +65,7 @@ func TestAdapterPattern_JazzCashWebhookVerification(t *testing.T) {
 		BillReference:   testUser.String(),
 		TxnDateTime:     "20261122150000",
 	}
+	rawCallback.SecureHash = adapter.ComputeWebhookSignature(rawCallback)
 
 	payloadBytes, err := json.Marshal(rawCallback)
 	if err != nil {
@@ -90,9 +91,22 @@ func TestAdapterPattern_JazzCashWebhookVerification(t *testing.T) {
 		t.Errorf("expected status SUCCESS, got %s", payment.Status)
 	}
 
-	// 2. Rejection response code from provider
+	// 2. Forged signature rejected
+	_, err = adapter.VerifyWebhook(context.Background(), payloadBytes, "FORGED_SIGNATURE")
+	if err == nil {
+		t.Fatalf("expected error for forged HMAC signature, got nil")
+	}
+
+	// 3. Unconfigured salt fails closed
+	unconfigured := wallet.NewJazzCashAdapter(wallet.JazzCashConfig{})
+	if _, err := unconfigured.VerifyWebhook(context.Background(), payloadBytes, rawCallback.SecureHash); err == nil {
+		t.Fatalf("expected fail-closed error when IntegritySalt is empty")
+	}
+
+	// 4. Rejection response code from provider (signed validly)
 	rawCallback.ResponseCode = "124"
 	rawCallback.ResponseMessage = "Insufficient Balance in Mobile Account"
+	rawCallback.SecureHash = adapter.ComputeWebhookSignature(rawCallback)
 	rejBytes, _ := json.Marshal(rawCallback)
 
 	_, err = adapter.VerifyWebhook(context.Background(), rejBytes, "")
@@ -100,7 +114,7 @@ func TestAdapterPattern_JazzCashWebhookVerification(t *testing.T) {
 		t.Fatalf("expected error for non-zero response code, got nil")
 	}
 
-	// 3. Malformed JSON payload
+	// 5. Malformed JSON payload
 	_, err = adapter.VerifyWebhook(context.Background(), []byte("invalid-json"), "")
 	if err == nil {
 		t.Fatalf("expected malformed payload error, got nil")

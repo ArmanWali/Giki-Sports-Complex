@@ -52,7 +52,7 @@ rule is now in SQAP §8 (Problem reporting and corrective action).
 | CAPA-04 | DEF-04 swallowed rollback (Minor) | Closed | See AUD-03 | **CLOSED at M3 after rework** | `rollback_test.go` |
 | CAPA-05 | DEF-05 factory godoc (Minor) | Closed | M3 check: godoc existed but did not state that all repositories share one `pgx.Tx`, which is the specific gap DEF-05 named (AUD-11) | **CLOSED at M3 after rework**: transaction contract added to the godoc | `padel/unit_of_work.go:48` |
 | CAPA-M3-01 | TE-DEF-03 worker race | n/a | Fixed test-first | **CLOSED** | TE-DEF-03 logs |
-| CAPA-M3-02 | AUD-05 CI gaps | n/a | New pipeline | **CLOSED** once ≥ 3 green Actions runs are recorded | `docs/m3-test-execution-and-coverage.md` §5 |
+| CAPA-M3-02 | AUD-05 CI gaps | n/a | New pipeline | **CLOSED** (6 green M3 Actions runs recorded: `47520514298`, `47520130660`, `47514961175`, `47515099510`, `47520816159`, `47524176592`) | `docs/m3-test-execution-and-coverage.md` §7 |
 | SA-06 | Bundle size | Deferred | See AUD-08 | **CLOSED** | build output |
 
 ## 4. Residual open items (explicitly retained)

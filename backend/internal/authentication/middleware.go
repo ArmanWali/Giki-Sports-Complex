@@ -191,6 +191,62 @@ func isValidRole(r user.Role) bool {
 	}
 }
 
+// RequirePermission returns a Fiber middleware that restricts route access to principals holding
+// at least one of the specified explicit administrative permissions (e.g. user.PermissionCashier).
+//
+// Security Rules:
+// - Requires a principal previously established by RequireAuth. If missing, returns 401 Unauthorized.
+// - Fails closed (403 Forbidden) on empty configuration, unknown permissions, or missing permission.
+// - General roles such as sports_director or super_admin do NOT implicitly grant permissions.
+func RequirePermission(perms ...user.Permission) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		principal, ok := GetPrincipal(c)
+		if !ok || principal == nil || principal.User == nil {
+			c.Set("Cache-Control", "no-store")
+			c.Set("Pragma", "no-cache")
+			return c.Status(fiber.StatusUnauthorized).JSON(ErrorResponse{
+				Error: "unauthorized: authentication required",
+			})
+		}
+
+		if len(perms) == 0 {
+			c.Set("Cache-Control", "no-store")
+			c.Set("Pragma", "no-cache")
+			return c.Status(fiber.StatusForbidden).JSON(ErrorResponse{
+				Error: "forbidden: insufficient permissions",
+			})
+		}
+
+		for _, required := range perms {
+			if !isValidPermission(required) {
+				c.Set("Cache-Control", "no-store")
+				c.Set("Pragma", "no-cache")
+				return c.Status(fiber.StatusForbidden).JSON(ErrorResponse{
+					Error: "forbidden: insufficient permissions",
+				})
+			}
+			if principal.User.HasPermission(required) {
+				return c.Next()
+			}
+		}
+
+		c.Set("Cache-Control", "no-store")
+		c.Set("Pragma", "no-cache")
+		return c.Status(fiber.StatusForbidden).JSON(ErrorResponse{
+			Error: "forbidden: insufficient permissions",
+		})
+	}
+}
+
+func isValidPermission(p user.Permission) bool {
+	switch p {
+	case user.PermissionCashier:
+		return true
+	default:
+		return false
+	}
+}
+
 // RequireTrustedOrigin returns a Fiber middleware enforcing exact canonical Origin header verification
 // for browser-initiated mutation endpoints.
 func RequireTrustedOrigin(trustedOrigins []string) fiber.Handler {
