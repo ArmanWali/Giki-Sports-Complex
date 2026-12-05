@@ -1,0 +1,5 @@
+--- PASS: TestUploadImages_ServerBodyLimit_MatchesPerFileRule (0.10s)
+    --- PASS: TestUploadImages_ServerBodyLimit_MatchesPerFileRule/9_MB_image_is_accepted (0.06s)
+    --- PASS: TestUploadImages_ServerBodyLimit_MatchesPerFileRule/11_MB_image_is_refused_by_the_handler_rule (0.04s)
+PASS
+ok  	giki-sports-backend/internal/content	0.106s

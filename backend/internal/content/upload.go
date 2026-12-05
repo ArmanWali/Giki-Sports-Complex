@@ -12,9 +12,10 @@ import (
 )
 
 // UploadBodyLimit is the largest request body the server accepts. It is set on the Fiber app in
-// backend/main.go. Fiber's own default is 4 MB, which silently made the 10 MB per-file rule in
-// UploadImages unreachable (finding CON-F1). It is currently still the 4 MB default.
-const UploadBodyLimit = 4 * 1024 * 1024
+// backend/main.go. Fiber's default of 4 MB made the 10 MB per-file rule in UploadImages
+// unreachable (finding CON-F1), so the server limit is now 25 MB: two maximum-size images, or
+// many smaller ones, per request. Requests above it are refused before any handler runs.
+const UploadBodyLimit = 25 * 1024 * 1024
 
 var allowedImageExtensions = map[string]bool{
 	".jpg":  true,
