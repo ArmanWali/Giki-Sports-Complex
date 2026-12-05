@@ -1,31 +1,28 @@
 # Milestone 3 — Status and Remaining Work
 
-Re-measured 2026-12-05 against `main` after the M3 evidence, risk, audit and SCM documents landed
-(PRs #12–#14). Scope is Milestone 3 only.
+Reconciled **2026-12-05** on `main` after PRs #15–#18 and M3 evidence additions (`QR-07`, `QR-09`/`QR-11`, `QR-15`, full IEEE 730 SQAP). Scope is Milestone 3 only.
 
 ## Measured baseline
 
 | Check | Result |
 |---|---|
-| Backend build / `go vet` | pass |
-| Backend unit + integration, `-race`, PostgreSQL | all packages pass; 73.4% total, 73.3% core business logic |
-| Frontend build | pass; main chunk 328 kB |
-| Frontend Vitest | 213 tests / 13 files pass; statements 79.5% |
-| Defect found this session | `TestWalletService_ConcurrentReplayExhaustedBalance_ExplicitSync` panicked (`close of closed channel`) because the before-commit hook fires for the replaying second request too. Fixed with `sync.Once` (TE-DEF-05). |
+| Backend build / `go vet` | pass (`15` internal packages including Module 7 `event`, 15 migrations `00001`–`00015`) |
+| Backend unit + integration, `-race`, PostgreSQL | M3 audit baseline: 696 cases (14 pkgs, 73.4% total / 73.3% core); subsequent PRs #16–#18 green in CI (`47524176592`, `47534935744`, `47535826800`) |
+| Frontend build | pass; `vite build` clean with lazy routes (`SA-06`) |
+| Frontend Vitest | **236 tests / 16 files** pass (expanded from 231/15 via Padel PR #15 & `Events.test.tsx` PR #17) |
+| Defect fixed in M3 cleanup | `TestWalletService_ConcurrentReplayExhaustedBalance_ExplicitSync` double-close panic (`TE-DEF-05`) fixed with `sync.Once` |
 
 ## Already in the repo
 
-Test execution and coverage report, GQM program, RTM v3, final risk register, refactoring report
-(RF-01..03), final audit and CAPA closure, SCM and contribution plan, AI usage log, CI workflow,
-updated README, failure-injection tests FI-01..FI-04.
+Full IEEE 730 SQAP (`docs/m3-sqap.md` §1–§17), Module 7 `event` & blockouts (`FR-08`/`R-08`), Cashier + JazzCash (`OPEN-01`/`FR-05`), `membership` coverage (`OPEN-02`: 69.9%), Test execution & coverage report, GQM program, RTM v3, final risk register, refactoring report (`RF-01`..`03`), final audit and CAPA closure, SCM and contribution plan, AI usage log, CI workflow, failure-injection tests `FI-01`..`05`, and `QR-07`/`QR-09`/`QR-11`/`QR-15` evidence logs in `docs/evidence/m3/`.
 
-## Still open
+## Status tracker
 
 | ID | Item | Owner (per SCM plan) | Notes |
 |---|---|---|---|
-| M3-01 | Final IEEE 730 SQAP (`docs/m3-sqap.md`) does not exist yet; worth 25 SE431 marks | Arman, Abdullah, Zohaib by section | Abdullah: standards/practices/metrics (incl. GQM summary), reviews and audits, test section, problem reporting and CAPA |
-| OPEN-01 | FR-05 cashier top-up has no endpoint or UI | Zohaib | **Closed (verified in CI run `47520130660`, commits `94b925b`–`0b39d5b`; awaiting peer review on PR #16):** added `00014_create_user_permissions.sql`, `RequirePermission(cashier)`, `POST /api/wallet/top-up/cash` + audit log, `POST /api/wallet/top-up/initiate`, `POST /api/wallet/webhook/jazzcash`, `Wallet.tsx` UI, `topup_test.go`, `topup_integration_test.go`, and `Wallet.test.tsx` |
-| OPEN-02 | `membership` coverage 56.7% (below 60%) | Arman | **Closed:** added `backend/internal/membership/handler_test.go` (`TestHandler_GetPlan`, `TestHandler_UpdatePlan_ValidationAndAuth`, `TestHandler_SummaryPurchaseAndAdminList`), raising `membership` coverage from **56.7% → 69.9%** |
-| M3-02 | CI evidence table (§7 of test execution report) has runs 1–2 only | whoever pushes | Add one row per M3 run, including the red-then-green runs |
-| M3-03 | TE-DEF-05 not yet in defect log, risk register or AI log | Abdullah | Record the wallet test fix |
-| M3-04 | Final PDFs for both courses, demo script, slides | all | Each member rehearses the modules listed in the SCM plan §5 |
+| M3-01 | Final IEEE 730 SQAP (`docs/m3-sqap.md`); worth 25 SE431 marks | Arman, Abdullah, Zohaib | **Closed:** All §1–§17 completed cleanly and reconciled against `main` (`>= c2813bb`), `QR-07`/`QR-09`/`QR-11`/`QR-15` evidence, and joint guidelines §9 |
+| OPEN-01 | FR-05 cashier top-up endpoint & UI | Zohaib | **Closed (merged in PR #16 `e07cacb`, CI run `47524176592`)** |
+| OPEN-02 | `membership` coverage 56.7% (below 60%) | Arman / Zohaib | **Closed (merged in PR #18 `c2813bb`, CI run `47535826800`):** `handler_test.go` raised `membership` to **69.9%** |
+| M3-02 | CI evidence table (§7 of test execution report) | whoever pushes | **Closed:** Updated in `docs/m3-test-execution-and-coverage.md` §7 with M3 CI runs including red->green trails and PRs #15–#18 |
+| M3-03 | `TE-DEF-05` in defect log, risk register, and AI log | Abdullah | **Closed:** Recorded in `docs/m3-sqap.md` §8.2, `docs/m3-test-execution-and-coverage.md` §1.1, and `docs/ai-usage-log.md` (`M3-12`) |
+| M3-04 | Final PDFs/LaTeX exports, live `QR-08` 5-user trial, Safari/Firefox spot check, M3 audit §6 sign-off, `README.md` sync, and final `v3.0-m3` git tag | all | Active final submission wrap-up (`docs/evidence/m3/QR-08-usability-checklist.md` prepared cleanly without fabricated numbers) |

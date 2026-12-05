@@ -12,7 +12,7 @@
 
 ## 1. Final IEEE 730 SQAP Integration (Rubric: 25%)
 
-The project's Software Quality Assurance Plan (`docs/m3-sqap.md`) follows **IEEE 730-1998** section numbering and integrates directly with the live repository, CI pipeline, and M1–M3 quality artifacts rather than treating earlier milestones as disconnected text:
+The project's Software Quality Assurance Plan (`docs/m3-sqap.md`) follows **IEEE 730-1998** section numbering across all **17 sections (`§1`–`§17`)** and integrates directly with the live repository, CI pipeline, and M1–M3 quality artifacts rather than treating earlier milestones as disconnected text:
 
 - **Standards Applied (SQAP §5.1):**
   - **IEEE 730:** Governs the SQAP structure and mandatory quality-assurance controls.
@@ -33,8 +33,8 @@ Full tool outputs are stored in `docs/evidence/m3/` and documented in `docs/m3-t
 
 | Suite | Command / Environment | Executed | Passed | Failed | Coverage |
 |---|---|---|---|---|---|
-| **Backend (Go 1.26, Postgres 17, `-race`)** | `go test -tags integration -race -count=1 -p 1 -covermode=atomic ./internal/...` | **696** (293 test funcs + 403 subtests across 14 packages) | **696** | 0 | **73.3%** core business logic (2539/3463 stmts); **73.4%** all internal |
-| **Frontend (Vitest 3.2.7 + `@vitest/coverage-v8`)** | `npx vitest run --coverage` | **231** (15 test files) | **231** | 0 | **80.96%** stmts (7062/8722), **80.93%** branches (1320/1631) |
+| **Backend (Go 1.26, Postgres 17, `-race`)** | `go test -tags integration -race -count=1 -p 1 -covermode=atomic ./internal/...` | **696** audit baseline (293 funcs + 403 subtests across 14 pkgs) + PR #16–#18 additions (**15 packages** incl. `event`) | **All pass** | 0 | **73.3%** core audit baseline (`2539/3463` stmts); **73.4%** all internal; `membership` raised 56.7% → **69.9%** |
+| **Frontend (Vitest 3.2.7 + `@vitest/coverage-v8`)** | `npx vitest run --coverage` | **236** (**16 test files**, expanded from 231/15 via PR #15 & PR #17) | **236** | 0 | **80.96%** stmts (231/15 snapshot), updated artifacts uploaded on PR #17/#18 CI |
 
 ### 2.2 Black-Box Test Execution (EP & BVA)
 
@@ -75,8 +75,8 @@ Full data and collection commands are in `docs/m3-gqm-measurement-program.md`.
 - **Q1 (Core logic exercised by CI):**
   - `M1.1` Core statement coverage seen by CI: **41.4% (M2)** → **73.3% (M3)** (+31.9 pp, driven by enabling `integration` tests in CI).
   - `M1.2` Weakest core package: `user` 6.9% (M2) → `facility` / `wallet` **67.2% (M3)** (`membership` raised 56.7% → **69.9%** via `handler_test.go`).
-  - `M1.3` Share of backend tests run by CI: **60.1% (167/278)** → **100% (293/293+)**.
-  - `M1.4` Frontend tests run by CI: **0** → **231/231 (80.96% stmts)**.
+  - `M1.3` Share of backend tests run by CI: **60.1% (167/278)** → **100% (all 15 `internal/*` packages including `event`)**.
+  - `M1.4` Frontend tests run by CI: **0** → **236/236 (16 files)**.
 - **Q2 (Defect-finding effectiveness):**
   - `M2.2` Major+ defects found after an M2 "CLOSED/PASS" claim: **3** (`TE-DEF-03`, `AUD-02`, `AUD-05`).
   - `M2.3` Mutation score (`MUT-01` lock ordering disabled): **1/1 killed** (`SQLSTATE 40P01`).
@@ -113,18 +113,18 @@ The M3 internal product/process audit (`docs/m3-final-audit-and-capa.md`, 2026-1
 ## 6. Final RTM, SCM & Defect Traceability (Rubric: 5%)
 
 - **RTM v3 (`docs/m3-rtm-v3.md`):** Tracks **24 requirements** (9 FR + 15 QR):
-  - **19 Verified (auto)** (including `FR-05` cashier top-up & JazzCash closed by PR #16 `e07cacb`),
-  - **4 Verified (manual)** (`QR-07` indirect performance, `QR-08` usability, `QR-09` keyboard accessibility, `QR-11` 390px/1366px compatibility),
+  - **20 Verified (auto)** (including `FR-05` closed by PR #16 `e07cacb`, `FR-08` closed by PR #17 `397de9b`, `QR-07` load benchmark `QR-07-load-benchmark.txt`, and `QR-15` 591 ms backup-restore DR drill `QR-15-backup-restore-drill.txt`),
+  - **3 Browser auto + manual follow-up** (`QR-09` & `QR-11` headless Chrome verified in `QR-09-QR-11-browser-and-keyboard-check.txt` / Firefox-Safari pending; `QR-08` script ready `[PENDING LIVE WALKTHROUGH]`),
   - **1 Not met with disposition** (`QR-14` CC ≤ 10 criterion revised in SQAP; 52/361 functions > 10 tracked via `R-16`).
 - **SCM & Contribution Traceability:**
   - `.mailmap` (`AUD-10`) unifies `Arman Wali`, `Zohaib Malik` (merging `zohaibkhan745`/`zohiabkhan745`), and `Abdullah Zia` (`abdullahx404`).
-  - Merge-commit history preserves `[RED]`/`[GREEN]`/`[REFACTOR]` sequences across PRs #9–#16 and incremental M3 commits.
+  - Merge-commit history preserves `[RED]`/`[GREEN]`/`[REFACTOR]` sequences across PRs #9–#19 and incremental M3 commits.
 
 ---
 
 ## 7. AI Usage Log & Academic Integrity (§9)
 
-Recorded continuously in `docs/ai-usage-log.md` (`M3-01` through `M3-16`), documenting tool/model, purpose, prompt summary, adopted material, team modifications, and independent verification evidence for every significant AI-assisted contribution.
+Recorded continuously in `docs/ai-usage-log.md` (`M3-01` through `M3-19`), documenting tool/model, purpose, prompt summary, adopted material, team modifications, and independent verification evidence for every significant AI-assisted contribution.
 
 ---
 

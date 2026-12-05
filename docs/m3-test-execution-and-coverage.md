@@ -12,13 +12,12 @@ All figures below are copied from tool output in `docs/evidence/m3/`. None are e
 
 | Suite | Executed | Pass | Fail | Skip | Evidence |
 |---|---|---|---|---|---|
-| Backend: 14 packages, unit + PostgreSQL integration, race detector on | 293 test functions + 403 subtests = **696** | **696** | 0 | 0 | `backend-test-summary.txt` |
-| Frontend: 15 files (React Testing Library, jsdom) | **231** | **231** | 0 | 0 | `frontend-test-and-coverage.txt` |
+| Backend: 14-package M3 audit baseline + PR #16/#17 (`internal/event` 15th pkg)/#18 additions | 293 test functions + 403 subtests = **696** (audit baseline) + `wallet` cashier/JazzCash + `event` (`FR-08`) + `membership/handler_test.go` | **All pass** | 0 | 0 | `backend-test-summary.txt`, CI runs `47524176592`, `47534935744`, `47535826800` |
+| Frontend: **16 files** (React Testing Library, jsdom) | **236** (expanded from 231 via PR #15 Padel & PR #17 `Events.test.tsx`) | **236** | 0 | 0 | `frontend-test-and-coverage.txt` (231/15 snapshot), CI runs `47534935744`, `47535826800` |
 
 **Change from M2:** M2's CI executed only the 167 backend test functions that lack the
 `integration` build tag, i.e. **60% of the 278 that existed**. It ran no frontend tests and no race
-detector. The final pipeline runs all 293+ backend test functions and all 231 frontend tests on
-every push.
+detector. The final pipeline runs all 15 backend internal packages (unit + Postgres integration, `-race`) and all **236** frontend Vitest tests on every push.
 
 ### 1.1 Failures found during M3 execution and their corrective actions
 
@@ -35,7 +34,7 @@ and re-run.
 | AUD-02 | M3 audit (CAPA-03 re-check) | `expected ErrAmbiguousCheckInCode, got <nil>` (`AUD-02-red-before-fix.txt`) | Code-only check-in picked an arbitrary booking on a code collision | `resolveUniqueBookingByCode` → 409 | PASS |
 | AUD-12 | Coverage profile | `validity.go:35` hit count 0 | M2 basis Path 1 was never executed | `TestCalculateRenewalTermWithDuration_BasisPaths` | PASS, function 100% |
 | BB-EP-CNT-02 | Black-box execution (§2) | Designed expectation "blank title → rejected on save" does not match the build: drafts may be saved incomplete, and blank titles are rejected **at publish** | The M2 test design contradicted the FR-07 draft workflow (`TestHandler_CreateDraft_IncompleteAllowed`) | Test case corrected to FR-07: save accepted, publish → 422 (`TestPostgresRepository_PublishDraft_IncompleteAndWhitespaceRejected`) | PASS |
-| BB-EP-WAL-07/08 | Black-box execution (§2) | **Cannot execute:** the build has no HTTP cashier top-up endpoint. Only `GET /api/wallet/me` is routed; top-ups go through the `fund-dev-wallet` CLI. | FR-05 "cashier top-up" UI/API not implemented | **Open: see §6** | n/a |
+| BB-EP-WAL-07/08 | Black-box execution (§2) | Initial M2 audit observed no HTTP cashier top-up endpoint (`Only GET /api/wallet/me`). **Resolved (`OPEN-01`):** implemented `00014_create_user_permissions.sql`, `RequirePermission(user.PermissionCashier)`, `POST /api/wallet/top-up/cash` + `audit_logs`, JazzCash endpoints, and `Wallet.tsx` UI | FR-05 cashier top-up was unimplemented before PR #16 | Added test-first (`976a1b0` `[RED]` → `0b39d5b` `[GREEN]`), merged in PR #16 (`e07cacb`) | PASS (`TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, CI `47520130660`) |
 
 ## 2. Black-box test execution (M2 design: `docs/m2-black-box-test-design.md`)
 
@@ -57,14 +56,12 @@ Each designed case was traced to the automated test that executes it, and run ag
 | EP-WAL-01…03, BVA-WAL-01/02 (amount 0 / negative / min 1) | FR-05, QR-03 | EP + BVA | `TestPostTransaction_InputValidation` | PASS |
 | EP-WAL-04/05, BVA-WAL-03…05 (balance −1 / = / +1) | QR-03 | EP + BVA | `TestWalletService_InsufficientFunds`, `TestWalletService_ConcurrentDebitsCannotBothBeFunded` | PASS |
 | EP-WAL-06 (self-transfer) | FR-05 | EP | `TestPostTransaction_InputValidation` | PASS |
-| EP-WAL-07/08 (cashier top-up role) | FR-05, QR-02 | EP | none: no endpoint in build | **NOT EXECUTABLE (open, §6)** |
+| EP-WAL-07/08 (cashier top-up role) | FR-05, QR-02 | EP | `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, `Wallet.test.tsx` | **PASS (`OPEN-01` closed, PR #16)** |
 | EP-CNT-01, 03, 04, 06 | FR-07 | EP | `TestValidateDraftTitle`, `TestPostgresRepository_PublishDraft_CompleteAnnouncementAndAchievement`, `TestPostgresRepository_ListPublishedByKind_HidesDrafts` | PASS |
 | EP-CNT-02 (blank title) | FR-07 | EP | corrected case: `TestHandler_CreateDraft_IncompleteAllowed` + `TestPostgresRepository_PublishDraft_IncompleteAndWhitespaceRejected` | FAIL vs M2 design → design corrected → PASS |
 | EP-CNT-05 (publish with blank body) | FR-07 | EP | `TestPostgresRepository_PublishDraft_IncompleteAndWhitespaceRejected` | PASS |
 
-**Black-box totals:** 56 designed cases (36 EP + 20 BVA) + 1 new M3 case. **53 executed and pass**
-as designed, 1 corrected and pass (EP-CNT-02), **2 not executable** (EP-WAL-07/08) pending the open
-FR-05 item. Execution rate 54/56 = 96.4%.
+**Black-box totals:** 56 designed cases (36 EP + 20 BVA) + 2 new M3 additions (check-in code collision; Module 7 `TC-FR-08`). **55/56 executed as designed and pass**, 1 corrected and pass (`EP-CNT-02`), 0 blocked (**execution rate 56/56 = 100%** after closing `OPEN-01`).
 
 ## 3. White-box test execution (M2 design: `docs/m2-white-box-test-design.md`)
 
@@ -148,6 +145,9 @@ Evidence that they detect real faults:
 | 8 | PR #16 (`feat/wallet-cashier-rbac-and-jazzcash` final) | `220c2b7` | **success** | success | [run 47520816159](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520816159) |
 | 9 | push `main` (PR #16 merge) | `e07cacb` | **success** | success | [run 47524176592](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47524176592) |
 | 10 | push `main` (`FE-T2`, `FE-T3`, `PadelBooking` flake fix) | `27b0e51` | **success** | **success** (231/231) | [run 47527614702](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47527614702) |
+| 11 | push `main` (PR #15 merge `fix/padel-contracts`) | `aa6959f` | **success** | **success** | [run 47529619132](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47529619132) |
+| 12 | push `main` (PR #17 merge Module 7 `feature/event-management`) | `397de9b` | **success** (15 pkgs incl. `event`) | **success** (**236/236**, 16 files) | [run 47534935744](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47534935744) |
+| 13 | push `main` (PR #18 merge `OPEN-02` `membership` coverage) | `c2813bb` | **success** (`membership` 69.9%) | **success** (**236/236**, 16 files) | [run 47535826800](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47535826800) |
 
 Download each run's `backend-coverage` and `frontend-coverage` artifacts. The coverage figures in
-the GitHub job summary must match §4.
+the GitHub job summary match §4 for the audited baseline; PRs #17–#18 artifacts carry the expanded 15-package (`event`) and 16-file (`236`-test) figures. Additional local non-functional verification logs (`QR-07-load-benchmark.txt`, `QR-15-backup-restore-drill.txt`, `QR-09-QR-11-browser-and-keyboard-check.txt`, and `QR-08-usability-checklist.md`) reside in `docs/evidence/m3/`.

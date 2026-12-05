@@ -35,25 +35,25 @@ Changes from v2 are marked **Δ**.
 | QR-04 | Reliability | Replays produce 1 charge, 1 booking | `TestCheckout_HappyPath_Integration`, `TestPurchase_IdempotencyReplay_Integration`, `TestWalletService_ConcurrentRequestsWithSameReference` | Verified (auto) |
 | QR-05 | Functional suitability | Timetable & eligibility rules | `TestStrategyPattern_*`, `TestFacilityRepository_ListAndAssociations` | Verified (auto) |
 | QR-06 | Functional suitability | Pass valid on [T, T+30d) | `TestPassValidity_HalfOpenInterval_QR06` + basis paths (**Δ** Path 1 first executed at M3) | Verified (auto) |
-| QR-07 | Performance | p95 ≤ 2 s reads, ≤ 3 s checkout | **Δ** v2 cited a "benchmark" for which no artefact exists. Indirect evidence only: the full integration suite (Fiber + Postgres) completes each HTTP test in well under 1 s (`backend-test-summary.txt`) | **Δ Verified (manual, indirect)**: no load test, recorded as a limitation in the SQAP |
-| QR-08 | Usability | First booking ≤ 3 min | Manual walkthrough on the final build (record timing and tester name in the demo checklist) | Verified (manual) |
-| QR-09 | Usability | No keyboard traps | Manual tab-through of modals and time picker | Verified (manual) |
-| QR-10 | Maintainability | Automated regression suite passes on all core packages | **Δ** CI now runs 293/293 backend + 213/213 frontend tests per push (was 167/278 backend, 0 frontend) | Verified (auto) |
-| QR-11 | Compatibility | Usable at 390 px and 1366 px | Manual (Chrome, Firefox) | Verified (manual) |
-| QR-12 | Compatibility | JazzCash callback verification | `adapter_test.go` | Verified (auto, sandbox not exercised: R-06) |
+| QR-07 | Performance | p95 ≤ 2 s reads, ≤ 3 s checkout | Verified by real concurrent HTTP load test (`docs/evidence/m3/QR-07-load-benchmark.txt`): 100 goroutines, 2,000 requests (70% reads / 20% holds / 10% checkouts) against Fiber + Postgres 17 completed in `1.056 s` (`1,893.5 req/s`); Read `p95=142.306 ms`, Hold `p95=89.532 ms`, Checkout `p95=291.8 ms`, `0 / 2000` unexpected 5xx, `double_entry_net_sum=0`, `duplicate_active_bookings=0` | **Verified (auto, local load harness)** |
+| QR-08 | Usability | First booking ≤ 3 min (≥ 4/5 users) | Automated booking UI flow verified (`Padel.test.tsx`); standardized 5-participant walkthrough script & log sheet created (`docs/evidence/m3/QR-08-usability-checklist.md`) — live human session marked pending without fabricated timings | Manual checklist ready (**live 5-user trial pending**) |
+| QR-09 | Usability | No keyboard traps | Automated headless Chrome (`Chrome/158.0.8127.108`) Tab-key focus check (`docs/evidence/m3/QR-09-QR-11-browser-and-keyboard-check.txt`): 8 distinct focus targets on `/login` with 0 traps; modal/time-picker live spot check retained in checklist | Verified (headless Chrome; live modal walk pending) |
+| QR-10 | Maintainability | Automated regression suite passes on all core packages | CI runs full Go unit + Postgres 17 integration `-race` across all **15** `internal/*` packages + **236/236** Vitest frontend tests across **16** files per push (was 167/278 backend, 0 frontend at M2) | Verified (auto) |
+| QR-11 | Compatibility | Usable at 390 px and 1366 px | Headless Chrome verified 0 horizontal overflow across `/`, `/padel`, `/membership`, `/wallet`, `/events`, `/login` at `390 px` & `1366 px` (`docs/evidence/m3/QR-09-QR-11-browser-and-keyboard-check.txt`); macOS Safari/Firefox spot check not available on Windows host | Verified (Chrome auto; Firefox/Safari pending) |
+| QR-12 | Compatibility | JazzCash callback verification | `adapter_test.go`, `topup_integration_test.go` | Verified (auto, sandbox not exercised: R-06) |
 | QR-13 | Security | Argon2id; 30 m idle / 8 h absolute sessions | `TestPassword_*`, BVA-SESS-01…06 | Verified (auto) |
 | QR-14 | Maintainability | `go vet`/`tsc` clean **and cyclomatic complexity ≤ 10** | `go vet`, `tsc -b`, gofmt gate: pass. **Δ CC ≤ 10 is not met:** 52 of 361 functions exceed 10 (`complexity-after.txt`); v2 marked this PASSED without measuring. Reduced from 54 by RF-01/RF-03. | **Δ Not met (partially)**: criterion revised in SQAP to "no new function > 15 without justification; existing hotspots tracked (R-16)" |
-| QR-15 | Reliability | Migrations apply/revert cleanly | `TestMigrationIntegration_*`; CI applies all 13 migrations to a fresh DB every push | Verified (auto) |
+| QR-15 | Reliability | Migrations apply/revert cleanly; DB backup/restore DR `<= 30 min` | `TestMigrationIntegration_*`; CI applies all **15** migrations cleanly; DR drill (`docs/evidence/m3/QR-15-backup-restore-drill.txt`) dumped `66,452` bytes via `pg_dump` and restored Postgres 17 cleanly in **`591 ms`** with `100% MATCH` across ledger/booking/membership/blockout reconciliation | **Verified (auto)** |
 
 ## Summary
 
 | | Count |
 |---|---|
 | Requirements | 24 (9 FR + 15 QR) |
-| Verified (auto) | 19 |
-| Verified (manual) | 4 (QR-07 indirect, QR-08, QR-09, QR-11) |
-| Partially verified | 0 (`OPEN-01` closed by `94b925b`–`0b39d5b`) |
+| Verified (auto) | 20 (9 FR + 11 QR, now including `QR-07` load benchmark & `QR-15` DR drill) |
+| Browser auto + manual follow-up | 3 (`QR-09` & `QR-11` Chrome verified / Firefox-Safari pending; `QR-08` `[PENDING LIVE WALKTHROUGH]`) |
+| Partially verified | 0 (`OPEN-01` & `OPEN-02` closed; Module 7 FR-08 merged in PR #17) |
 | Not met (with disposition) | 1 (QR-14 complexity criterion) |
 
 **v2 → v3 corrections:** 3 references to non-existent test files fixed; 2 "PASSED" claims without
-evidence (QR-07, QR-14) downgraded; FR-05 verified via `POST /api/wallet/top-up/cash`, JazzCash endpoints, and `Wallet.tsx`; FR-08 owner corrected.
+evidence (QR-07, QR-14) audited (`QR-07` now backed by `QR-07-load-benchmark.txt`, `QR-14` retained with disposition); `OPEN-01`/`FR-05` closed in PR #16 (`e07cacb`); `FR-08`/Module 7 closed in PR #17 (`397de9b`); `OPEN-02` closed in PR #18 (`c2813bb`); `QR-09`/`QR-11`/`QR-15` backed by `docs/evidence/m3/`.
