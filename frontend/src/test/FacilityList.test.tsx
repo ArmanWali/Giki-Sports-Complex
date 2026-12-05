@@ -131,4 +131,25 @@ describe("Facility List / Home Component", () => {
     });
     expect(api.getFacilities).toHaveBeenCalledTimes(2);
   });
+
+  it("falls back to generic message on non-Error rejection and ignores AbortError", async () => {
+    vi.mocked(api.getFacilities).mockRejectedValueOnce("raw-failure");
+
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText("Failed to load facilities from server")
+    ).toBeInTheDocument();
+
+    const abortErr = new DOMException("aborted", "AbortError");
+    vi.mocked(api.getFacilities).mockRejectedValueOnce(abortErr);
+
+    fireEvent.click(screen.getByRole("button", { name: /^retry$/i }));
+    await waitFor(() => expect(api.getFacilities).toHaveBeenCalledTimes(2));
+    expect(screen.queryByTestId("facilities-error")).not.toBeInTheDocument();
+  });
 });
