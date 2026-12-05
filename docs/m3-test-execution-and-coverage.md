@@ -89,15 +89,13 @@ V(G) is re-measured on the final code with the AST tool (`complexity-tool.go.txt
 | authentication | 274 | 90.5% | | session | 98 | 80.6% |
 | content | 418 | 78.9% | | user | 72 | 87.5% |
 | facility | 885 | 67.2% | | wallet | 320 | 67.2% |
-| membership | 365 | 56.7% | | | | |
+| membership | 365 | **69.9%** (was 56.7%) | | | | |
 
 **Core business logic (9 domain packages): 2539 / 3463 statements = 73.3%** (requirement ≥ 60%: met).
 All internal packages including infrastructure: 73.4%. Full per-function listing:
 `backend-coverage-func.txt`; raw profile for `go tool cover -html`: `backend-coverage.out`.
 
-**Below target:** `membership` at 56.7% is the only core package under 60%. Its HTTP handler is
-exercised only through the integration happy path. This is tracked as GQM metric M1.2 and is the
-first item for further test work. It does not affect the ≥ 60% aggregate requirement.
+**Closed (`OPEN-02`):** `membership` was previously 56.7% because its HTTP handler (`GetPlan`, `UpdatePlan`, validation/error paths) had only happy-path integration coverage. Adding `backend/internal/membership/handler_test.go` raised `membership` statement coverage to **69.9%**, bringing every core domain package above 60%.
 
 ### 4.2 Frontend
 
@@ -134,7 +132,7 @@ Evidence that they detect real faults:
 | ID | Item | Disposition | Owner |
 |---|---|---|---|
 | OPEN-01 | FR-05 cashier top-up has no HTTP endpoint or UI, so EP-WAL-07/08 cannot execute | **Closed:** implemented test-first (`976a1b0` `[RED]` → `0b39d5b` `[GREEN]`) with `00014_create_user_permissions.sql`, `RequirePermission(user.PermissionCashier)`, `POST /api/wallet/top-up/cash` + `audit_logs`, `POST /api/wallet/top-up/initiate`, `POST /api/wallet/webhook/jazzcash`, and `Wallet.tsx` UI; verified by `TestTopUp_ValidationAndGatewayContracts`, `TestWalletTopUp_CashierAndJazzCash_Integration`, `Wallet.test.tsx`, and CI run `47520130660` | Zohaib (wallet owner) |
-| OPEN-02 | `membership` coverage 56.7% | Add handler unit tests (plan update validation, unauthenticated/forbidden paths) | Arman |
+| OPEN-02 | `membership` coverage 56.7% | **Closed:** added `backend/internal/membership/handler_test.go` (`GetPlan`, `UpdatePlan` validation/401/403/404/500, `GetMySummary`, `PurchasePass`, `ListMembershipsAdmin`), raising `membership` coverage to **69.9%** | Arman / Zohaib |
 
 ## 7. CI pipeline evidence (fill in after pushing)
 
