@@ -825,8 +825,13 @@ func TestWalletService_ConcurrentReplayExhaustedBalance_ExplicitSync(t *testing.
 	req1Entered := make(chan struct{})
 	req1Proceed := make(chan struct{})
 
+	// The hook also fires for Request 2 once it acquires the lock and replays the
+	// original transaction, so the signal must be sent exactly once (sync.Once).
+	var req1EnteredOnce sync.Once
 	svc.SetBeforeCommitHook(func(hookCtx context.Context) {
-		close(req1Entered) // Signal: Request 1 has locked wallets, inserted header & entries, but has NOT committed
+		req1EnteredOnce.Do(func() {
+			close(req1Entered) // Signal: Request 1 has locked wallets, inserted header & entries, but has NOT committed
+		})
 		select {
 		case <-req1Proceed:
 		case <-hookCtx.Done():
