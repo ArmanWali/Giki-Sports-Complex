@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
+import { StatsStrip } from "../components/StatsStrip";
 import { AnnouncementsSection } from "../components/AnnouncementsSection";
 import { AchievementsSection } from "../components/AchievementsSection";
 import { FacilitiesGrid } from "../components/FacilitiesGrid";
@@ -58,6 +59,7 @@ export function Home() {
       <Navbar />
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-8">
         <Hero />
+        <StatsStrip facilityCount={facilities.length} />
         <FacilitiesGrid
           facilities={facilities}
           isLoading={isLoading}
