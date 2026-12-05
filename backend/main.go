@@ -522,6 +522,7 @@ func main() {
 	app := fiber.New(fiber.Config{
 		AppName:      "GIKI Sports Complex API v1.0",
 		ServerHeader: "GoFiber/GIKI-Sports",
+		BodyLimit:    content.UploadBodyLimit,
 	})
 
 	app.Use(logger.New(logger.Config{

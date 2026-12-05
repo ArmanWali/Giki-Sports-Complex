@@ -1,0 +1,11 @@
+=== RUN   TestUploadImages_ServerBodyLimit_MatchesPerFileRule
+=== RUN   TestUploadImages_ServerBodyLimit_MatchesPerFileRule/9_MB_image_is_accepted
+    upload_limit_test.go:27: request failed: body size exceeds the given limit
+=== RUN   TestUploadImages_ServerBodyLimit_MatchesPerFileRule/11_MB_image_is_refused_by_the_handler_rule
+    upload_limit_test.go:37: request failed: body size exceeds the given limit
+--- FAIL: TestUploadImages_ServerBodyLimit_MatchesPerFileRule (0.06s)
+    --- FAIL: TestUploadImages_ServerBodyLimit_MatchesPerFileRule/9_MB_image_is_accepted (0.04s)
+    --- FAIL: TestUploadImages_ServerBodyLimit_MatchesPerFileRule/11_MB_image_is_refused_by_the_handler_rule (0.02s)
+FAIL
+FAIL	giki-sports-backend/internal/content	0.067s
+FAIL
