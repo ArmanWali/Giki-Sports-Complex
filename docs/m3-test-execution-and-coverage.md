@@ -149,6 +149,7 @@ Evidence that they detect real faults:
 | 7 | push `main` (`FE-T1`) | `d29166c` | **success** | success | [run 47515099510](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47515099510) |
 | 8 | PR #16 (`feat/wallet-cashier-rbac-and-jazzcash` final) | `220c2b7` | **success** | success | [run 47520816159](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47520816159) |
 | 9 | push `main` (PR #16 merge) | `e07cacb` | **success** | success | [run 47524176592](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47524176592) |
+| 10 | push `main` (`FE-T2`, `FE-T3`, `PadelBooking` flake fix) | `27b0e51` | **success** | **success** (231/231) | [run 47527614702](https://github.com/ArmanWali/Giki-Sports-Complex/actions/runs/47527614702) |
 
 Download each run's `backend-coverage` and `frontend-coverage` artifacts. The coverage figures in
 the GitHub job summary must match §4.
