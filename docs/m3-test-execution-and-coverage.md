@@ -13,11 +13,11 @@ All figures below are copied from tool output in `docs/evidence/m3/`. None are e
 | Suite | Executed | Pass | Fail | Skip | Evidence |
 |---|---|---|---|---|---|
 | Backend: 14-package M3 audit baseline + PR #16/#17 (`internal/event` 15th pkg)/#18 additions | 293 test functions + 403 subtests = **696** (audit baseline) + `wallet` cashier/JazzCash + `event` (`FR-08`) + `membership/handler_test.go` | **All pass** | 0 | 0 | `backend-test-summary.txt`, CI runs `47524176592`, `47534935744`, `47535826800` |
-| Frontend: **16 files** (React Testing Library, jsdom) | **236** (expanded from 231 via PR #15 Padel & PR #17 `Events.test.tsx`) | **236** | 0 | 0 | `frontend-test-and-coverage.txt` (231/15 snapshot), CI runs `47534935744`, `47535826800` |
+| Frontend: **19 files** (React Testing Library, jsdom) | **267** (expanded from 236 via `api.test.ts`, `FacilityCard.test.tsx`, `FacilitiesGrid.test.tsx`, `HomeFeeds`, `UiStates`, `FacilityList`, `Auth`, `AdminContent`, `DraftEditor`) | **267** | 0 | 0 | `frontend-test-and-coverage.txt` (231/15 snapshot), CI runs `47534935744`, `47535826800` |
 
 **Change from M2:** M2's CI executed only the 167 backend test functions that lack the
 `integration` build tag, i.e. **60% of the 278 that existed**. It ran no frontend tests and no race
-detector. The final pipeline runs all 15 backend internal packages (unit + Postgres integration, `-race`) and all **236** frontend Vitest tests on every push.
+detector. The final pipeline runs all 15 backend internal packages (unit + Postgres integration, `-race`) and all **267** frontend Vitest tests on every push.
 
 ### 1.1 Failures found during M3 execution and their corrective actions
 
@@ -96,7 +96,7 @@ All internal packages including infrastructure: 73.4%. Full per-function listing
 
 ### 4.2 Frontend
 
-Statements **80.96%** (7062/8722) · Branches **80.93%** (1320/1631) · Functions **58.13%** (175/301) · Lines **80.96%** (7062/8722).
+Statements **85.94%** (7771/9042) · Branches **80.08%** (1444/1803) · Functions **71.97%** (226/314) · Lines **85.94%** (7771/9042).
 
 ### 4.3 Test effectiveness, beyond the percentage
 
