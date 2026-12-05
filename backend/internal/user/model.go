@@ -43,8 +43,15 @@ const (
 	RoleSuperAdmin     Role = "super_admin"
 )
 
+// Permission represents a fine-grained administrative permission modeled separately from roles.
+type Permission string
+
+const (
+	PermissionCashier Permission = "cashier"
+)
+
 // User represents the standard domain read model for an account.
-// It includes user identity, normalized email, display name, account status, and assigned roles.
+// It includes user identity, normalized email, display name, account status, assigned roles, and permissions.
 //
 // CREDENTIAL SEPARATION:
 // User strictly excludes sensitive credential fields (such as PasswordHash) to prevent
@@ -55,8 +62,22 @@ type User struct {
 	DisplayName string        `json:"displayName"`
 	Status      AccountStatus `json:"status"`
 	Roles       []Role        `json:"roles"`
+	Permissions []Permission  `json:"permissions,omitempty"`
 	CreatedAt   time.Time     `json:"createdAt"`
 	UpdatedAt   time.Time     `json:"updatedAt"`
+}
+
+// HasPermission reports whether the user holds the specified explicit permission.
+func (u *User) HasPermission(p Permission) bool {
+	if u == nil {
+		return false
+	}
+	for _, perm := range u.Permissions {
+		if perm == p {
+			return true
+		}
+	}
+	return false
 }
 
 // UserCredentials represents a narrowly scoped internal credential read model

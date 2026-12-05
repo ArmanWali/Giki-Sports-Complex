@@ -18,6 +18,9 @@ import {
   type UpdateDraftInput,
   type PublicContentItem,
   type WalletMeResponse,
+  type GatewayTopUpInitiation,
+  type WalletTopUpResponse,
+  type CashierTopUpInput,
   type PadelFacility,
   type PadelSlotsResponse,
   type PadelHoldResponse,
@@ -371,12 +374,38 @@ export const api = {
     return parsePublicContentItems(raw);
   },
 
-  // -- Sports Wallet (Step 11F) ---------------------------------------------
+  // -- Sports Wallet (Step 11F & Module 5 Top-Up / Cashier) -----------------
   getMyWallet: async (options?: RequestOptions): Promise<WalletMeResponse> => {
     const raw = await request<unknown>("/wallet/me", {
       signal: options?.signal,
     });
     return parseWalletMeResponse(raw);
+  },
+
+  initiateJazzCashTopUp: async (
+    amountPkr: number,
+    callbackUrl?: string,
+    options?: RequestOptions
+  ): Promise<GatewayTopUpInitiation> => {
+    return request<GatewayTopUpInitiation>("/wallet/top-up/initiate", {
+      method: "POST",
+      body: JSON.stringify({
+        amountPkr,
+        ...(callbackUrl ? { callbackUrl } : {}),
+      }),
+      signal: options?.signal,
+    });
+  },
+
+  cashierCashTopUp: async (
+    input: CashierTopUpInput,
+    options?: RequestOptions
+  ): Promise<WalletTopUpResponse> => {
+    return request<WalletTopUpResponse>("/wallet/top-up/cash", {
+      method: "POST",
+      body: JSON.stringify(input),
+      signal: options?.signal,
+    });
   },
 
   // -- Padel Court Booking (Step 12I) ---------------------------------------

@@ -121,30 +121,41 @@ func (a *JazzCashAdapter) InitiateTopUp(ctx context.Context, req TopUpRequest) (
 }
 
 // VerifyWebhook verifies the integrity hash and adapts the JazzCash webhook payload to VerifiedPayment.
+// Fails closed if IntegritySalt is unconfigured or if the HMAC signature does not match.
 func (a *JazzCashAdapter) VerifyWebhook(ctx context.Context, rawPayload []byte, signature string) (*VerifiedPayment, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	var cb JazzCashRawCallback
 	if err := json.Unmarshal(rawPayload, &cb); err != nil {
 		return nil, ErrMalformedPayload
 	}
 
-	// Verify Secure Hash if secret salt is configured
-	if a.cfg.IntegritySalt != "" {
-		fields := map[string]string{
-			"pp_TxnRefNo":        cb.TxnRefNo,
-			"pp_Amount":          cb.Amount,
-			"pp_ResponseCode":    cb.ResponseCode,
-			"pp_ResponseMessage": cb.ResponseMessage,
-			"pp_BillReference":   cb.BillReference,
-			"pp_TxnDateTime":     cb.TxnDateTime,
-		}
-		expectedHash := a.computeSecureHash(fields)
-		computedSig := signature
-		if computedSig == "" {
-			computedSig = cb.SecureHash
-		}
-		if !strings.EqualFold(expectedHash, computedSig) {
-			return nil, ErrInvalidSignature
-		}
+	// Fail closed: never accept webhooks when integrity salt is missing
+	if strings.TrimSpace(a.cfg.IntegritySalt) == "" {
+		return nil, fmt.Errorf("%w: gateway integrity salt not configured", ErrInvalidSignature)
+	}
+
+	fields := map[string]string{
+		"pp_TxnRefNo":        cb.TxnRefNo,
+		"pp_Amount":          cb.Amount,
+		"pp_ResponseCode":    cb.ResponseCode,
+		"pp_ResponseMessage": cb.ResponseMessage,
+		"pp_BillReference":   cb.BillReference,
+		"pp_TxnDateTime":     cb.TxnDateTime,
+	}
+	expectedHash := a.computeSecureHash(fields)
+	computedSig := signature
+	if computedSig == "" {
+		computedSig = cb.SecureHash
+	}
+	if computedSig == "" || !hmac.Equal([]byte(strings.ToUpper(expectedHash)), []byte(strings.ToUpper(computedSig))) {
+		return nil, ErrInvalidSignature
+	}
+
+	if strings.TrimSpace(cb.TxnRefNo) == "" {
+		return nil, ErrMalformedPayload
 	}
 
 	// Translate ResponseCode: "000" is successful authorization in JazzCash
@@ -152,16 +163,16 @@ func (a *JazzCashAdapter) VerifyWebhook(ctx context.Context, rawPayload []byte, 
 		return nil, fmt.Errorf("%w: JazzCash code %s (%s)", ErrPaymentRejected, cb.ResponseCode, cb.ResponseMessage)
 	}
 
-	// Parse paisas back into integer PKR
+	// Parse paisas back into integer PKR (require exact whole PKR multiple > 0)
 	paisas, err := strconv.ParseInt(cb.Amount, 10, 64)
-	if err != nil || paisas <= 0 {
+	if err != nil || paisas <= 0 || paisas%100 != 0 {
 		return nil, ErrMalformedPayload
 	}
 	amountPKR := paisas / 100
 
 	// Extract target user UUID from bill reference
 	uid, err := uuid.Parse(cb.BillReference)
-	if err != nil {
+	if err != nil || uid == uuid.Nil {
 		return nil, fmt.Errorf("%w: invalid user reference in payment payload", ErrMalformedPayload)
 	}
 
@@ -177,6 +188,20 @@ func (a *JazzCashAdapter) VerifyWebhook(ctx context.Context, rawPayload []byte, 
 			"rawCode":         cb.ResponseCode,
 		},
 	}, nil
+}
+
+// ComputeWebhookSignature computes the canonical JazzCash HMAC-SHA256 signature for a callback payload.
+// Exported for deterministic contract testing and webhook verification helpers.
+func (a *JazzCashAdapter) ComputeWebhookSignature(cb JazzCashRawCallback) string {
+	fields := map[string]string{
+		"pp_TxnRefNo":        cb.TxnRefNo,
+		"pp_Amount":          cb.Amount,
+		"pp_ResponseCode":    cb.ResponseCode,
+		"pp_ResponseMessage": cb.ResponseMessage,
+		"pp_BillReference":   cb.BillReference,
+		"pp_TxnDateTime":     cb.TxnDateTime,
+	}
+	return a.computeSecureHash(fields)
 }
 
 // computeSecureHash computes an HMAC-SHA256 string from alphabetically sorted field values.

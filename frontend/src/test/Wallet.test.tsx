@@ -27,6 +27,8 @@ vi.mock("../api", () => {
       logout: vi.fn(),
       listDrafts: vi.fn(),
       getMyWallet: vi.fn(),
+      initiateJazzCashTopUp: vi.fn(),
+      cashierCashTopUp: vi.fn(),
     },
   };
 });
@@ -401,6 +403,95 @@ describe("My Sports Wallet Page Component (Step 11F)", () => {
       const walletLinks = screen.getAllByRole("link", { name: "My wallet" });
       expect(walletLinks.length).toBeGreaterThanOrEqual(1);
       expect(walletLinks[0]).toHaveAttribute("href", "/wallet");
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // 10. JazzCash Top-Up & Cashier Permission Boundary
+  // -------------------------------------------------------------------------
+  it("initiates JazzCash top-up and hides Cashier Desk unless user holds cashier permission", async () => {
+    vi.mocked(api.me).mockResolvedValueOnce(mockStudentUser);
+    vi.mocked(api.getMyWallet).mockResolvedValueOnce({
+      wallet: { status: "ACTIVE", currency: "PKR", balancePaisa: "50000" },
+      activity: [],
+    });
+    vi.mocked(api.initiateJazzCashTopUp).mockResolvedValueOnce({
+      checkoutUrl: "https://sandbox.jazzcash.com.pk/pay",
+      trackingId: "JC-TRACK-101",
+      formFields: { pp_Amount: "100000" },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/wallet"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/wallet" element={<Wallet />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Top Up via JazzCash")).toBeInTheDocument();
+    expect(screen.queryByText("Cashier Desk Top-Up")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue to JazzCash" }));
+
+    await waitFor(() => {
+      expect(api.initiateJazzCashTopUp).toHaveBeenCalledWith(1000);
+      expect(screen.getByText("JC-TRACK-101")).toBeInTheDocument();
+    });
+  });
+
+  it("shows Cashier Desk Top-Up for users with cashier permission and posts cash credit", async () => {
+    const cashierUser: AuthUser = {
+      id: "usr-cashier-1",
+      email: "cashier@giki.test",
+      displayName: "Desk Cashier",
+      roles: ["faculty"],
+      permissions: ["cashier"],
+    };
+    vi.mocked(api.me).mockResolvedValueOnce(cashierUser);
+    vi.mocked(api.getMyWallet).mockResolvedValue({
+      wallet: { status: "ACTIVE", currency: "PKR", balancePaisa: "0" },
+      activity: [],
+    });
+    vi.mocked(api.cashierCashTopUp).mockResolvedValueOnce({
+      transactionId: "tx-cash-99",
+      userId: "usr-student-42",
+      type: "CASHIER_CASH_TOPUP",
+      referenceId: "REC-2026-77",
+      amountPaisa: "50000",
+      alreadyPosted: false,
+      balancePaisa: "50000",
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/wallet"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/wallet" element={<Wallet />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Cashier Desk Top-Up")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("User Email"), {
+      target: { value: "student@giki.edu.pk" },
+    });
+    fireEvent.change(screen.getByLabelText("Receipt Reference"), {
+      target: { value: "REC-2026-77" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Record Cash Top-Up" }));
+
+    await waitFor(() => {
+      expect(api.cashierCashTopUp).toHaveBeenCalledWith({
+        email: "student@giki.edu.pk",
+        amountPaisa: "50000",
+        receiptReference: "REC-2026-77",
+      });
+      expect(screen.getByText("tx-cash-99")).toBeInTheDocument();
     });
   });
 });

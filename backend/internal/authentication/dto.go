@@ -18,6 +18,7 @@ type UserResponse struct {
 	Email       string   `json:"email"`
 	DisplayName string   `json:"displayName"`
 	Roles       []string `json:"roles"`
+	Permissions []string `json:"permissions,omitempty"`
 }
 
 // ErrorResponse defines the standard error payload returned by authentication endpoints.
@@ -34,10 +35,15 @@ func ToUserResponse(u *user.User) UserResponse {
 	for i, r := range u.Roles {
 		roles[i] = string(r)
 	}
+	perms := make([]string, len(u.Permissions))
+	for i, p := range u.Permissions {
+		perms[i] = string(p)
+	}
 	return UserResponse{
 		ID:          u.ID.String(),
 		Email:       u.Email,
 		DisplayName: u.DisplayName,
 		Roles:       roles,
+		Permissions: perms,
 	}
 }
