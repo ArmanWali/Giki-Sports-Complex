@@ -145,5 +145,16 @@ describe("Homepage Public Feeds Component (Step 10M)", () => {
       expect(screen.queryByText("Database connection pool exhausted")).not.toBeInTheDocument();
     });
   });
+
+  it("mounts StatsStrip on the home page with the loaded facility count (FE-F1)", async () => {
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByTestId("stats-strip")).toBeInTheDocument();
+    expect(screen.getByText("0 Venues")).toBeInTheDocument();
+  });
 });
 
