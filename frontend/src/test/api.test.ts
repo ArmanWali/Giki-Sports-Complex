@@ -92,3 +92,143 @@ describe("API Client core request & error handling", () => {
     expect(init.headers).not.toHaveProperty("Content-Type");
   });
 });
+
+describe("API Client facilities & schedules endpoints", () => {
+  const fetchMock = vi.fn();
+
+  const sampleFacility = {
+    id: "fac-1",
+    slug: "padel-court-1",
+    name: "Padel Court 1",
+    description: "Glass court",
+    status: "active",
+    schedules: [
+      {
+        id: "sched-1",
+        dayOfWeek: 1,
+        startTime: "09:00:00",
+        endTime: "12:00:00",
+        audience: "student",
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("fetches facilities list and URL-encodes slug on getFacility", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([sampleFacility]), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(sampleFacility), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    const list = await api.getFacilities();
+    expect(list).toHaveLength(1);
+    expect(list[0].slug).toBe("padel-court-1");
+
+    const single = await api.getFacility("padel court/1");
+    expect(single.id).toBe("fac-1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/facilities/padel%20court%2F1",
+      expect.any(Object)
+    );
+  });
+
+  it("creates, updates, and updates description of a facility", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(sampleFacility), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+    );
+
+    await api.createFacility({
+      name: "Padel Court 1",
+      slug: "padel-court-1",
+      status: "active",
+      description: "Glass court",
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/facilities",
+      expect.objectContaining({ method: "POST" })
+    );
+
+    await api.updateFacilityDescription("padel-court-1", "Updated");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/facilities/padel-court-1",
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify({ description: "Updated" }),
+      })
+    );
+  });
+
+  it("creates, updates, and deletes facility schedules", async () => {
+    const schedule = sampleFacility.schedules[0];
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(schedule), {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(schedule), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await api.createSchedule("padel-court-1", {
+      dayOfWeek: 1,
+      startTime: "09:00:00",
+      endTime: "12:00:00",
+      audience: "student",
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/facilities/padel-court-1/schedules",
+      expect.objectContaining({ method: "POST" })
+    );
+
+    await api.updateSchedule("padel-court-1", "sched-1", {
+      dayOfWeek: 1,
+      startTime: "10:00:00",
+      endTime: "12:00:00",
+      audience: "faculty",
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/facilities/padel-court-1/schedules/sched-1",
+      expect.objectContaining({ method: "PUT" })
+    );
+
+    await api.deleteSchedule("padel-court-1", "sched-1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/facilities/padel-court-1/schedules/sched-1",
+      expect.objectContaining({ method: "DELETE" })
+    );
+  });
+});
