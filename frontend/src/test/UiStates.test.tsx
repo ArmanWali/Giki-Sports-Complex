@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { StatsStrip } from "../components/StatsStrip";
+import { Footer } from "../components/Footer";
 import { NotFound } from "../pages/NotFound";
 import { AchievementsSection } from "../components/AchievementsSection";
 import { AnnouncementsSection } from "../components/AnnouncementsSection";
@@ -51,6 +52,15 @@ describe("StatsStrip", () => {
     expect(screen.getByText("Get pass").closest("a")).toHaveAttribute("href", "/membership");
     expect(screen.getByText("View all").closest("a")).toHaveAttribute("href", "#facilities");
     expect(screen.getByText("View schedule").closest("a")).toHaveAttribute("href", "#facilities");
+  });
+});
+
+describe("Footer", () => {
+  it("renders the campus location landmark", () => {
+    render(<Footer />);
+    expect(screen.getByRole("contentinfo")).toHaveTextContent(
+      "GIKI Sports Complex, Topi, Khyber Pakhtunkhwa"
+    );
   });
 });
 
