@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { StatsStrip } from "../components/StatsStrip";
 import { Footer } from "../components/Footer";
+import { Hero } from "../components/Hero";
 import { NotFound } from "../pages/NotFound";
 import { AchievementsSection } from "../components/AchievementsSection";
 import { AnnouncementsSection } from "../components/AnnouncementsSection";
@@ -52,6 +53,20 @@ describe("StatsStrip", () => {
     expect(screen.getByText("Get pass").closest("a")).toHaveAttribute("href", "/membership");
     expect(screen.getByText("View all").closest("a")).toHaveAttribute("href", "#facilities");
     expect(screen.getByText("View schedule").closest("a")).toHaveAttribute("href", "#facilities");
+  });
+});
+
+describe("Hero", () => {
+  it("renders main heading and quick links for Padel Booking, Gym Pass, and Facilities", () => {
+    render(
+      <MemoryRouter>
+        <Hero />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("heading", { level: 1, name: "GIKI Sports Complex" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Explore Facilities/i })).toHaveAttribute("href", "#facilities");
+    expect(screen.getByRole("link", { name: /Padel Booking/i })).toHaveAttribute("href", "/padel");
+    expect(screen.getByRole("link", { name: /Gym Pass/i })).toHaveAttribute("href", "/membership");
   });
 });
 
