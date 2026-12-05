@@ -483,3 +483,133 @@ describe("API Client wallet & membership endpoints", () => {
     );
   });
 });
+
+describe("API Client content drafts, publish & upload endpoints", () => {
+  const fetchMock = vi.fn();
+
+  const sampleDraft = {
+    id: "draft-1",
+    kind: "announcement",
+    status: "draft",
+    title: "Notice",
+    content: "Body",
+    imageUrls: [],
+    createdAt: "2026-12-01T10:00:00Z",
+    updatedAt: "2026-12-01T10:00:00Z",
+    publishedAt: null,
+    creatorId: "u-dir",
+  };
+
+  const samplePublic = {
+    id: "draft-1",
+    kind: "announcement",
+    title: "Notice",
+    content: "Body",
+    publishedAt: "2026-12-01T11:00:00Z",
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("uploads content images and handles upload error responses", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ urls: ["/uploads/a.png"] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "File exceeds 10 MB" }), {
+          status: 413,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    const file = new File(["bytes"], "a.png", { type: "image/png" });
+    const urls = await api.uploadContentImages([file]);
+    expect(urls).toEqual(["/uploads/a.png"]);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/admin/content/upload",
+      expect.objectContaining({ method: "POST", credentials: "include" })
+    );
+
+    await expect(api.uploadContentImages([file])).rejects.toThrow("File exceeds 10 MB");
+  });
+
+  it("creates, fetches, updates, and publishes content drafts", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(sampleDraft), {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(sampleDraft), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(sampleDraft), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(samplePublic), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    const created = await api.createDraft({ kind: "announcement", title: "Notice" });
+    expect(created.id).toBe("draft-1");
+
+    await api.getDraft("draft-1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/admin/content/drafts/draft-1",
+      expect.any(Object)
+    );
+
+    await api.updateDraft("draft-1", { title: "Notice", content: "Body", imageUrls: [] });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/admin/content/drafts/draft-1",
+      expect.objectContaining({ method: "PUT" })
+    );
+
+    const pub = await api.publishDraft("draft-1");
+    expect(pub.publishedAt).toBe("2026-12-01T11:00:00Z");
+  });
+
+  it("fetches public announcements and achievements feeds", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([samplePublic]), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([{ ...samplePublic, kind: "achievement" }]), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    const announcements = await api.getAnnouncements();
+    expect(announcements).toHaveLength(1);
+    const achievements = await api.getAchievementsFeed();
+    expect(achievements[0].kind).toBe("achievement");
+  });
+});
