@@ -379,3 +379,107 @@ describe("API Client padel & events endpoints", () => {
     );
   });
 });
+
+describe("API Client wallet & membership endpoints", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("fetches wallet balance, initiates JazzCash top-up, and submits cashier cash top-up", async () => {
+    const walletPayload = {
+      wallet: { status: "ACTIVE", currency: "PKR", balancePaisa: "150000" },
+      activity: [],
+    };
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(walletPayload), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ referenceId: "jc-1", redirectUrl: "https://jc.test" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "CREDITED", balancePaisa: "250000" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+
+    const me = await api.getMyWallet();
+    expect(me.wallet.balancePaisa).toBe("150000");
+
+    await api.initiateJazzCashTopUp(1000, "https://giki.test/cb");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/wallet/top-up/initiate",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ amountPkr: 1000, callbackUrl: "https://giki.test/cb" }),
+      })
+    );
+
+    await api.cashierCashTopUp({
+      targetEmail: "u2023050@giki.edu.pk",
+      amountPkr: 1000,
+      receiptNumber: "RCP-101",
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/wallet/top-up/cash",
+      expect.objectContaining({ method: "POST" })
+    );
+  });
+
+  it("fetches and updates gym membership, plan, and admin membership list", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+    );
+
+    await api.getMyGymMembership();
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/memberships/me", expect.any(Object));
+
+    await api.purchaseGymMembership("STANDARD_30_DAY", "idem-gym-1");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/memberships/purchase",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ planType: "STANDARD_30_DAY", idempotencyKey: "idem-gym-1" }),
+      })
+    );
+
+    await api.getAdminGymMemberships(25, 10);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      "/api/admin/memberships?limit=25&offset=10",
+      expect.any(Object)
+    );
+
+    await api.getGymMembershipPlan();
+    expect(fetchMock).toHaveBeenNthCalledWith(4, "/api/membership/plan", expect.any(Object));
+
+    await api.updateGymMembershipPlan({ pricePaisa: "350000", durationDays: 30 });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      5,
+      "/api/admin/membership/plan",
+      expect.objectContaining({ method: "PATCH" })
+    );
+  });
+});
