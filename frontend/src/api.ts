@@ -32,6 +32,9 @@ import {
   type GymMembershipSummary,
   type GymMembershipPlan,
   type UpdateGymMembershipPlanInput,
+  type CampusEvent,
+  type CreateEventInput,
+  type CreateEventResponse,
   parseFacilities,
   parseFacility,
   parseSchedule,
@@ -561,6 +564,36 @@ export const api = {
     return request<GymMembershipPlan>("/admin/membership/plan", {
       method: "PATCH",
       body: JSON.stringify(input),
+      signal: options?.signal,
+    });
+  },
+
+  // -- University Events & Facility Blockouts (Module 7 / FR-08) -------------
+  getEvents: async (options?: RequestOptions): Promise<CampusEvent[]> => {
+    return request<CampusEvent[]>("/events", {
+      signal: options?.signal,
+    });
+  },
+
+  createEvent: async (
+    input: CreateEventInput,
+    options?: RequestOptions
+  ): Promise<CreateEventResponse> => {
+    return request<CreateEventResponse>("/admin/events", {
+      method: "POST",
+      body: JSON.stringify(input),
+      signal: options?.signal,
+    });
+  },
+
+  cancelEvent: async (
+    eventId: string,
+    reason?: string,
+    options?: RequestOptions
+  ): Promise<CampusEvent> => {
+    return request<CampusEvent>(`/admin/events/${encodeURIComponent(eventId)}/cancel`, {
+      method: "POST",
+      body: JSON.stringify({ reason: reason || "Cancelled by administrator" }),
       signal: options?.signal,
     });
   },

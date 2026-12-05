@@ -21,6 +21,7 @@ export function Navbar() {
     { label: "Achievements", href: "/#achievements" },
     { label: "Book a slot", href: "/padel" },
     { label: "Gym Pass", href: "/membership" },
+    { label: "Events", href: "/events" },
   ];
 
   const canManageContent = Boolean(

@@ -21,6 +21,7 @@ import (
 	"giki-sports-backend/internal/config"
 	"giki-sports-backend/internal/content"
 	"giki-sports-backend/internal/database"
+	"giki-sports-backend/internal/event"
 	"giki-sports-backend/internal/facility"
 	"giki-sports-backend/internal/membership"
 	"giki-sports-backend/internal/padel"
@@ -675,6 +676,19 @@ func main() {
 	membershipService := membership.NewService(dbPool, membershipRepo, walletService, membership.SystemClock{})
 	membershipHandler := membership.NewHandler(membershipService, 5*time.Second)
 	membershipHandler.RegisterRoutes(
+		api,
+		authHandler.RequireTrustedOrigin(),
+		authHandler.RequireAuth(),
+		authentication.RequireAnyRole(user.RoleSportsDirector, user.RoleSuperAdmin),
+	)
+
+	// Module 7 (FR-08, R-08): University Events & Atomic Facility Blockouts
+	eventRepo := event.NewRepository(dbPool)
+	eventUoW := event.NewUnitOfWork(dbPool, walletService)
+	eventService := event.NewService(eventRepo, eventUoW)
+	eventHandler := event.NewHandler(eventService, 5*time.Second)
+	eventHandler.RegisterPublicRoutes(api)
+	eventHandler.RegisterAdminRoutes(
 		api,
 		authHandler.RequireTrustedOrigin(),
 		authHandler.RequireAuth(),
