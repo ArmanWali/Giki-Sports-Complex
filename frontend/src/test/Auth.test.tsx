@@ -451,4 +451,47 @@ describe("Frontend Authentication Flow", () => {
       await screen.findByText("Sign out failed: Failed to sign out from server.")
     ).toBeInTheDocument();
   });
+
+  // -------------------------------------------------------------------------
+  // 12. Login Length Limits & Network Error Fallback
+  // -------------------------------------------------------------------------
+  it("enforces email/password max lengths and maps 500 & network errors", async () => {
+    vi.mocked(api.me).mockRejectedValueOnce(new ApiError(401, "unauthorized"));
+    vi.mocked(api.login)
+      .mockRejectedValueOnce(new ApiError(500, "Upstream failure"))
+      .mockRejectedValueOnce(new Error("ECONNREFUSED"));
+
+    render(
+      <MemoryRouter initialEntries={["/login"]}>
+        <AuthProvider>
+          <Login />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    const emailInput = screen.getByLabelText(/Email address/i);
+    const passwordInput = screen.getByLabelText(/Password/i);
+    const submitBtn = screen.getByRole("button", { name: "Sign In" });
+
+    fireEvent.change(emailInput, { target: { value: "a".repeat(256) } });
+    fireEvent.change(passwordInput, { target: { value: "p".repeat(4097) } });
+    fireEvent.click(submitBtn);
+
+    expect(
+      await screen.findByText("Email address exceeds maximum allowable length (255 characters)")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Password exceeds maximum allowable length")).toBeInTheDocument();
+    expect(api.login).not.toHaveBeenCalled();
+
+    fireEvent.change(emailInput, { target: { value: "u2023050@giki.edu.pk" } });
+    fireEvent.change(passwordInput, { target: { value: "validPass123" } });
+    fireEvent.click(submitBtn);
+
+    expect(await screen.findByText("Upstream failure")).toBeInTheDocument();
+
+    fireEvent.click(submitBtn);
+    expect(
+      await screen.findByText("Network error: unable to reach the server. Please check your connection.")
+    ).toBeInTheDocument();
+  });
 });
