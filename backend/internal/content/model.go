@@ -3,6 +3,7 @@ package content
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -151,14 +152,15 @@ func ValidateImageURLs(urls []string) error {
 	return nil
 }
 
-// SanitizeImageURLs returns a clean, non-nil slice with empty strings filtered out.
+// SanitizeImageURLs returns a clean, non-nil slice. Entries are trimmed and blank or
+// whitespace-only entries are filtered out.
 func SanitizeImageURLs(urls []string) []string {
 	if len(urls) == 0 {
 		return []string{}
 	}
 	clean := make([]string, 0, len(urls))
 	for _, u := range urls {
-		trimmed := u
+		trimmed := strings.TrimSpace(u)
 		if trimmed != "" {
 			clean = append(clean, trimmed)
 		}

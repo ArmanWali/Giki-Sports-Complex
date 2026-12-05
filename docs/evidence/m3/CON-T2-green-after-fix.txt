@@ -1,0 +1,9 @@
+--- PASS: TestValidateImageURLs_Limits (0.00s)
+--- PASS: TestUpdateDraftInput_Validate (0.00s)
+--- PASS: TestSanitizeImageURLs_BasicBehaviour (0.00s)
+--- PASS: TestSanitizeImageURLs_TrimsAndDropsWhitespaceOnlyEntries (0.00s)
+--- PASS: TestUploadImages_Success_SavesFilesAndReturnsURLs (0.00s)
+--- PASS: TestUploadImages_Rejections (0.05s)
+--- PASS: TestUploadImages_NotMultipart_Returns400 (0.00s)
+PASS
+ok  	giki-sports-backend/internal/content	0.062s
