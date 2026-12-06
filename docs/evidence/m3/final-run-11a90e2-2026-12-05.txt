@@ -1,0 +1,26 @@
+Final-run measurements on main at 11a90e2, 2026-12-05 (backend unchanged since e0a8b4c)
+Environment: Go 1.27.4, PostgreSQL 16 (local), Node 22, race detector on.
+
+Backend: go test -tags integration -race -count=1 -p 1 -json -coverprofile=cover.out -covermode=atomic ./internal/...
+  packages passed 15 / 15
+  test functions passed 315, subtests passed 457, total 772, failed 0 (clean run)
+  all internal packages 75.3%; 10 domain packages (auth, authentication, content, event, facility,
+  membership, padel, session, user, wallet) 3077 / 4074 statements = 75.5%
+  per package: auth 87.6, authentication 88.8, content 88.0, event 71.6, facility 67.2, membership 69.9,
+               padel 76.5, session 80.6, user 76.2, wallet 72.3
+  go vet -tags integration ./... clean; gofmt -l prints nothing
+
+Frontend: npm run build; npx vitest run --coverage
+  19 files, 267 tests passed, 0 failed
+  statements 86.26% (7772/9009), branches 80.15% (1446/1804), functions 72.29% (227/314), lines 86.26%
+  production build passes, main chunk 331.98 kB
+
+TE-F2 (intermittent, open): TestWalletService_ClientCancellationMidTransaction_RollsBack_M3
+  One earlier full run failed with: count headers: timeout: read tcp 127.0.0.1:54878->127.0.0.1:5432: i/o timeout
+  The next two full runs passed (772/772); 30 isolated runs (-race -count=10, three times) passed.
+  Six parallel processes of the test binary (-test.count=40 each, 240 runs) reproduced the failure 3 times (about 1.3%).
+  Note: the six processes shared one database, so this stress setup is harsher than CI. No production code was changed.
+
+Repository settings (GitHub API, collaborator token):
+  GET /repos/ArmanWali/Giki-Sports-Complex/branches/main -> protected: false
+  GET /repos/ArmanWali/Giki-Sports-Complex/tags          -> []

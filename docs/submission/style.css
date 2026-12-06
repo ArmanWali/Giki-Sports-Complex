@@ -1,0 +1,43 @@
+@page {
+  size: A4;
+  margin: 20mm 16mm 18mm 16mm;
+  @top-left   { content: "GIKI Sports Complex"; font: 8pt "DejaVu Sans", sans-serif; color: #5b6573; }
+  @top-right  { content: var(--running-title); font: 8pt "DejaVu Sans", sans-serif; color: #5b6573; }
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); font: 8pt "DejaVu Sans", sans-serif; color: #5b6573; }
+}
+@page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
+html { font-size: 10pt; background: #fff; }
+body { max-width: none !important; margin: 0 !important; padding: 0 !important; font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; color: #1a1a1a; line-height: 1.45; margin: 0; }
+
+.cover { page-break-after: always; height: 297mm; box-sizing: border-box; padding: 62mm 22mm 0 22mm; text-align: center; position: relative; }
+.cover .band { position: absolute; left: 0; right: 0; top: 0; height: 14mm; background: #0b2a4a; }
+.cover .band2 { position: absolute; left: 0; right: 0; top: 14mm; height: 2mm; background: #7a1f2b; }
+.cover .course { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; color: #7a1f2b; margin-bottom: 8mm; }
+.cover h1.title { font-size: 25pt; line-height: 1.2; color: #0b2a4a; border: none; margin: 0 0 4mm 0; padding: 0; }
+.cover .subtitle { font-size: 15pt; color: #7a1f2b; margin: 0 0 16mm 0; }
+.cover table { margin: 0 auto; width: 100%; text-align: left; font-size: 10pt; border: 1px solid #c9d3df; }
+.cover td { border: none; border-bottom: 1px solid #e3e8ef; padding: 6px 10px; background: transparent !important; }
+.cover td:first-child { width: 34%; font-weight: 700; color: #0b2a4a; }
+.cover .date { margin-top: 14mm; font-size: 10pt; color: #5b6573; }
+
+nav#TOC { page-break-after: always; }
+nav#TOC:before { content: "Contents"; display: block; font-size: 17pt; color: #0b2a4a; margin-bottom: 5mm; border-bottom: 2px solid #7a1f2b; padding-bottom: 3px; }
+nav#TOC ul { list-style: none; padding-left: 5mm; margin: 1mm 0; }
+nav#TOC > ul { padding-left: 0; }
+nav#TOC li { margin: 1.4mm 0; }
+nav#TOC a { color: #1a1a1a; text-decoration: none; }
+nav#TOC a::after { content: leader('.') target-counter(attr(href url), page); }
+nav#TOC > ul > li > a { font-weight: 700; color: #0b2a4a; }
+
+h1 { font-size: 15pt; color: #0b2a4a; border-bottom: 2px solid #7a1f2b; padding-bottom: 2px; margin: 1.3em 0 .5em 0; break-after: avoid; }
+h2 { font-size: 12pt; color: #7a1f2b; margin: 1.1em 0 .4em 0; break-after: avoid; }
+p { margin: .45em 0; orphans: 3; widows: 3; }
+table { border-collapse: collapse; width: 100%; margin: .6em 0 1em 0; font-size: 8.3pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: #0b2a4a; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; border: 1px solid #0b2a4a; }
+td { padding: 3.5px 6px; border: 1px solid #cfd6df; vertical-align: top; overflow-wrap: anywhere; }
+tbody tr:nth-child(even) td { background: #f4f7fb; }
+code { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 7.8pt; background: #eef1f6; padding: 0 2px; border-radius: 2px; overflow-wrap: anywhere; }
+pre { background: #f1f3f7; border: 1px solid #d5dae3; padding: 6px 8px; font-size: 7.8pt; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+pre code { background: none; padding: 0; }
