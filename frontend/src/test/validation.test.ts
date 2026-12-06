@@ -27,6 +27,10 @@ import {
   parseWalletMeResponse,
   formatPaisaToPKR,
   formatTransactionTimestamp,
+  formatTransactionType,
+  isPadelSlot,
+  isPadelSlotsResponse,
+  parsePadelSlotsResponse,
 } from "../types";
 
 describe("Facility & Schedule Runtime Validation", () => {
@@ -486,6 +490,66 @@ describe("Digital Wallet Runtime Validation & Currency Formatting (Step 11F)", (
     expect(ts).toContain("2026");
     expect(ts).toContain("Nov");
     expect(formatTransactionTimestamp("not-a-date")).toBe("not-a-date");
+  });
+});
+
+describe("Padel Slots Runtime Validation", () => {
+  const validSlot = {
+    id: "slot-0800",
+    facilityId: "fac-padel-1",
+    startTime: "2026-12-06T08:00:00Z",
+    endTime: "2026-12-06T09:00:00Z",
+    status: "AVAILABLE",
+    pricePaisa: "100000",
+  };
+
+  it("validates individual padel slots and rejects malformed entries", () => {
+    expect(isPadelSlot(validSlot)).toBe(true);
+    expect(isPadelSlot(null)).toBe(false);
+    expect(isPadelSlot([])).toBe(false);
+    expect(isPadelSlot({ ...validSlot, id: "   " })).toBe(false);
+    expect(isPadelSlot({ ...validSlot, pricePaisa: 1000 })).toBe(false);
+  });
+
+  it("parses padel slots response and throws on invalid payload", () => {
+    const validResponse = { date: "2026-12-06", slots: [validSlot] };
+    expect(isPadelSlotsResponse(validResponse)).toBe(true);
+    expect(parsePadelSlotsResponse(validResponse)).toEqual(validResponse);
+
+    expect(isPadelSlotsResponse({ date: 123, slots: [] })).toBe(false);
+    expect(isPadelSlotsResponse({ date: "2026-12-06", slots: [{ bad: true }] })).toBe(false);
+    expect(() => parsePadelSlotsResponse({ date: "2026-12-06", slots: "none" })).toThrow(
+      "Invalid padel slots response: payload does not match schema"
+    );
+  });
+
+  it("formats known and fallback wallet transaction types", () => {
+    expect(formatTransactionType("PADEL_BOOKING")).toBe("Padel Court Booking");
+    expect(formatTransactionType("PADEL_REFUND")).toBe("Padel Booking Refund");
+    expect(formatTransactionType("TOPUP")).toBe("Wallet Top-Up");
+    expect(formatTransactionType("CASHIER_CASH_TOPUP")).toBe("Wallet Top-Up");
+    expect(formatTransactionType("JAZZCASH_TOPUP")).toBe("JazzCash Wallet Top-Up");
+    expect(formatTransactionType("GYM_MEMBERSHIP_PURCHASE")).toBe("GYM MEMBERSHIP PURCHASE");
+    expect(formatTransactionType("gym_membership_purchase")).toBe("Gym Membership Purchase");
+  });
+
+  it("handles edge-case time ranges and rejects mixed-validity facility arrays", () => {
+    expect(formatTimeRange("00:00:00", "24:00:00")).toContain("12:00 AM");
+    expect(formatTimeRange("bad", "12:00:00")).toBe("bad – 12:00 PM");
+
+    expect(() =>
+      parseFacilities([
+        {
+          id: "fac-ok",
+          slug: "squash",
+          name: "Squash",
+          description: null,
+          status: "active",
+          schedules: [],
+        },
+        { id: "", slug: "bad", name: "Bad", status: "active", schedules: [] },
+      ])
+    ).toThrow(/Invalid facility/i);
   });
 });
 
