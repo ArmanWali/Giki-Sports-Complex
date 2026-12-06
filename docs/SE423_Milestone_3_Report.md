@@ -5,14 +5,14 @@
 **Milestone:** Milestone 3 — Final Integrated System, TDD, Refactoring, CI & Demo (50% of project grade)  
 **Team Roster & Module Ownership:**
 - **Zohaib Malik (2023787)** — SE423 M3 Lead / Integrator; `auth`/`authentication`/`session`/`user`, `padel` (Abstract Factory / Unit of Work, `HoldCleanerWorker`), `wallet` (double-entry ledger, JazzCash Adapter)
-- **Arman Wali (2023129)** — `facility` & `seed` (Strategy pattern), `membership` (30-day pass validity), goose migrations (`00001`–`00014`), GitHub Actions CI pipeline
+- **Arman Wali (2023129)** — `facility` & `seed` (Strategy pattern), `membership` (30-day pass validity), goose migrations (`00001`–`00015`), GitHub Actions CI pipeline
 - **Abdullah Zia (2023050, `abdullahx404`)** — `content` (announcements/achievements draft → publish state machine, audit logging, image URL validation) & React 19 / TypeScript / Tailwind v4 Frontend (`frontend/src/`)
 
 ---
 
 ## 1. Final System Completeness & Correctness (Rubric: 20%)
 
-The GIKI Sports Complex system is a **modular monolith** backed by **Go (Fiber v2)** + **PostgreSQL 17** (`pgx/v5`, `goose` migrations `00001`–`00014`) and a **React 19 + TypeScript + Vite + Tailwind CSS v4** frontend.
+The GIKI Sports Complex system is a **modular monolith** backed by **Go (Fiber v2)** + **PostgreSQL 17** (`pgx/v5`, `goose` migrations `00001`–`00015`) and a **React 19 + TypeScript + Vite + Tailwind CSS v4** frontend.
 
 ### 1.1 Implemented Functional Modules (≥ 4 Required; 7 Delivered)
 
@@ -24,7 +24,7 @@ The GIKI Sports Complex system is a **modular monolith** backed by **Go (Fiber v
 | **Digital Wallet & Top-Up** | `wallet`, `devwallet` | `Wallet.tsx` | Double-entry ledger (`wallet_transactions` + `wallet_entries`), derived balances, **sorted-UUID lock ordering**, idempotency keys, **Adapter pattern** for JazzCash initiation/webhooks, cashier cash top-up (`POST /api/wallet/top-up/cash`) |
 | **Gym Memberships** | `membership` | `Membership.tsx` | 30-day passes on half-open interval `[T, T+30d)`, contiguous early renewal, atomic wallet debit + membership grant |
 | **Director Content & Audit** | `content` | `AdminContent.tsx`, `DraftEditor.tsx`, `AnnouncementsSection.tsx`, `AchievementsSection.tsx` | Draft → Published state machine (`ValidateForPublish`), strict image URL validation & trimming (`CON-T1`/`CON-T2`), atomic `audit_logs` insertion, public feeds with `AbortController` & retry |
-| **Shared Infrastructure** | `database`, `config` | `api.ts`, `types.ts`, `StatsStrip.tsx`, `NotFound.tsx` | `pgxpool` connection pooling, `goose` migrations (`00001`–`00014`), `database.RollbackUnlessCommitted` using `context.WithoutCancel` |
+| **Shared Infrastructure** | `database`, `config` | `api.ts`, `types.ts`, `StatsStrip.tsx`, `NotFound.tsx` | `pgxpool` connection pooling, `goose` migrations (`00001`–`00015`), `database.RollbackUnlessCommitted` using `context.WithoutCancel` |
 
 ### 1.2 Section 3.1 Minimum Requirements Compliance Matrix
 
@@ -35,7 +35,7 @@ The GIKI Sports Complex system is a **modular monolith** backed by **Go (Fiber v
 | ≥ 3 design patterns (≥1 creational, ≥1 structural/behavioral) | **Abstract Factory + Unit of Work** (`padel`), **Strategy** (`facility`), **Adapter** (`wallet` JazzCash), **State Machine** (`content`) | §6 below |
 | Genuine concurrency + thread-safety strategy | `HoldCleanerWorker` goroutine, 50-contender checkout, sorted-UUID deadlock prevention | §4 below |
 | Defensive coding & structured error handling | Strict JSON decoding (`DisallowUnknownFields`), body size limits (413/415), typed domain errors (`respondDraftError` table) | `facility/request.go`, `content/errors_http.go` |
-| Persistent data layer with defined schema | PostgreSQL 17 with 14 `goose` migrations and `CHECK` / `UNIQUE` / `FK` constraints | `backend/migrations/00001`–`00014` |
+| Persistent data layer with defined schema | PostgreSQL 17 with 15 `goose` migrations and `CHECK` / `UNIQUE` / `FK` constraints | `backend/migrations/00001`–`00015` |
 | TDD automated test suite ≥ 60% core logic | **73.3%** backend core business logic (2539/3463 stmts), **80.96%** frontend statements; `[RED]`/`[GREEN]`/`[REFACTOR]` commits | §2 below |
 | Hosted Git repo with individual attribution | `ArmanWali/Giki-Sports-Complex` with `.mailmap` unifying Arman, Zohaib, Abdullah | `git shortlog -sne` |
 | CI pipeline on push | `.github/workflows/ci.yml` running Postgres 17, `gofmt`, `go vet`, `-race`, Vitest + coverage | §5 below |
@@ -132,7 +132,7 @@ Multiple genuine green CI runs (including red-then-green PR #15 runs `4752012315
 - **Single Responsibility (SRP):** Handlers (`facility/handler.go`, `content/handler.go`) only parse/validate HTTP & map domain errors (`facility/request.go`, `content/errors_http.go`); services enforce business invariants; repositories isolate SQL.
 - **Open/Closed (OCP):** `facility.EligibilityPolicy` (Strategy) allows adding new slot eligibility rules without modifying `facility.Service`; `content.draftErrorRules` table allows adding error mappings without editing 4 handler functions.
 - **Liskov Substitution (LSP):** `MockPaymentAdapter` and `JazzCashAdapter` implement the same `wallet.PaymentGateway` interface.
-- **Interface Segregation (ISP):** `padel` repositories are split into focused interfaces (`SlotRepository`, `BookingRepository`, `HoldRepository`) instantiated per-tx by the Abstract Factory.
+- **Interface Segregation (ISP):** `padel` transactional repositories are split into focused interfaces (`BookingRepository`, `LedgerRepository`) instantiated per-tx by `TransactionRepositoryFactory` (Abstract Factory).
 - **Dependency Inversion (DIP):** Services depend on repository/gateway interfaces, enabling unit testing with mocks (`mockRepository`, `MockPaymentAdapter`) and integration testing against real PostgreSQL 17.
 
 ---

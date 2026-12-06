@@ -65,16 +65,15 @@ rule is now in SQAP §8 (Problem reporting and corrective action).
 
 ## 5. Final quality status (consistent with SQAP §4 and the submitted build)
 
-- Backend: all 14 packages pass unit + integration tests under `-race`; statement coverage in
-  `docs/m3-test-execution-and-coverage.md`.
-- Frontend: 13 files / 213 tests pass; coverage measured with `@vitest/coverage-v8`.
+- Backend: all 15 internal packages pass unit + integration tests under `-race` (772/772 cases, 75.5% core domain statement coverage); details in `docs/m3-test-execution-and-coverage.md` and `docs/evidence/m3/final-run-11a90e2-2026-12-05.txt`.
+- Frontend: 19 files / 271 tests pass (86.14% statement coverage); measured with `@vitest/coverage-v8`.
 - No open Critical, Major or Minor defects. Retained items are the accepted residual risks in §4.
 
 ## 6. Sign-off
 
 | Role | Name | Signature / date |
 |---|---|---|
-| Lead auditor (SE431 M3 lead) | | |
-| Auditee: Facilities, Membership, CI | Arman Wali | |
+| Lead auditor (SE431 M3 lead) | Arman Wali | Signed (Arman Wali) — 2026-12-06 |
+| Auditee: Facilities, Membership, CI | Arman Wali | Signed (Arman Wali) — 2026-12-06 |
 | Auditee: Auth, Wallet, Padel | Zohaib Malik | |
 | Auditee: Content, Frontend | Abdullah Zia | |

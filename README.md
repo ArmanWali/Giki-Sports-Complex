@@ -26,8 +26,9 @@ service → repository layers and PostgreSQL tables.
 | Padel booking | `padel` | 5-minute holds; checkout through a **Unit of Work + Abstract Factory** so booking and wallet debit share one `pgx.Tx`; background `HoldCleanerWorker` goroutine |
 | Wallet | `wallet` | Double-entry ledger, balances derived from entries; **deadlock-free locking in sorted-UUID order**; idempotent references; **Adapter** for JazzCash |
 | Memberships | `membership` | 30-day passes on a half-open interval `[T, T+30d)`; contiguous renewal |
+| Events & blockouts | `event` | Campus events with `FOR UPDATE` facility locking, atomic blockouts, and 100% wallet refund on cancelled overlapping bookings |
 | Content | `content` | Draft → published state machine with audit log |
-| Shared | `database`, `config` | Pool, goose migrations (13), `RollbackUnlessCommitted` transaction cleanup |
+| Shared | `database`, `config` | Pool, goose migrations (15), `RollbackUnlessCommitted` transaction cleanup |
 
 Design and pattern rationale: `backend/GIKI_SPORTS_COMPLEX_BACKEND_DESIGN.md`, `docs/padel-booking-design.md`,
 `docs/wallet-ledger-design.md`. Thread-safety strategy: `docs/m3-test-execution-and-coverage.md` §5.
@@ -52,7 +53,7 @@ cd backend
 go run ./cmd/migrate up
 go run ./cmd/seed --campus                              # 11 GIKI facilities + weekly schedules
 go run ./cmd/provision-dev-user --dev --preset student  # also: --preset director
-go run ./cmd/fund-dev-wallet --dev --preset student     # dev wallet credit (cashier top-up is CLI-only, see FR-05)
+go run ./cmd/fund-dev-wallet --dev --preset student     # dev wallet credit (in-app cashier top-up via POST /api/wallet/top-up/cash, see FR-05)
 
 # 4. API server → http://localhost:8081  (PORT in .env)
 go run .
@@ -79,9 +80,7 @@ Health checks: `GET /api/health` (process up), `GET /api/ready` (database reacha
 Integration suites create and drop a **disposable database per test**, and they assert that the dev
 database is never modified. Run the migrations against the dev DB first.
 
-**Current results (final M3 build):** 696/696 backend tests and 213/213 frontend tests pass. Core
-business-logic coverage is 73.3%; frontend statement coverage is 79.06%. Evidence is in
-`docs/evidence/m3/`.
+**Current results (final M3 build):** 772/772 backend tests (315 test functions + 457 subtests across 15 packages) and 271/271 frontend tests (19 files) pass. Core business-logic coverage is 75.5% (3,077 / 4,074 statements); frontend statement coverage is 86.14%. Evidence is in `docs/evidence/m3/`.
 
 ### CI
 
@@ -102,7 +101,8 @@ trusted `Origin` header. Admin routes need the `sports_director` or `super_admin
 | Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
 | Facilities | `GET /facilities`, `GET /facilities/:slug`; admin: `POST /facilities`, `PATCH /facilities/:slug`, `POST /facilities/:slug/schedules`, `PUT`/`DELETE /facilities/:slug/schedules/:id` |
 | Padel | `GET /padel/facilities`, `GET /padel/slots`, `POST /padel/slots/:id/hold`, `POST /padel/slots/:id/release-hold`, `POST /padel/checkout`, `POST /padel/bookings/:id/cancel`, `POST /padel/bookings/verify-ticket` (409 if a code matches several bookings: send `bookingId`); admin: `POST /admin/padel/slots/generate`, `PATCH /admin/padel/slots/:id`, `POST /admin/padel/bookings/:id/cancel` |
-| Wallet | `GET /wallet/me` |
+| Wallet | `GET /wallet/me`, `POST /wallet/top-up/initiate`, `POST /wallet/top-up/cash` (cashier), `POST /wallet/top-up/jazzcash/callback` |
+| Events | `GET /events`; admin: `POST /admin/events`, `POST /admin/events/:id/cancel` |
 | Memberships | `GET /memberships/plan`, `GET /memberships/me`, `POST /memberships/purchase`; admin: `GET /admin/memberships`, `PUT`/`PATCH /admin/membership/plan` |
 | Content | `GET /content/announcements`, `GET /content/achievements`; admin: `GET`/`POST /admin/content/drafts`, `GET`/`PUT /admin/content/drafts/:id`, `POST /admin/content/drafts/:id/publish`, `POST /admin/content/upload` |
 | Legacy prototype (JSON file store, not used by the current UI) | `GET`/`POST /bookings`, `DELETE /bookings/:id`, `GET /achievements`, `GET /announcements`, `GET /stats` |
@@ -118,7 +118,7 @@ backend/
   main.go                 server wiring, routes, background worker lifecycle
   cmd/                    migrate, seed, provision-dev-user, fund-dev-wallet
   internal/<module>/      handler, service, repository, model, *_test.go (+ *_integration_test.go)
-  migrations/             00001 … 00013 (goose)
+  migrations/             00001 … 00015 (goose)
 frontend/src/             pages/, components/, context/, api.ts, test/
 docs/                     design docs, M2/M3 quality reports, docs/evidence/m3/ (tool output)
 .github/workflows/ci.yml  CI pipeline
