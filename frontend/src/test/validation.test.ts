@@ -532,6 +532,25 @@ describe("Padel Slots Runtime Validation", () => {
     expect(formatTransactionType("GYM_MEMBERSHIP_PURCHASE")).toBe("GYM MEMBERSHIP PURCHASE");
     expect(formatTransactionType("gym_membership_purchase")).toBe("Gym Membership Purchase");
   });
+
+  it("handles edge-case time ranges and rejects mixed-validity facility arrays", () => {
+    expect(formatTimeRange("00:00:00", "24:00:00")).toContain("12:00 AM");
+    expect(formatTimeRange("bad", "12:00:00")).toBe("bad – 12:00 PM");
+
+    expect(() =>
+      parseFacilities([
+        {
+          id: "fac-ok",
+          slug: "squash",
+          name: "Squash",
+          description: null,
+          status: "active",
+          schedules: [],
+        },
+        { id: "", slug: "bad", name: "Bad", status: "active", schedules: [] },
+      ])
+    ).toThrow(/Invalid facility/i);
+  });
 });
 
 
