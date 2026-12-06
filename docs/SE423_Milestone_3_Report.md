@@ -1,5 +1,7 @@
 # SE423 — Software Construction & Development: Milestone 3 Final Report
 
+> **Superseded.** This is an earlier working draft. The submitted Milestone 3 report is `docs/submission/SE423_M3_Final_Report.md` (PDF alongside it), which carries the final figures: 772/772 backend tests, 271/271 frontend tests, 75.5% core backend coverage and 86.14% frontend statement coverage. Where this draft differs, the submission report and `docs/evidence/m3/` are authoritative.
+
 **Project:** GIKI Sports Complex Web Application  
 **Repository:** `https://github.com/ArmanWali/Giki-Sports-Complex`  
 **Milestone:** Milestone 3 — Final Integrated System, TDD, Refactoring, CI & Demo (50% of project grade)  
