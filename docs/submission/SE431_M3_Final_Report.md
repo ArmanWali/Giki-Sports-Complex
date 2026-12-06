@@ -24,12 +24,12 @@ tool output; the commands are listed in Appendix B and the raw output is stored 
 
 | Question | Answer at M3 |
 |---|---|
-| Does the final build pass its automated tests? | Yes. Backend: **772** tests (315 test functions and 457 subtests) in **15** packages, race detector on, PostgreSQL integration included. Frontend: **267** tests in 19 files. |
-| How much core logic do the tests cover? | Backend core business logic (10 domain packages): **75.5%** (3077 of 4074 statements); requirement is 60%. All backend packages together: 75.3%. Frontend statements: 86.26%. |
+| Does the final build pass its automated tests? | Yes. Backend: **772** tests (315 test functions and 457 subtests) in **15** packages, race detector on, PostgreSQL integration included. Frontend: **271** tests in 19 files. |
+| How much core logic do the tests cover? | Backend core business logic (10 domain packages): **75.5%** (3077 of 4074 statements); requirement is 60%. All backend packages together: 75.3%. Frontend statements: 86.14%. |
 | Is every requirement verified? | 24 requirements (9 FR, 15 QR): 20 verified automatically, 3 verified in a browser or manually with a follow-up still pending (QR-08, QR-09, QR-11), 1 not met as originally worded (QR-14, revised with justification). |
 | Are all inspection and audit findings closed? | Yes, every CAPA is closed with verification. Three items are retained on purpose, each with an owner and a risk ID. |
 | What did M3 teach us? | Records can be wrong while tests pass. The M3 audit found that 4 of 5 M2 CAPA closures did not match the code and that CI had never run the integration suites. The preventive rule **PA-M3-01** now ties every closure to a commit and a re-run test. |
-| What is still not matched by evidence? | Branch protection and the `v3.0-m3` tag are documented but do not exist on GitHub (finding SCM-F1, §14). |
+| What is still not matched by evidence? | Branch protection on `main` is documented but not enabled on GitHub (finding SCM-F1, §14). The `v3.0-m3` tag now exists. |
 
 Three Major defects were found *after* M2 had marked the area verified: the hold-cleaner race (TE-DEF-03), the
 check-in ambiguity (AUD-02) and the missing integration tests in CI (AUD-05). They came from running the full suite with
@@ -183,7 +183,7 @@ hold-cleaner loop.
 | Suite | Executed | Passed | Failed | Skipped |
 |---|---|---|---|---|
 | Backend, 15 packages, unit + integration, `-race` | 772 (315 functions + 457 subtests) | 772 | 0 | 0 |
-| Frontend, 19 files | 267 | 267 | 0 | 0 |
+| Frontend, 19 files | 271 | 271 | 0 | 0 |
 
 Black-box outcome: all 56 designed cases are now executable. EP-CNT-02 was wrong in the design and corrected
 (FR-07 allows incomplete drafts and rejects at publish). EP-WAL-07 and EP-WAL-08 (cashier top-up role checks)
@@ -239,7 +239,7 @@ between the audit and the final run; the cause was not investigated, and both re
 
 ## 9.2 Frontend
 
-Statements 86.26% (7772 of 9009), branches 80.15% (1446 of 1804), functions 72.29% (227 of 314). The weakest files are `api.ts` (the client wrapper;
+Statements 86.14% (7789 of 9042), branches 80.72% (1470 of 1821), functions 72.29% (227 of 314), measured on `81c3037` after PR #20 (`frontend-final-81c3037-2026-12-06.txt`). The weakest files are `api.ts` (the client wrapper;
 tests mock it), `App.tsx` and `main.tsx` (entry points).
 
 ## 9.3 Effectiveness beyond percentage
@@ -306,7 +306,7 @@ M2 to M3 cycle.
 |---|---|---|---|
 | Q1: coverage of what CI runs | Core coverage seen by CI | 41.4% | 75.5% |
 | | Share of test functions CI executes | 60.1% (167 of 278) | 100% |
-| | Frontend tests in CI | 0 of 213 | 267 of 267 |
+| | Frontend tests in CI | 0 of 213 | 271 of 271 |
 | Q2: defect-finding effectiveness | Major or worse defects found after an M2 "closed" claim | n/a | 3 |
 | | Mutation score, lock-ordering invariant | not measured | 1 of 1 killed |
 | | CAPA records matching the code | 1 of 5 (20%) | 5 of 5 |
@@ -352,16 +352,15 @@ effectiveness is judged by tests and measurements that can be re-run, not by "im
 
 ## 14.1 Documented gates against repository settings
 
-| Documented gate | Repository evidence (2026-12-05) |
+| Documented gate | Repository evidence (re-checked 2026-12-06) |
 |---|---|
-| One short-lived branch per work item (`ci/`, `fix/`, `refactor/`, `test/`, `docs/`) | Present: pull requests #1 to #19 |
+| One short-lived branch per work item (`ci/`, `fix/`, `refactor/`, `test/`, `docs/`) | Present: pull requests #1 to #20 |
 | Merge commits, no squash, so RED/GREEN/REFACTOR stays visible | Present in history |
-| CI on every push and pull request | Present: more than 100 runs |
-| `main` protected (pull request, status checks, review, no force-push) | **Not enforced.** The GitHub API reports `protected: false` with enforcement off, and collaborator pushes to `main` succeed |
-| Tag `v3.0-m3` on the final baseline | **Missing.** The tag list is empty |
+| CI on every push and pull request | Present: 126 runs (GitHub Actions API, 2026-12-06) |
+| `main` protected (pull request, status checks, review, no force-push) | **Not enforced.** The GitHub API still reports `protected: false` on 2026-12-06, and collaborator pushes to `main` succeed |
+| Tag `v3.0-m3` on the final baseline | **Present** since 2026-12-06 (on `81c3037`) |
 
-**SCM-F1 (open).** Before submission the integrator should enable branch protection with required checks and review,
-create the tag after the last merge, and keep a screenshot as evidence. Until then the SQAP and SCM plan should say
+**SCM-F1 (partly closed).** The tag exists. Before submission the repository owner should enable branch protection with required checks and review, move the tag if later commits land on `main`, and keep a screenshot as evidence. Until then the SQAP and SCM plan should say
 "planned" rather than "enforced", because the rubric checks that repository evidence matches the documented gates.
 
 ## 14.2 CI run evidence (GitHub Actions)
@@ -412,17 +411,17 @@ nothing is claimed that its owner cannot explain.
 
 | Item | Owner | Effect if left |
 |---|---|---|
-| SCM-F1 branch protection and `v3.0-m3` tag | Zohaib (integrator) | Documented gates not matched by repository settings |
+| SCM-F1 branch protection (tag done) | Arman (repo owner) / Zohaib (integrator) | Documented gates not matched by repository settings |
 | QR-08 timed walkthrough | Team | Usability requirement unverified |
 | QR-09 and QR-11 on Firefox and Safari | Team | Browser coverage limited to Chrome |
 | M1 and M2 AI-log back-fill | All | Integrity risk R-11 stays Medium |
 | TE-F2 intermittent cancellation failure | Zohaib (wallet) | Small chance of a red CI run |
-| DOC-F1 documentation accuracy (below) | Report authors | Minor |
+| DOC-F1 documentation accuracy (below) | Report authors | Closed in `81c3037` |
 
 **DOC-F1.** `docs/SE423_Milestone_3_Report.md` states that the padel repositories are split into `SlotRepository`,
 `BookingRepository` and `HoldRepository`. The code defines `BookingRepository` and `LedgerRepository`, supplied together by
-`TransactionRepositoryFactory`. It also cites 14 migrations; there are 15 (`00015_create_events_and_blockouts`), and its
-test counts pre-date the event module. `README.md` still says cashier top-up is command-line only, although `POST /api/wallet/top-up/cash` exists (`wallet/handler.go`). The submission report `SE423_M3_Final_Report.md` uses the corrected facts.
+`TransactionRepositoryFactory`. It also cited 14 migrations instead of 15 (`00015_create_events_and_blockouts`), and its
+test counts pre-dated the event module. `README.md` said cashier top-up was command-line only, although `POST /api/wallet/top-up/cash` exists (`wallet/handler.go`). **Closed in `81c3037`:** both documents were corrected, and the older short reports in `docs/` are marked as superseded by the submission reports.
 
 Limitations: the performance test is a local harness, not a production-like environment; the JazzCash adapter was tested
 against a mock gateway only; one wallet path needs a fault-injecting driver; figures were measured on PostgreSQL 16
@@ -431,7 +430,7 @@ locally while CI uses PostgreSQL 17, so small timing differences are expected.
 Conclusion. The system is in a stronger verified state than at M2: integration and race tests gate every push, three
 Major defects that were hidden behind closed records were found and fixed test-first, and every number here can be
 reproduced with the commands in Appendix B. The remaining risk is mostly procedural: documented controls (branch
-protection, the tag, the AI-log back-fill) are not yet matched by evidence.
+protection and the AI-log back-fill) are not yet matched by evidence.
 
 # Appendix A — Evidence index
 
@@ -441,6 +440,7 @@ protection, the tag, the AI-log back-fill) are not yet matched by evidence.
 | `frontend-test-and-coverage.txt` | Frontend results at the M3 evidence run |
 | `abdullah-remeasure-c320ded-2026-12-05.txt` | Independent re-measurement after PRs #15 to #19 |
 | `final-run-11a90e2-2026-12-05.txt` | Final-run totals used in this report, including TE-F2 |
+| `frontend-final-81c3037-2026-12-06.txt` | Frontend re-measure after PR #20 (271 tests, 86.14% statements) and production build |
 | `AUD-02-red-before-fix.txt` | RED output for the check-in ambiguity |
 | `TE-DEF-03-red-before-fix.txt`, `TE-DEF-03-green-after-fix.txt` | Race before and after |
 | `MUT-01-lock-ordering-disabled.txt` | Mutation killed |

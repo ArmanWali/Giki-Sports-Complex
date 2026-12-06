@@ -26,7 +26,7 @@ administrators run events that block facilities and refund the affected bookings
 | Rubric criterion (SE423 M3) | Weight | Status | Section |
 |---|---|---|---|
 | Final system completeness and correctness | 20 | 7 domain modules complete and integrated | §3, §4 |
-| TDD test suite and coverage | 15 | 772 backend and 267 frontend tests; core coverage 75.5% against a 60% requirement | §10 |
+| TDD test suite and coverage | 15 | 772 backend and 271 frontend tests; core coverage 75.5% against a 60% requirement | §10 |
 | Refactoring and code-smell remediation | 15 | 3 smells corrected with before/after evidence and green tests | §11 |
 | Concurrency correctness and robustness | 10 | 5 concurrency scenarios and 5 injected failures tested | §7 |
 | CI / build pipeline | 10 | Build, format, vet, race-checked tests and coverage on every push | §12 |
@@ -107,7 +107,7 @@ pair for checkout) and foreign-key constraints.
 | Genuine concurrency with a thread-safety strategy | 50-contender checkout, background hold cleaner, sorted lock ordering | §7 |
 | Defensive programming and structured exceptions | Strict JSON, size and content-type guards, typed domain errors mapped to HTTP codes | §8 |
 | Persistent layer with defined schema | PostgreSQL, 15 migrations | §3.3 |
-| TDD suite covering at least 60% of core logic | 75.5% backend core, 86.26% frontend statements | §10 |
+| TDD suite covering at least 60% of core logic | 75.5% backend core, 86.14% frontend statements | §10 |
 | Hosted Git repository with attributable history | GitHub, `.mailmap`, 19 merged pull requests | §14 |
 | CI that builds and tests on push | `.github/workflows/ci.yml` | §12 |
 
@@ -191,7 +191,7 @@ See §3.3. Migrations are applied with `go run ./cmd/migrate up` and were verifi
 | Suite | Tests | Result |
 |---|---|---|
 | Backend, 15 packages | 772 (315 functions and 457 subtests) | all pass |
-| Frontend, 19 files | 267 | all pass |
+| Frontend, 19 files | 271 | all pass |
 
 ## 10.2 Coverage
 
@@ -210,7 +210,7 @@ See §3.3. Migrations are applied with `go run ./cmd/migrate up` and were verifi
 | **Core (10 domain packages)** | **75.5% (3077 of 4074)** |
 | All internal packages | 75.3% |
 
-Frontend: statements 86.26%, branches 80.15%, functions 72.29%.
+Frontend (`frontend-final-81c3037-2026-12-06.txt`, after PR #20): statements 86.14%, branches 80.72%, functions 72.29%.
 
 ## 10.3 Red-green-refactor trail
 
@@ -307,9 +307,9 @@ refund; run `go test -tags integration -race ./internal/...` and show the green 
 
 | Item | Detail |
 |---|---|
-| Branch protection and tag | The documents describe a protected `main` and a `v3.0-m3` tag; GitHub shows neither (SQA finding SCM-F1) |
+| Branch protection | The `v3.0-m3` tag now exists. `main` is still not protected on GitHub (`protected: false`, 2026-12-06), so SQA finding SCM-F1 stays open until the owner enables it |
 | TE-F2 | Rare failure of the cancellation test under heavy load |
 | Complexity | 52 functions above complexity 10; `Checkout` retained (R-16) |
 | Payment gateway | Tested against the mock; live JazzCash sandbox not exercised |
 | Browsers | Interface verified in Chrome; Firefox and Safari pending |
-| Report accuracy | `docs/SE423_Milestone_3_Report.md` names `SlotRepository` and `HoldRepository`, which do not exist, and cites 14 migrations. `README.md` still says cashier top-up is command-line only, although `POST /api/wallet/top-up/cash` exists. This report states the code as it is; the owners should correct those two documents |
+| Report accuracy (DOC-F1) | Closed in `81c3037`: `README.md` and `docs/SE423_Milestone_3_Report.md` now give the real repositories, 15 migrations and the cashier endpoint. The shorter `docs/SE42x_Milestone_3_Report.md` files are marked as superseded by this report |
