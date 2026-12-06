@@ -27,6 +27,9 @@ import {
   parseWalletMeResponse,
   formatPaisaToPKR,
   formatTransactionTimestamp,
+  isPadelSlot,
+  isPadelSlotsResponse,
+  parsePadelSlotsResponse,
 } from "../types";
 
 describe("Facility & Schedule Runtime Validation", () => {
@@ -486,6 +489,37 @@ describe("Digital Wallet Runtime Validation & Currency Formatting (Step 11F)", (
     expect(ts).toContain("2026");
     expect(ts).toContain("Nov");
     expect(formatTransactionTimestamp("not-a-date")).toBe("not-a-date");
+  });
+});
+
+describe("Padel Slots Runtime Validation", () => {
+  const validSlot = {
+    id: "slot-0800",
+    facilityId: "fac-padel-1",
+    startTime: "2026-12-06T08:00:00Z",
+    endTime: "2026-12-06T09:00:00Z",
+    status: "AVAILABLE",
+    pricePaisa: "100000",
+  };
+
+  it("validates individual padel slots and rejects malformed entries", () => {
+    expect(isPadelSlot(validSlot)).toBe(true);
+    expect(isPadelSlot(null)).toBe(false);
+    expect(isPadelSlot([])).toBe(false);
+    expect(isPadelSlot({ ...validSlot, id: "   " })).toBe(false);
+    expect(isPadelSlot({ ...validSlot, pricePaisa: 1000 })).toBe(false);
+  });
+
+  it("parses padel slots response and throws on invalid payload", () => {
+    const validResponse = { date: "2026-12-06", slots: [validSlot] };
+    expect(isPadelSlotsResponse(validResponse)).toBe(true);
+    expect(parsePadelSlotsResponse(validResponse)).toEqual(validResponse);
+
+    expect(isPadelSlotsResponse({ date: 123, slots: [] })).toBe(false);
+    expect(isPadelSlotsResponse({ date: "2026-12-06", slots: [{ bad: true }] })).toBe(false);
+    expect(() => parsePadelSlotsResponse({ date: "2026-12-06", slots: "none" })).toThrow(
+      "Invalid padel slots response: payload does not match schema"
+    );
   });
 });
 
