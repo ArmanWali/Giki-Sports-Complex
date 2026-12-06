@@ -23,10 +23,10 @@ have found them.
 
 | Metric | Definition | Source / collection | M2 baseline | **M3** |
 |---|---|---|---|---|
-| M1.1 Core statement coverage *as seen by CI* | Covered ÷ total statements in the 9 domain packages, for the test set CI runs | `go test -coverprofile`; M2 = unit tests only (what M2 CI ran) on `977953c`; M3 = full CI command | **41.4%** (1457/3523) | **73.3%** (2539/3463) |
+| M1.1 Core statement coverage *as seen by CI* | Covered ÷ total statements in the 9 domain packages, for the test set CI runs | `go test -coverprofile`; M2 = unit tests only (what M2 CI ran) on `977953c`; M3 = full CI command | **41.4%** (1457/3523) | **73.3%** (2539/3463) at the audit baseline; **75.5%** (3077/4074, 10 packages incl. `event`) on final `main` |
 | M1.2 Weakest core package | Minimum per-package coverage among the 9 | same | user 6.9%, session 10.9%, membership 11.2% | `facility` / `wallet` **67.2%** (`membership` raised 56.7% → **69.9%** via `handler_test.go`) |
 | M1.3 Share of existing tests executed by CI | Test functions CI runs ÷ test functions in repo | `grep '^func Test'` vs build tags + workflow | **60.1%** (167/278) | **100%** (293/293) |
-| M1.4 Frontend tests executed by CI | Vitest tests run in CI | workflow + Vitest output | **0** of 213 | **213** of 213 (79.06% stmt) |
+| M1.4 Frontend tests executed by CI | Vitest tests run in CI | workflow + Vitest output | **0** of 213 | **213** of 213 (79.06% stmt) at the audit baseline; **271** of 271 (86.14% stmt) on final `main` (CI run `47671874199`) |
 
 **Interpretation:** The M2 report said tests were "100% passing", and they were. But the money
 and concurrency modules were mostly *not executed* by CI: wallet 18%, padel 40%, session 11%. All

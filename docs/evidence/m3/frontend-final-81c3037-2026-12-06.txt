@@ -1,0 +1,71 @@
+Frontend re-measure on main at 81c3037, 2026-12-06 (after PR #20; backend unchanged since 11a90e2)
+Environment: Node v25.2.1, vitest/3.2.7 darwin-arm64 node-v25.2.1
+Command: npx vitest run --coverage && npm run build
+
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AchievementsSection inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+ ✓ src/test/FacilityList.test.tsx (5 tests) 262ms
+ ✓ src/test/Events.test.tsx (3 tests) 244ms
+ ✓ src/test/FacilityAccessAndFilter.test.tsx (8 tests) 168ms
+ ✓ src/test/FacilityCard.test.tsx (4 tests) 131ms
+ ✓ src/test/FacilitiesGrid.test.tsx (3 tests) 124ms
+ ✓ src/test/validation.test.ts (52 tests) 22ms
+ ✓ src/test/api.test.ts (16 tests) 15ms
+ Test Files  19 passed (19)
+      Tests  271 passed (271)
+   Start at  21:51:41
+   Duration  27.72s (transform 597ms, setup 1.19s, collect 2.41s, tests 13.36s, environment 6.11s, prepare 1.04s)
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   86.14 |    80.72 |   72.29 |   86.14 |                   
+ src               |   87.78 |    80.59 |   89.33 |   87.78 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-53              
+  api.ts           |   92.01 |    50.96 |   86.66 |   92.01 | ...97-512,528-530 
+  main.tsx         |       0 |        0 |       0 |       0 | 1-10              
+  types.ts         |   97.97 |    94.75 |     100 |   97.97 | ...65,433,582-583 
+ src/components    |   87.27 |    84.37 |   56.96 |   87.27 |                   
+  ...tsSection.tsx |    76.6 |    87.09 |   66.66 |    76.6 | 15-16,139-180     
+  ...tsSection.tsx |   98.43 |     93.1 |     100 |   98.43 | 15-16             
+  ...lityModal.tsx |   77.93 |    64.28 |   47.05 |   77.93 | ...04,425,427,429 
+  ...lityModal.tsx |   84.29 |    72.41 |      60 |   84.29 | ...72,321-327,367 
+  ...itiesGrid.tsx |   95.95 |      100 |      40 |   95.95 | 32-35             
+  FacilityCard.tsx |     100 |      100 |     100 |     100 |                   
+  Footer.tsx       |     100 |      100 |     100 |     100 |                   
+  Hero.tsx         |     100 |      100 |     100 |     100 |                   
+  Navbar.tsx       |   93.88 |    93.75 |      40 |   93.88 | 191-199,209-211   
+  StatsStrip.tsx   |     100 |      100 |     100 |     100 |                   
+  TimePicker.tsx   |   94.94 |    88.23 |      60 |   94.94 | ...81,403,427,437 
+  icons.ts         |       0 |        0 |       0 |       0 | 1-34              
+ src/context       |   96.39 |      100 |   33.33 |   96.39 |                   
+  AuthContext.tsx  |   96.39 |      100 |   33.33 |   96.39 | 30-31,33-34       
+ src/data          |       0 |        0 |       0 |       0 |                   
+  facilities.ts    |       0 |        0 |       0 |       0 | 1-235             
+ src/pages         |   88.79 |     79.2 |   73.85 |   88.79 |                   
+  AdminContent.tsx |   98.55 |    90.41 |   88.88 |   98.55 | 22-23,79-80,336   
+  DraftEditor.tsx  |   85.84 |     77.3 |   57.89 |   85.84 | ...57-762,818-846 
+  Events.tsx       |   93.28 |    76.19 |   88.88 |   93.28 | ...47,251-253,272 
+  ...ityDetail.tsx |   84.84 |    77.46 |   86.27 |   84.84 | ...2254,2264-2270 
+  Home.tsx         |   92.53 |      100 |      50 |   92.53 | 50-55             
+  Login.tsx        |     100 |    94.44 |      80 |     100 | 24,68             
+  Membership.tsx   |   94.38 |    69.56 |      60 |   94.38 | ...50-554,626-628 
+  NotFound.tsx     |     100 |      100 |     100 |     100 |                   
+  PadelBooking.tsx |   86.07 |    78.37 |   63.63 |   86.07 | ...1021,1057,1138 
+  Wallet.tsx       |      96 |    87.17 |   66.66 |      96 | ...41-343,416-418 
+-------------------|---------|----------|---------|---------|-------------------
+
+dist/assets/PadelBooking-DIlngNKX.js     35.36 kB │ gzip:  8.07 kB
+dist/assets/FacilityDetail-WCEwQHV3.js   79.56 kB │ gzip: 18.22 kB
+dist/assets/index-BD-bL_Gh.js           331.98 kB │ gzip: 99.24 kB
+✓ built in 1.97s
+
+Exact totals (frontend/coverage/clover.xml): statements 7789/9042 = 86.14%, branches 1470/1821 = 80.72%, functions 227/314 = 72.29%
