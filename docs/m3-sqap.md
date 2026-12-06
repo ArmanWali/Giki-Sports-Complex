@@ -134,7 +134,7 @@ Full data and collection commands: `docs/m3-gqm-measurement-program.md`.
 
 | Question | Key metrics (M2 → M3) | Reading |
 |---|---|---|
-| Q1: how much core logic does CI-executed verification exercise? | Core statement coverage seen by CI 41.4% → 73.3% (14-pkg audit baseline, before PR #17/#18 additions); share of tests CI runs 60.1% → 100%; frontend tests in CI 0 → 236 (16 files) | The gain came from running tests that already existed, so integration tests are a required gate |
+| Q1: how much core logic does CI-executed verification exercise? | Core statement coverage seen by CI 41.4% → 73.3% (14-pkg audit baseline, before PR #17/#18 additions); share of tests CI runs 60.1% → 100%; frontend tests in CI 0 → 271 (19 files); final core coverage 75.5% after `event` joined the domain set | The gain came from running tests that already existed, so integration tests are a required gate |
 | Q2: how effective is verification at revealing real defects? | Major+ defects found after an M2 "closed" claim: 3; lock-ordering mutation killed 1/1; CAPA records accurate 1/5 → 5/5 | Inspection found defects well; closure was the weak step |
 | Q3: is development test-first and the pipeline stable? | TDD-tagged commits, CI pass rate, commit concentration | Re-measured across merged M3 PRs #15–#18 (`docs/m3-test-execution-and-coverage.md` §7) |
 
@@ -163,19 +163,21 @@ Black-box (equivalence partitioning, boundary value analysis) and white-box (con
 
 | Suite | Executed | Passed | Failed | Notes / Reference |
 |---|---|---|---|---|
-| **Backend M3 Audit Baseline** (14 packages, unit + PostgreSQL integration, `-race`) | 696 (293 test functions + 403 subtests) | 696 | 0 | `docs/evidence/m3/backend-test-summary.txt` (prior to PRs #16–#18) |
+| Backend M3 audit baseline (14 packages, unit + PostgreSQL integration, `-race`) | 696 (293 test functions + 403 subtests) | 696 | 0 | `docs/evidence/m3/backend-test-summary.txt` (prior to PRs #16–#18) |
 | **Backend Final `main` Additions** (`PR #16` Wallet Cashier/JazzCash, `PR #17` Module 7 `internal/event` as 15th package, `PR #18` `membership/handler_test.go`) | Full `go test -tags integration -race` across all 15 packages | All | 0 | Verified in GitHub Actions runs `47524176592`, `47534935744`, and `47535826800` |
-| **Frontend Final `main` (Vitest)** | 236 tests across 16 files | 236 | 0 | Expanded from 231 tests (15 files) via PR #15 (Padel) and PR #17 (`Events.test.tsx`) |
+| **Backend final `main`** (15 packages, unit + PostgreSQL integration, `-race`) | 772 (315 test functions + 457 subtests) | 772 | 0 | `docs/evidence/m3/final-run-11a90e2-2026-12-05.txt`; backend code unchanged through `81c3037` |
+| **Frontend final `main` (Vitest)** | 271 tests across 19 files | 271 | 0 | `docs/evidence/m3/frontend-final-81c3037-2026-12-06.txt`; expanded from 236/16 via the M3-21 test work and PR #20 |
 
 ### 7.3 Coverage (tool output, `docs/m3-test-execution-and-coverage.md` §4)
 
 | Measure | Result | Requirement |
 |---|---|---|
-| Backend core business logic (9 domain audit packages) | 73.3% (2539/3463 statements) | ≥ 60%: met |
-| Backend, all internal audit packages | 73.4% | n/a |
+| **Backend core business logic, final** (10 domain packages incl. `event`) | **75.5%** (3077/4074 statements) | ≥ 60%: met |
+| Backend, all internal packages, final | 75.3% | n/a |
+| Backend core at the M3 audit baseline (9 packages) | 73.3% (2539/3463) | trend only |
 | `membership` package after `OPEN-02` fix (`PR #18`) | **69.9%** (up from 56.7%) | All core domain packages ≥ 60% |
-| Frontend statements / branches (15-file 231-test coverage snapshot) | 80.96% / 80.93% | Latest CI uploads updated 16-file (`236` test) `frontend-coverage` artifact |
-| Weakest core domain package | `facility` / `wallet` 67.2% | ≥ 60%: met |
+| Frontend statements / branches / functions, final (19 files, 271 tests) | 86.14% / 80.72% / 72.29% | Tool output in `frontend-final-81c3037-2026-12-06.txt` |
+| Weakest core domain package, final | `facility` 67.2% | ≥ 60%: met |
 
 ### 7.4 Test effectiveness & Quality Requirement (`QR`) verification
 
@@ -224,6 +226,7 @@ Authoritative register: `docs/m3-final-audit-and-capa.md` §3. CAPA-01…05, CAP
 |---|---|---|---|
 | `padel.Service.Checkout` complexity (cyclomatic 33) | Refactoring the most concurrency-critical path late is riskier than the smell | Zohaib | R-16 (Medium) |
 | 4-digit check-in code space | Collisions are now detected (HTTP 409); widening needs a UI change | Zohaib / Abdullah | R-14 (Low) |
+| `TE-F2` intermittent FI-02 cancellation-test timeout (≈1.3% under a 6-process stress run, never seen in CI) | Root cause is in connection reuse after a cancelled commit; changing pool handling at the end of M3 is riskier than a rare test failure. Fix: discard the connection or retry the follow-up query | Zohaib | R-12 (Low) |
 | Live human `QR-08` trial & macOS Safari/Firefox spot check | Hardware/participant availability pending final demo rehearsal; Chrome & automated tests complete | All | R-10 (Low) |
 
 ---

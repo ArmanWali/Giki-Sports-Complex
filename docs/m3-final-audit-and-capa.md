@@ -61,6 +61,9 @@ rule is now in SQAP §8 (Problem reporting and corrective action).
 |---|---|---|---|
 | `padel.Service.Checkout` complexity (CC 33) | Refactoring the most concurrency-critical path late in M3 is riskier than the smell. | Zohaib | R-16 (Low) |
 | Check-in code space is only 4 digits | The ambiguity is now *detected* (no wrong check-ins), but attendants may have to enter the booking ID more often as volume grows. Widening to 6 characters needs a UI change. | Zohaib / Abdullah | R-14 (Low) |
+| `TE-F2` intermittent FI-02 cancellation-test timeout | Seen only under a 6-process local stress run (3/240) and once in one full local run; green in every recorded CI run. A pool-handling change this late is riskier than the test flake. | Zohaib | R-12 (Low) |
+| QR-08 live 5-user timed trial; Firefox/Safari check of QR-09/QR-11 | Needs participants and hardware; Chrome and automated UI tests pass. Results will be recorded in `QR-08-usability-checklist.md` without estimated figures. | All | R-10 (Low) |
+| `main` branch protection not enabled | Repository setting (owner only). Merges have gone through PRs with green CI, but GitHub does not enforce it. | Arman (repo owner) | R-12 (Low) |
 | AI Usage Log back-fill for M1/M2 | Owners must add their own earlier entries. | All | R-11 |
 
 ## 5. Final quality status (consistent with SQAP §4 and the submitted build)

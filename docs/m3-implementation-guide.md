@@ -41,5 +41,5 @@ Before starting, `main` was pulled at commit `e07cacb` (PR #16 merged).
 
 ## 3. Final Verification Summary (2026-12-06)
 - **Frontend typecheck & build:** `tsc -b` + `vite build` pass cleanly.
-- **Frontend tests & coverage:** `vitest run --coverage` — **19/19 files, 267/267 tests pass** (**85.94%** statements, **80.08%** branches, **71.97%** functions).
+- **Frontend tests & coverage:** `vitest run --coverage` — **19/19 files, 267/267 tests pass** (**85.94%** statements, **80.08%** branches, **71.97%** functions). After PR #20: **271/271**, 86.14% / 80.72% / 72.29% (`frontend-final-81c3037-2026-12-06.txt`).
 - **Resolved Findings:** `CON-F1` (`adce117`), `FE-F1` (`184fb14` → `adce117`), and GQM Q3 re-measurement (`319690b`).
