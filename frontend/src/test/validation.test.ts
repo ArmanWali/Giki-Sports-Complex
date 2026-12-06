@@ -27,6 +27,7 @@ import {
   parseWalletMeResponse,
   formatPaisaToPKR,
   formatTransactionTimestamp,
+  formatTransactionType,
   isPadelSlot,
   isPadelSlotsResponse,
   parsePadelSlotsResponse,
@@ -520,6 +521,16 @@ describe("Padel Slots Runtime Validation", () => {
     expect(() => parsePadelSlotsResponse({ date: "2026-12-06", slots: "none" })).toThrow(
       "Invalid padel slots response: payload does not match schema"
     );
+  });
+
+  it("formats known and fallback wallet transaction types", () => {
+    expect(formatTransactionType("PADEL_BOOKING")).toBe("Padel Court Booking");
+    expect(formatTransactionType("PADEL_REFUND")).toBe("Padel Booking Refund");
+    expect(formatTransactionType("TOPUP")).toBe("Wallet Top-Up");
+    expect(formatTransactionType("CASHIER_CASH_TOPUP")).toBe("Wallet Top-Up");
+    expect(formatTransactionType("JAZZCASH_TOPUP")).toBe("JazzCash Wallet Top-Up");
+    expect(formatTransactionType("GYM_MEMBERSHIP_PURCHASE")).toBe("GYM MEMBERSHIP PURCHASE");
+    expect(formatTransactionType("gym_membership_purchase")).toBe("Gym Membership Purchase");
   });
 });
 
