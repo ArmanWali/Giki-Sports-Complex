@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { Calendar, ShieldAlert, CheckCircle2, XCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { Navbar } from "../components/Navbar";
@@ -7,6 +8,7 @@ import { api } from "../api";
 import { type CampusEvent, type CreateEventResponse, type Facility } from "../types";
 
 export function Events() {
+  usePageTitle("Events");
   const { user } = useAuth();
   const isAdmin = Boolean(
     user &&
@@ -103,32 +105,32 @@ export function Events() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
       <Navbar />
-      <main className="flex-1 py-10 px-4 sm:px-6">
+      <main id="main" className="flex-1 py-10 px-4 sm:px-6">
         <div className="mx-auto max-w-5xl space-y-8">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--color-navy)] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl">
               Campus Sports Events & Facility Blockouts
             </h1>
-            <p className="mt-1 text-sm text-[var(--color-navy-soft)]">
+            <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
               Official university tournaments and scheduled facility reservations (FR-08).
             </p>
           </div>
 
           {isAdmin && (
-            <section className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
-                <ShieldAlert className="h-5 w-5 text-[var(--color-maroon)]" />
-                <h2 className="text-lg font-bold text-[var(--color-navy)]">
+                <ShieldAlert className="h-5 w-5 text-[var(--color-accent)]" />
+                <h2 className="text-lg font-bold text-[var(--color-ink)]">
                   Create Event & Facility Blockout
                 </h2>
               </div>
-              <p className="text-xs text-[var(--color-navy-soft)] mb-4">
+              <p className="text-xs text-[var(--color-ink-soft)] mb-4">
                 Reserving a facility window atomically blocks overlapping court slots and issues 100% wallet refunds for conflicting confirmed bookings.
               </p>
 
               <form onSubmit={handleCreate} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="event-title" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                  <label htmlFor="event-title" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                     Event Title
                   </label>
                   <input
@@ -143,14 +145,14 @@ export function Events() {
                 </div>
 
                 <div>
-                  <label htmlFor="event-facility" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                  <label htmlFor="event-facility" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                     Facility
                   </label>
                   <select
                     id="event-facility"
                     value={facilityId}
                     onChange={(e) => setFacilityId(e.target.value)}
-                    className="w-full rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm bg-white"
+                    className="w-full rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm bg-[var(--color-card)]"
                     required
                   >
                     {facilities.map((f) => (
@@ -162,7 +164,7 @@ export function Events() {
                 </div>
 
                 <div>
-                  <label htmlFor="event-start" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                  <label htmlFor="event-start" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                     Start Date & Time
                   </label>
                   <input
@@ -176,7 +178,7 @@ export function Events() {
                 </div>
 
                 <div>
-                  <label htmlFor="event-end" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                  <label htmlFor="event-end" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                     End Date & Time
                   </label>
                   <input
@@ -190,7 +192,7 @@ export function Events() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label htmlFor="event-desc" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                  <label htmlFor="event-desc" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                     Description
                   </label>
                   <input
@@ -233,10 +235,10 @@ export function Events() {
           )}
 
           <section className="space-y-4">
-            <h2 className="text-lg font-bold text-[var(--color-navy)]">Scheduled Events</h2>
+            <h2 className="text-lg font-bold text-[var(--color-ink)]">Scheduled Events</h2>
 
             {isLoading && (
-              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-8 text-center text-sm text-[var(--color-navy-soft)]">
+              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 text-center text-sm text-[var(--color-ink-soft)]">
                 Loading campus events...
               </div>
             )}
@@ -248,7 +250,7 @@ export function Events() {
             )}
 
             {!isLoading && !loadError && events.length === 0 && (
-              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-8 text-center text-sm text-[var(--color-navy-soft)]">
+              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 text-center text-sm text-[var(--color-ink-soft)]">
                 No university events scheduled yet.
               </div>
             )}
@@ -258,15 +260,15 @@ export function Events() {
                 {events.map((ev) => (
                   <article
                     key={ev.id}
-                    className="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-sm space-y-3"
+                    className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-sm space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-[var(--color-maroon)]" />
-                          <h3 className="text-base font-bold text-[var(--color-navy)]">{ev.title}</h3>
+                          <Calendar className="h-4 w-4 text-[var(--color-accent)]" />
+                          <h3 className="text-base font-bold text-[var(--color-ink)]">{ev.title}</h3>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               ev.status === "CONFIRMED"
                                 ? "bg-emerald-100 text-emerald-800"
                                 : "bg-slate-100 text-slate-700"
@@ -276,7 +278,7 @@ export function Events() {
                           </span>
                         </div>
                         {ev.description && (
-                          <p className="mt-1 text-xs text-[var(--color-navy-soft)]">{ev.description}</p>
+                          <p className="mt-1 text-xs text-[var(--color-ink-soft)]">{ev.description}</p>
                         )}
                       </div>
 
@@ -297,14 +299,14 @@ export function Events() {
                         {ev.blockouts.map((blk) => (
                           <div
                             key={blk.id}
-                            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-navy)]"
+                            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs text-[var(--color-ink)]"
                           >
                             <div className="font-semibold">{blk.facilityName}</div>
-                            <div className="text-[var(--color-navy-soft)]">
+                            <div className="text-[var(--color-ink-soft)]">
                               {new Date(blk.startTime).toLocaleString()} – {new Date(blk.endTime).toLocaleString()}
                             </div>
                             {blk.cancelledBookingsCount > 0 && (
-                              <div className="mt-1 text-[11px] text-amber-800">
+                              <div className="mt-1 text-xs text-amber-800">
                                 {blk.cancelledBookingsCount} conflicting booking(s) refunded
                               </div>
                             )}
@@ -319,7 +321,9 @@ export function Events() {
           </section>
         </div>
       </main>
-      <Footer />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
+        <Footer />
+      </div>
     </div>
   );
 }

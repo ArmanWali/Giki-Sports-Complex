@@ -61,10 +61,10 @@ describe("Homepage Public Feeds Component (Step 10M)", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("No announcements published yet. Check back soon for campus sports updates.")
+        screen.getByText("No announcements yet.")
       ).toBeInTheDocument();
       expect(
-        screen.getByText("No sports achievements published yet. Recent match achievements will appear here.")
+        screen.getByText("No achievements yet.")
       ).toBeInTheDocument();
     });
   });

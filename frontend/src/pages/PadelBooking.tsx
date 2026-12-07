@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -68,6 +69,7 @@ function formatSlotDate(isoDate: string): string {
 }
 
 export function PadelBooking() {
+  usePageTitle("Book a padel court");
   const navigate = useNavigate();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -471,26 +473,26 @@ export function PadelBooking() {
   ];
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-between">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         {/* Back & Breadcrumb Navigation */}
         <div className="mb-6 flex items-center justify-between">
           <button
             type="button"
             onClick={handleGoBack}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-maroon)] transition-opacity hover:opacity-80 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] transition-opacity hover:opacity-80 cursor-pointer"
           >
             <ArrowLeft size={14} />
             Go back
           </button>
-          <div className="flex items-center gap-2 text-xs text-[var(--color-navy-soft)]">
-            <Link to="/" className="hover:text-[var(--color-maroon)]">
+          <div className="flex items-center gap-2 text-xs text-[var(--color-ink-soft)]">
+            <Link to="/" className="hover:text-[var(--color-accent)]">
               Home
             </Link>
             <span>/</span>
-            <span className="font-semibold text-[var(--color-navy)]">Padel Court Reservations</span>
+            <span className="font-semibold text-[var(--color-ink)]">Padel Court Reservations</span>
           </div>
         </div>
 
@@ -505,15 +507,14 @@ export function PadelBooking() {
               <h1 className="mt-3 font-display text-2xl font-bold tracking-tight sm:text-3xl text-white">
                 Padel Court Booking
               </h1>
-              <p className="mt-2 max-w-xl text-sm text-gray-300">
-                Reserve championship-grade glass padel courts with guaranteed 5-minute temporary holds,
-                instant wallet ledger checkout, and entrance ticket verification.
+              <p className="mt-2 max-w-xl text-sm text-slate-200">
+                Pick a date and a free slot. We hold it for 5 minutes while you pay from your wallet, then you get an entrance ticket.
               </p>
             </div>
 
             {/* Quick Wallet Summary Pill */}
             <div className="flex flex-col items-start md:items-end gap-2 bg-white/5 p-4 rounded-xl border border-white/10">
-              <span className="text-xs uppercase tracking-wider text-gray-400">Your Wallet Balance</span>
+              <span className="text-xs uppercase tracking-wider text-slate-300">Your Wallet Balance</span>
               <div className="flex items-center gap-2">
                 <CreditCard size={18} className="text-[var(--color-gold)]" />
                 <span className="font-mono text-lg font-bold text-white">
@@ -551,7 +552,7 @@ export function PadelBooking() {
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 adminTab === "book"
                   ? "bg-[var(--color-navy)] text-white"
-                  : "bg-[var(--color-surface)] text-[var(--color-navy)] hover:bg-gray-200"
+                  : "bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-gray-200"
               }`}
             >
               Court Booking Grid
@@ -562,7 +563,7 @@ export function PadelBooking() {
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 adminTab === "verify"
                   ? "bg-[var(--color-navy)] text-white"
-                  : "bg-[var(--color-surface)] text-[var(--color-navy)] hover:bg-gray-200"
+                  : "bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-gray-200"
               }`}
             >
               Attendant Ticket Check-In (FR-03)
@@ -573,7 +574,7 @@ export function PadelBooking() {
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 adminTab === "cancel"
                   ? "bg-[var(--color-navy)] text-white"
-                  : "bg-[var(--color-surface)] text-[var(--color-navy)] hover:bg-gray-200"
+                  : "bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-gray-200"
               }`}
             >
               Admin Cancellation & 100% Refund (FR-06)
@@ -584,7 +585,7 @@ export function PadelBooking() {
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 adminTab === "generate"
                   ? "bg-[var(--color-navy)] text-white"
-                  : "bg-[var(--color-surface)] text-[var(--color-navy)] hover:bg-gray-200"
+                  : "bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-gray-200"
               }`}
             >
               Generate Daily Slots
@@ -596,12 +597,12 @@ export function PadelBooking() {
         {isStaffOrAdmin && adminTab === "verify" && (
           <section className="mb-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
             <div className="flex items-center gap-2 mb-4">
-              <UserCheck className="text-[var(--color-maroon)]" size={20} />
-              <h2 className="font-display text-lg font-bold text-[var(--color-navy)]">
+              <UserCheck className="text-[var(--color-accent)]" size={20} />
+              <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
                 Attendant Ticket Verification Gate (Entrance)
               </h2>
             </div>
-            <p className="text-xs text-[var(--color-navy-soft)] mb-4">
+            <p className="text-xs text-[var(--color-ink-soft)] mb-4">
               Enter the 4-digit check-in code presented by the player to verify attendance and unlock court entry.
             </p>
 
@@ -612,7 +613,7 @@ export function PadelBooking() {
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="4-digit code (e.g. 4821)"
-                className="rounded-lg border border-[var(--color-border)] bg-white px-4 py-2 font-mono text-base tracking-widest text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-2 font-mono text-base tracking-widest text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
               />
               <input
                 type="text"
@@ -620,7 +621,7 @@ export function PadelBooking() {
                 onChange={(e) => setVerifyBookingId(e.target.value)}
                 placeholder="Optional Booking UUID (if code collides)"
                 aria-label="Optional Booking UUID"
-                className="flex-1 rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 font-mono text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                className="flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 font-mono text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
               />
               <button
                 type="submit"
@@ -661,18 +662,18 @@ export function PadelBooking() {
           <section className="mb-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
             <div className="flex items-center gap-2 mb-4">
               <Ban className="text-red-600" size={20} />
-              <h2 className="font-display text-lg font-bold text-[var(--color-navy)]">
+              <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
                 Administrative Cancellation & 100% Single Refund
               </h2>
             </div>
-            <p className="text-xs text-[var(--color-navy-soft)] mb-4">
+            <p className="text-xs text-[var(--color-ink-soft)] mb-4">
               Authorized sports directors may cancel confirmed bookings and automatically credit a 100% full refund
               without deduction to the student&apos;s wallet ledger.
             </p>
 
             <form onSubmit={handleAdminCancel} className="space-y-3 max-w-lg">
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                   Booking UUID
                 </label>
                 <input
@@ -680,11 +681,11 @@ export function PadelBooking() {
                   value={cancelBookingId}
                   onChange={(e) => setCancelBookingId(e.target.value)}
                   placeholder="e.g. c0000000-0000-0000-0000-000000000101"
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-mono text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-mono text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                <label className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                   Cancellation Reason / Rationale
                 </label>
                 <input
@@ -692,7 +693,7 @@ export function PadelBooking() {
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   placeholder="e.g. Heavy rain floodlight failure"
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                 />
               </div>
               <button
@@ -731,30 +732,30 @@ export function PadelBooking() {
         {/* STAFF TAB: Slot Generation */}
         {isStaffOrAdmin && adminTab === "generate" && (
           <section className="mb-8 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-            <h2 className="font-display text-lg font-bold text-[var(--color-navy)] mb-2">
+            <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">
               Generate Daily Court Slots
             </h2>
-            <p className="text-xs text-[var(--color-navy-soft)] mb-4">
+            <p className="text-xs text-[var(--color-ink-soft)] mb-4">
               Generate contiguous 60-minute slots (08:00 to 23:00 PKT) for any court and date.
             </p>
 
             <form onSubmit={handleGenerateSlots} className="flex flex-wrap items-end gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-navy)] mb-1">Target Date</label>
+                <label className="block text-xs font-semibold text-[var(--color-ink)] mb-1">Target Date</label>
                 <input
                   type="date"
                   value={genDate}
                   onChange={(e) => setGenDate(e.target.value)}
-                  className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs text-[var(--color-navy)]"
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[var(--color-navy)] mb-1">Price (paisa)</label>
+                <label className="block text-xs font-semibold text-[var(--color-ink)] mb-1">Price (paisa)</label>
                 <input
                   type="text"
                   value={genPrice}
                   onChange={(e) => setGenPrice(e.target.value)}
-                  className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs text-[var(--color-navy)]"
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)]"
                 />
               </div>
               <button
@@ -809,7 +810,7 @@ export function PadelBooking() {
                       type="button"
                       disabled={isReleasing}
                       onClick={handleReleaseHold}
-                      className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+                      className="rounded-lg border border-amber-300 bg-[var(--color-card)] px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
                     >
                       {isReleasing ? "Releasing..." : "Release Hold"}
                     </button>
@@ -847,7 +848,7 @@ export function PadelBooking() {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 {/* Court / Facility Switcher (Restricted exclusively to Padel courts) */}
                 <div>
-                  <label htmlFor="court-select" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                  <label htmlFor="court-select" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                     Padel Court Facility
                   </label>
                   {facilities.length > 1 ? (
@@ -855,7 +856,7 @@ export function PadelBooking() {
                       id="court-select"
                       value={selectedFacilityId}
                       onChange={(e) => setSelectedFacilityId(e.target.value)}
-                      className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                      className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-semibold text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                     >
                       {facilities.map((fac) => (
                         <option key={fac.id} value={fac.id}>
@@ -864,10 +865,10 @@ export function PadelBooking() {
                       ))}
                     </select>
                   ) : (
-                    <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-navy)] shadow-2xs">
+                    <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-semibold text-[var(--color-ink)] shadow-2xs">
                       <span className="h-2 w-2 rounded-full bg-emerald-500" />
                       <span>{selectedFacility?.name || "GIKI Glass Padel Courts"}</span>
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
                         Bookable
                       </span>
                     </div>
@@ -886,7 +887,7 @@ export function PadelBooking() {
                         className={`rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                           selectedDate === qd.date
                             ? "bg-[var(--color-maroon)] text-white"
-                            : "bg-white text-[var(--color-navy)] border border-[var(--color-border)] hover:bg-gray-50"
+                            : "bg-[var(--color-card)] text-[var(--color-ink)] border border-[var(--color-border)] hover:bg-gray-50"
                         }`}
                       >
                         {qd.label}
@@ -896,12 +897,12 @@ export function PadelBooking() {
 
                   {/* Standard date picker */}
                   <div className="flex items-center gap-2">
-                    <Calendar size={16} className="text-[var(--color-navy-soft)]" />
+                    <Calendar size={16} className="text-[var(--color-ink-soft)]" />
                     <input
                       type="date"
                       value={selectedDate}
                       onChange={(e) => setSelectedDate(e.target.value)}
-                      className="rounded-lg border border-[var(--color-border)] bg-white px-2.5 py-1 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                      className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -912,10 +913,10 @@ export function PadelBooking() {
             <section aria-labelledby="slots-heading">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 id="slots-heading" className="font-display text-lg font-bold text-[var(--color-navy)]">
+                  <h2 id="slots-heading" className="font-display text-lg font-bold text-[var(--color-ink)]">
                     Available Time Slots
                   </h2>
-                  <p className="text-xs text-[var(--color-navy-soft)]">
+                  <p className="text-xs text-[var(--color-ink-soft)]">
                     {selectedFacility?.name || "Padel Courts"} &bull; {formatSlotDate(selectedDate)}
                   </p>
                 </div>
@@ -924,7 +925,7 @@ export function PadelBooking() {
                   type="button"
                   onClick={fetchSlots}
                   disabled={isLoading}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)] disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw size={13} className={isLoading ? "animate-spin" : ""} />
                   Refresh
@@ -934,7 +935,7 @@ export function PadelBooking() {
               {isLoading ? (
                 <div className="flex items-center justify-center p-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
                   <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-maroon)] border-t-transparent" />
-                  <span className="ml-3 text-xs font-medium text-[var(--color-navy-soft)]">
+                  <span className="ml-3 text-xs font-medium text-[var(--color-ink-soft)]">
                     Loading court slot availability...
                   </span>
                 </div>
@@ -952,11 +953,11 @@ export function PadelBooking() {
                 </div>
               ) : slots.length === 0 ? (
                 <div className="p-12 text-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-                  <Calendar className="mx-auto mb-2 text-[var(--color-navy-soft)]" size={32} />
-                  <p className="text-sm font-semibold text-[var(--color-navy)]">
+                  <Calendar className="mx-auto mb-2 text-[var(--color-ink-soft)]" size={32} />
+                  <p className="text-sm font-semibold text-[var(--color-ink)]">
                     No time slots scheduled for this date.
                   </p>
-                  <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
+                  <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                     Please select another date or check back later.
                   </p>
                   {isStaffOrAdmin && (
@@ -986,45 +987,45 @@ export function PadelBooking() {
                           isHeldByMe
                             ? "border-[var(--color-gold)] bg-amber-50/60 shadow-xs"
                             : isAvailable
-                            ? "border-[var(--color-border)] bg-white hover:border-[var(--color-maroon)] hover:shadow-xs"
+                            ? "border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-maroon)] hover:shadow-xs"
                             : "border-gray-200 bg-gray-50 opacity-75"
                         }`}
                       >
                         <div>
                           <div className="flex items-center justify-between mb-2">
-                            <span className="font-mono text-xs font-bold text-[var(--color-navy)]">
+                            <span className="font-mono text-xs font-bold text-[var(--color-ink)]">
                               {formatSlotTime(slot.startTime)} &ndash; {formatSlotTime(slot.endTime)}
                             </span>
                             {isAvailable && (
-                              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
                                 Available
                               </span>
                             )}
                             {isHeldByMe && (
-                              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-900">
                                 Held by you
                               </span>
                             )}
                             {isHeldByOther && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                                 Held
                               </span>
                             )}
                             {isBooked && (
-                              <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-medium text-gray-700">
+                              <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700">
                                 Booked
                               </span>
                             )}
                             {isBlocked && (
-                              <span className="rounded-full bg-gray-300 px-2 py-0.5 text-[10px] font-medium text-gray-800">
+                              <span className="rounded-full bg-gray-300 px-2 py-0.5 text-xs font-medium text-gray-800">
                                 Closed
                               </span>
                             )}
                           </div>
 
-                          <div className="mt-1 flex items-baseline justify-between text-xs text-[var(--color-navy-soft)]">
+                          <div className="mt-1 flex items-baseline justify-between text-xs text-[var(--color-ink-soft)]">
                             <span>Duration: 60 min</span>
-                            <span className="font-bold text-[var(--color-navy)]">
+                            <span className="font-bold text-[var(--color-ink)]">
                               {formatPaisaToPKR(slot.pricePaisa)}
                             </span>
                           </div>
@@ -1049,7 +1050,7 @@ export function PadelBooking() {
                               Checkout & Pay
                             </button>
                           ) : (
-                            <div className="py-1.5 text-center text-[11px] font-medium text-gray-500">
+                            <div className="py-1.5 text-center text-xs font-medium text-gray-500">
                               {isHeldByOther
                                 ? "Temporarily reserved"
                                 : isBooked
@@ -1078,11 +1079,11 @@ export function PadelBooking() {
             }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
           >
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[var(--color-border)] animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-full max-w-md rounded-2xl bg-[var(--color-card)] p-6 shadow-xl border border-[var(--color-border)] animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between pb-3 border-b border-[var(--color-border)]">
-                <div className="flex items-center gap-2 text-[var(--color-navy)]">
-                  <CreditCard size={18} className="text-[var(--color-maroon)]" />
-                  <h3 id="checkout-title" className="font-display text-base font-bold text-[var(--color-navy)]">
+                <div className="flex items-center gap-2 text-[var(--color-ink)]">
+                  <CreditCard size={18} className="text-[var(--color-accent)]" />
+                  <h3 id="checkout-title" className="font-display text-base font-bold text-[var(--color-ink)]">
                     Confirm Padel Reservation
                   </h3>
                 </div>
@@ -1100,30 +1101,30 @@ export function PadelBooking() {
               {/* Booking Summary Breakdown */}
               <div className="mt-4 space-y-2.5 text-xs">
                 <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-[var(--color-navy-soft)]">Facility / Court:</span>
-                  <span className="font-semibold text-[var(--color-navy)]">
+                  <span className="text-[var(--color-ink-soft)]">Facility / Court:</span>
+                  <span className="font-semibold text-[var(--color-ink)]">
                     {selectedFacility?.name || "Padel Courts"}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-[var(--color-navy-soft)]">Date:</span>
-                  <span className="font-semibold text-[var(--color-navy)]">
+                  <span className="text-[var(--color-ink-soft)]">Date:</span>
+                  <span className="font-semibold text-[var(--color-ink)]">
                     {formatSlotDate(selectedDate)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-[var(--color-navy-soft)]">Time Window (PKT):</span>
-                  <span className="font-mono font-semibold text-[var(--color-navy)]">
+                  <span className="text-[var(--color-ink-soft)]">Time Window (PKT):</span>
+                  <span className="font-mono font-semibold text-[var(--color-ink)]">
                     {formatSlotTime(checkoutSlot.startTime)} &ndash; {formatSlotTime(checkoutSlot.endTime)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-[var(--color-navy-soft)]">Duration:</span>
-                  <span className="font-semibold text-[var(--color-navy)]">60 minutes</span>
+                  <span className="text-[var(--color-ink-soft)]">Duration:</span>
+                  <span className="font-semibold text-[var(--color-ink)]">60 minutes</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-gray-100">
-                  <span className="text-[var(--color-navy-soft)]">Reservation Fee:</span>
-                  <span className="font-mono font-bold text-[var(--color-maroon)] text-sm">
+                  <span className="text-[var(--color-ink-soft)]">Reservation Fee:</span>
+                  <span className="font-mono font-bold text-[var(--color-accent)] text-sm">
                     {formatPaisaToPKR(checkoutSlot.pricePaisa)}
                   </span>
                 </div>
@@ -1131,8 +1132,8 @@ export function PadelBooking() {
                 {/* Wallet Balance Comparison */}
                 <div className="mt-4 rounded-xl bg-[var(--color-surface)] p-3 border border-[var(--color-border)]">
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[var(--color-navy-soft)]">Your Current Wallet Balance:</span>
-                    <span className="font-mono font-bold text-[var(--color-navy)]">
+                    <span className="text-[var(--color-ink-soft)]">Your Current Wallet Balance:</span>
+                    <span className="font-mono font-bold text-[var(--color-ink)]">
                       {userWalletBalancePaisa !== null
                         ? formatPaisaToPKR(userWalletBalancePaisa)
                         : "Checking..."}
@@ -1140,19 +1141,19 @@ export function PadelBooking() {
                   </div>
 
                   {hasSufficientFunds ? (
-                    <div className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                    <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                       <Check size={14} />
                       Sufficient funds. Payment debits directly from your Sports Wallet.
                     </div>
                   ) : (
-                    <div className="mt-2 text-[11px] font-semibold text-red-700">
+                    <div className="mt-2 text-xs font-semibold text-red-700">
                       <div className="flex items-center gap-1 mb-1">
                         <AlertCircle size={14} />
                         Insufficient funds in your Sports Wallet.
                       </div>
                       <Link
                         to="/wallet"
-                        className="underline text-[var(--color-maroon)] hover:opacity-80 font-bold inline-flex items-center gap-1"
+                        className="underline text-[var(--color-accent)] hover:opacity-80 font-bold inline-flex items-center gap-1"
                       >
                         Top up your wallet now <ArrowRight size={11} />
                       </Link>
@@ -1173,7 +1174,7 @@ export function PadelBooking() {
                   type="button"
                   disabled={isCheckingOut}
                   onClick={closeCheckout}
-                  className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                  className="rounded-lg border border-gray-300 bg-[var(--color-card)] px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1205,34 +1206,34 @@ export function PadelBooking() {
             aria-labelledby="ticket-title"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
           >
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-emerald-200 text-center animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-full max-w-md rounded-2xl bg-[var(--color-card)] p-6 shadow-2xl border border-emerald-200 text-center animate-in fade-in zoom-in-95 duration-150">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-4">
                 <CheckCircle2 size={32} />
               </div>
 
-              <h3 id="ticket-title" className="font-display text-xl font-bold text-[var(--color-navy)]">
+              <h3 id="ticket-title" className="font-display text-xl font-bold text-[var(--color-ink)]">
                 Booking Confirmed!
               </h3>
-              <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
+              <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                 Your court reservation and wallet payment have been settled atomically.
               </p>
 
               {/* 4-Digit Check-In Ticket Code */}
               <div className="my-6 rounded-xl border-2 border-dashed border-[var(--color-gold)] bg-amber-50/70 p-5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 block mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-900 block mb-2">
                   Court Entrance Check-In Code
                 </span>
                 <div className="flex items-center justify-center gap-3">
                   {confirmedTicket.checkInCode.split("").map((digit, i) => (
                     <span
                       key={i}
-                      className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl font-black font-mono text-[var(--color-navy)] shadow-xs border border-amber-200"
+                      className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-card)] text-2xl font-black font-mono text-[var(--color-ink)] shadow-xs border border-amber-200"
                     >
                       {digit}
                     </span>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] text-amber-800">
+                <p className="mt-3 text-xs text-amber-800">
                   Present this 4-digit numeric code to the complex gate attendant at the court entrance.
                 </p>
               </div>
@@ -1240,26 +1241,26 @@ export function PadelBooking() {
               {/* Details table */}
               <div className="rounded-xl bg-[var(--color-surface)] p-3 text-left text-xs space-y-1.5 border border-[var(--color-border)] mb-6">
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-navy-soft)]">Booking Ref:</span>
-                  <span className="font-mono text-[var(--color-navy)] text-[10px]">
+                  <span className="text-[var(--color-ink-soft)]">Booking Ref:</span>
+                  <span className="font-mono text-[var(--color-ink)] text-xs">
                     {confirmedTicket.bookingId}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-navy-soft)]">Court Facility:</span>
-                  <span className="font-semibold text-[var(--color-navy)]">
+                  <span className="text-[var(--color-ink-soft)]">Court Facility:</span>
+                  <span className="font-semibold text-[var(--color-ink)]">
                     {confirmedTicket.facilityName || selectedFacility?.name || "Padel Courts"}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-navy-soft)]">Time Window:</span>
-                  <span className="font-mono font-semibold text-[var(--color-navy)]">
+                  <span className="text-[var(--color-ink-soft)]">Time Window:</span>
+                  <span className="font-mono font-semibold text-[var(--color-ink)]">
                     {formatSlotTime(confirmedTicket.startTime)} &ndash; {formatSlotTime(confirmedTicket.endTime)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[var(--color-navy-soft)]">Amount Debited:</span>
-                  <span className="font-bold text-[var(--color-maroon)]">
+                  <span className="text-[var(--color-ink-soft)]">Amount Debited:</span>
+                  <span className="font-bold text-[var(--color-accent)]">
                     {formatPaisaToPKR(confirmedTicket.feePaisa)}
                   </span>
                 </div>
@@ -1275,7 +1276,7 @@ export function PadelBooking() {
                 </button>
                 <Link
                   to="/wallet"
-                  className="rounded-lg border border-[var(--color-border)] bg-white px-5 py-2 text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)] transition inline-flex items-center gap-1"
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-5 py-2 text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)] transition inline-flex items-center gap-1"
                 >
                   View in Wallet <ArrowRight size={12} />
                 </Link>

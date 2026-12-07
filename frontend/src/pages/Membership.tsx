@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ import {
 export const GYM_PASS_FEE_PAISA = 300000; // PKR 3,000.00 fallback in integer paisa
 
 export function Membership() {
+  usePageTitle("Gym pass");
   const navigate = useNavigate();
   const { user, isLoading: isAuthLoading } = useAuth();
 
@@ -203,17 +205,17 @@ export function Membership() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-surface)] text-[var(--color-navy)]">
+    <div className="flex min-h-screen flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
       <Navbar />
 
-      <main className="flex-1 py-10">
+      <main id="main" className="flex-1 py-10">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           {/* Back Navigation */}
           <div className="mb-4">
             <button
               type="button"
               onClick={handleGoBack}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-maroon)] transition-opacity hover:opacity-80 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)] transition-opacity hover:opacity-80 cursor-pointer"
             >
               <ArrowLeft size={16} />
               Go back
@@ -223,32 +225,32 @@ export function Membership() {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-maroon)]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
                 <Dumbbell className="h-4 w-4" />
                 Fitness & Wellness Center
               </div>
-              <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--color-navy)]">
+              <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[var(--color-ink)]">
                 {plan?.name || "Gym Membership Pass"}
               </h1>
-              <p className="mt-1 text-sm text-[var(--color-navy-soft)]">
+              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
                 Digital gym pass with instant wallet activation.
               </p>
             </div>
 
             {user && (
-              <div className="flex items-center gap-3 bg-white p-3 rounded-xl border border-[var(--color-border)] shadow-sm">
-                <div className="h-10 w-10 rounded-lg bg-[var(--color-maroon)]/10 text-[var(--color-maroon)] flex items-center justify-center">
+              <div className="flex items-center gap-3 bg-[var(--color-card)] p-3 rounded-xl border border-[var(--color-border)] shadow-sm">
+                <div className="h-10 w-10 rounded-lg bg-[var(--color-maroon)]/10 text-[var(--color-accent)] flex items-center justify-center">
                   <Wallet className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-[var(--color-navy-soft)]">Wallet Balance</div>
-                  <div className="text-sm font-bold text-[var(--color-navy)]">
+                  <div className="text-xs text-[var(--color-ink-soft)]">Wallet Balance</div>
+                  <div className="text-sm font-bold text-[var(--color-ink)]">
                     {formatPaisaToPKR(userBalancePaisa)}
                   </div>
                 </div>
                 <Link
                   to="/wallet"
-                  className="ml-2 text-xs font-semibold text-[var(--color-maroon)] hover:underline"
+                  className="ml-2 text-xs font-semibold text-[var(--color-accent)] hover:underline"
                 >
                   Top Up
                 </Link>
@@ -277,14 +279,14 @@ export function Membership() {
 
           {!user ? (
             /* Unauthenticated Prompt */
-            <div className="rounded-2xl border border-[var(--color-border)] bg-white p-8 text-center shadow-sm">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-maroon)]/10 text-[var(--color-maroon)]">
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 text-center shadow-sm">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-maroon)]/10 text-[var(--color-accent)]">
                 <Dumbbell className="h-7 w-7" />
               </div>
-              <h2 className="mt-4 text-xl font-bold text-[var(--color-navy)]">
+              <h2 className="mt-4 text-xl font-bold text-[var(--color-ink)]">
                 Sign in to View or Purchase Membership
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-navy-soft)]">
+              <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-ink-soft)]">
                 Active GIKI students, faculty, and staff can purchase or renew 30-day New Gym passes directly using their digital wallet. (Old Gym remains free for all students).
               </p>
               <div className="mt-6 flex justify-center gap-4">
@@ -298,8 +300,8 @@ export function Membership() {
             </div>
           ) : isLoading ? (
             /* Loading Skeleton */
-            <div className="flex flex-col items-center justify-center p-16 text-[var(--color-navy-soft)]">
-              <RefreshCw className="h-8 w-8 animate-spin text-[var(--color-maroon)]" />
+            <div className="flex flex-col items-center justify-center p-16 text-[var(--color-ink-soft)]">
+              <RefreshCw className="h-8 w-8 animate-spin text-[var(--color-accent)]" />
               <p className="mt-3 text-sm">Loading gym membership details...</p>
             </div>
           ) : (
@@ -307,7 +309,7 @@ export function Membership() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Pass Status Card (Left 2 cols) */}
               <div className="lg:col-span-2 space-y-6">
-                <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
                   <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
                     <div className="flex items-center gap-3">
                       <div
@@ -320,8 +322,8 @@ export function Membership() {
                         <ShieldCheck className="h-6 w-6" />
                       </div>
                       <div>
-                        <h2 className="text-lg font-bold text-[var(--color-navy)]">Current Pass Status</h2>
-                        <p className="text-xs text-[var(--color-navy-soft)]">
+                        <h2 className="text-lg font-bold text-[var(--color-ink)]">Current Pass Status</h2>
+                        <p className="text-xs text-[var(--color-ink-soft)]">
                           Physical entrance verified via GIKI card or attendant scanner
                         </p>
                       </div>
@@ -373,12 +375,12 @@ export function Membership() {
                       {/* Term Info */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div className="p-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)]">
-                          <span className="text-[var(--color-navy-soft)]">Plan Tier:</span>
-                          <span className="ml-1 font-bold text-[var(--color-navy)]">{plan?.name || "Standard Pass"}</span>
+                          <span className="text-[var(--color-ink-soft)]">Plan Tier:</span>
+                          <span className="ml-1 font-bold text-[var(--color-ink)]">{plan?.name || "Standard Pass"}</span>
                         </div>
                         <div className="p-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)]">
-                          <span className="text-[var(--color-navy-soft)]">Access Hours:</span>
-                          <span className="ml-1 font-bold text-[var(--color-navy)]">Daily 06:00 – 22:00 PKT</span>
+                          <span className="text-[var(--color-ink-soft)]">Access Hours:</span>
+                          <span className="ml-1 font-bold text-[var(--color-ink)]">Daily 06:00 – 22:00 PKT</span>
                         </div>
                       </div>
                     </div>
@@ -388,10 +390,10 @@ export function Membership() {
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
                         <Clock className="h-6 w-6" />
                       </div>
-                      <h3 className="mt-3 text-base font-bold text-[var(--color-navy)]">
+                      <h3 className="mt-3 text-base font-bold text-[var(--color-ink)]">
                         No Active Gym Pass Found
                       </h3>
-                      <p className="mt-1 text-xs text-[var(--color-navy-soft)] max-w-sm mx-auto">
+                      <p className="mt-1 text-xs text-[var(--color-ink-soft)] max-w-sm mx-auto">
                         Activate your gym membership pass to enjoy access to the fitness facility.
                       </p>
                       <button
@@ -405,21 +407,21 @@ export function Membership() {
                 </div>
 
                 {/* Membership History */}
-                <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-[var(--color-navy)] flex items-center gap-2 border-b border-[var(--color-border)] pb-3">
-                    <Calendar className="h-4 w-4 text-[var(--color-maroon)]" />
+                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
+                  <h3 className="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2 border-b border-[var(--color-border)] pb-3">
+                    <Calendar className="h-4 w-4 text-[var(--color-accent)]" />
                     Membership History
                   </h3>
 
                   {!summary?.history || summary.history.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-[var(--color-navy-soft)]">
+                    <div className="py-6 text-center text-xs text-[var(--color-ink-soft)]">
                       No past membership passes recorded on your account.
                     </div>
                   ) : (
                     <div className="mt-4 overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[var(--color-border)] text-[var(--color-navy-soft)] font-semibold">
+                          <tr className="border-b border-[var(--color-border)] text-[var(--color-ink-soft)] font-semibold">
                             <th className="py-2 pr-4">Term Window</th>
                             <th className="py-2 pr-4">Plan</th>
                             <th className="py-2 pr-4">Fee Paid</th>
@@ -427,21 +429,21 @@ export function Membership() {
                             <th className="py-2">Purchased On</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[var(--color-border)] text-[var(--color-navy)]">
+                        <tbody className="divide-y divide-[var(--color-border)] text-[var(--color-ink)]">
                           {summary.history.map((m) => (
                             <tr key={m.id}>
                               <td className="py-3 pr-4 font-medium">
                                 {formatDate(m.startTime)} – {formatDate(m.endTime)}
                               </td>
-                              <td className="py-3 pr-4 font-semibold text-[var(--color-navy)]">
+                              <td className="py-3 pr-4 font-semibold text-[var(--color-ink)]">
                                 30-Day Standard
                               </td>
-                              <td className="py-3 pr-4 font-bold text-[var(--color-navy)]">
+                              <td className="py-3 pr-4 font-bold text-[var(--color-ink)]">
                                 {formatPaisaToPKR(m.pricePaisa)}
                               </td>
                               <td className="py-3 pr-4">
                                 <span
-                                  className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
                                     m.status === "ACTIVE"
                                       ? "bg-emerald-100 text-emerald-800"
                                       : "bg-slate-100 text-slate-600"
@@ -450,7 +452,7 @@ export function Membership() {
                                   {m.status}
                                 </span>
                               </td>
-                              <td className="py-3 text-[var(--color-navy-soft)]">
+                              <td className="py-3 text-[var(--color-ink-soft)]">
                                 {formatDate(m.createdAt)}
                               </td>
                             </tr>
@@ -464,9 +466,9 @@ export function Membership() {
 
               {/* Right Col: Plan Summary */}
               <div className="space-y-6">
-                <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm">
+                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[var(--color-navy)]">
+                    <h3 className="text-base font-bold text-[var(--color-ink)]">
                       {plan?.name || "Gym Pass"}
                     </h3>
                     {isDirectorOrAdmin && (
@@ -474,7 +476,7 @@ export function Membership() {
                         type="button"
                         data-testid="edit-plan-btn"
                         onClick={openEditPlanModal}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-maroon)]/30 bg-[var(--color-maroon)]/5 px-2.5 py-1 text-xs font-semibold text-[var(--color-maroon)] hover:bg-[var(--color-maroon)] hover:text-white transition cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-maroon)]/30 bg-[var(--color-maroon)]/5 px-2.5 py-1 text-xs font-semibold text-[var(--color-accent)] hover:bg-[var(--color-maroon)] hover:text-white transition cursor-pointer"
                       >
                         <Pencil size={12} />
                         Edit Pass Details
@@ -483,14 +485,14 @@ export function Membership() {
                   </div>
 
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-[var(--color-navy)]">
+                    <span className="text-3xl font-extrabold text-[var(--color-ink)]">
                       {formatPaisaToPKR(currentFeePaisa)}
                     </span>
-                    <span className="text-xs text-[var(--color-navy-soft)]">/ {currentDurationDays} days</span>
+                    <span className="text-xs text-[var(--color-ink-soft)]">/ {currentDurationDays} days</span>
                   </div>
 
                   {plan?.description && (
-                    <p className="mt-4 text-xs text-[var(--color-navy-soft)] leading-relaxed whitespace-pre-line border-t border-[var(--color-border)] pt-3">
+                    <p className="mt-4 text-xs text-[var(--color-ink-soft)] leading-relaxed whitespace-pre-line border-t border-[var(--color-border)] pt-3">
                       {plan.description}
                     </p>
                   )}
@@ -513,16 +515,16 @@ export function Membership() {
       {/* Confirmation Modal */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[var(--color-border)]">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--color-card)] p-6 shadow-xl border border-[var(--color-border)]">
             <div className="flex items-center gap-3 border-b border-[var(--color-border)] pb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-maroon)]/10 text-[var(--color-maroon)]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-maroon)]/10 text-[var(--color-accent)]">
                 <Dumbbell className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[var(--color-navy)]">
+                <h3 className="text-base font-bold text-[var(--color-ink)]">
                   {summary?.isActive ? "Confirm Early Renewal" : "Confirm Pass Purchase"}
                 </h3>
-                <p className="text-xs text-[var(--color-navy-soft)]">
+                <p className="text-xs text-[var(--color-ink-soft)]">
                   Standard {currentDurationDays}-Day Gym Membership Pass
                 </p>
               </div>
@@ -530,18 +532,18 @@ export function Membership() {
 
             <div className="mt-4 space-y-3 text-xs">
               <div className="flex justify-between py-1 border-b border-[var(--color-border)]">
-                <span className="text-[var(--color-navy-soft)]">Membership Fee:</span>
-                <span className="font-bold text-[var(--color-navy)]">{formatPaisaToPKR(currentFeePaisa)}</span>
+                <span className="text-[var(--color-ink-soft)]">Membership Fee:</span>
+                <span className="font-bold text-[var(--color-ink)]">{formatPaisaToPKR(currentFeePaisa)}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-[var(--color-border)]">
-                <span className="text-[var(--color-navy-soft)]">Your Wallet Balance:</span>
+                <span className="text-[var(--color-ink-soft)]">Your Wallet Balance:</span>
                 <span className={`font-bold ${hasSufficientFunds ? "text-emerald-700" : "text-red-600"}`}>
                   {formatPaisaToPKR(userBalancePaisa)}
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-[var(--color-navy-soft)]">Duration:</span>
-                <span className="font-semibold text-[var(--color-navy)]">
+                <span className="text-[var(--color-ink-soft)]">Duration:</span>
+                <span className="font-semibold text-[var(--color-ink)]">
                   {currentDurationDays} Calendar Days ({currentDurationDays * 24} Hours)
                 </span>
               </div>
@@ -570,7 +572,7 @@ export function Membership() {
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
                 disabled={isPurchasing}
-                className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)] cursor-pointer"
+                className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -604,11 +606,11 @@ export function Membership() {
           aria-labelledby="edit-plan-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-[var(--color-border)] animate-in fade-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--color-card)] p-6 shadow-xl border border-[var(--color-border)] animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-              <div className="flex items-center gap-2 text-[var(--color-navy)]">
-                <Dumbbell className="h-5 w-5 text-[var(--color-maroon)]" />
-                <h3 id="edit-plan-title" className="font-display text-base font-bold text-[var(--color-navy)]">
+              <div className="flex items-center gap-2 text-[var(--color-ink)]">
+                <Dumbbell className="h-5 w-5 text-[var(--color-accent)]" />
+                <h3 id="edit-plan-title" className="font-display text-base font-bold text-[var(--color-ink)]">
                   Edit Gym Pass Settings
                 </h3>
               </div>
@@ -629,7 +631,7 @@ export function Membership() {
               )}
 
               <div>
-                <label htmlFor="plan-name" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                <label htmlFor="plan-name" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                   Pass Title / Name
                 </label>
                 <input
@@ -639,12 +641,12 @@ export function Membership() {
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="e.g. Standard Gym Pass"
                   required
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-bold text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-bold text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="plan-fee" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                <label htmlFor="plan-fee" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                   Membership Fee (PKR)
                 </label>
                 <div className="relative">
@@ -657,16 +659,16 @@ export function Membership() {
                     value={editFeePKR}
                     onChange={(e) => setEditFeePKR(e.target.value)}
                     required
-                    className="w-full rounded-lg border border-[var(--color-border)] bg-white pl-12 pr-3 py-2 text-xs font-bold text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] pl-12 pr-3 py-2 text-xs font-bold text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-[var(--color-navy-soft)]">
+                <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                   Stored as {Math.round(Number(editFeePKR || 0) * 100).toLocaleString()} paisa in double-entry ledger.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="plan-duration" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                <label htmlFor="plan-duration" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                   Pass Validity Duration (Days)
                 </label>
                 <input
@@ -677,15 +679,15 @@ export function Membership() {
                   value={editDurationDays}
                   onChange={(e) => setEditDurationDays(Number(e.target.value))}
                   required
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-bold text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-bold text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-[var(--color-navy-soft)]">
+                <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                   Number of days the pass remains valid from purchase or continuous renewal.
                 </p>
               </div>
 
               <div>
-                <label htmlFor="plan-desc" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                <label htmlFor="plan-desc" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                   Plan Description & Perks
                 </label>
                 <textarea
@@ -694,7 +696,7 @@ export function Membership() {
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   placeholder="e.g. Olympic racks, specialized free weights, cardio machines, and functional rigs."
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                 />
               </div>
 
@@ -703,7 +705,7 @@ export function Membership() {
                   type="button"
                   onClick={() => setShowEditPlanModal(false)}
                   disabled={isSavingPlan}
-                  className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-navy)] hover:bg-gray-50 cursor-pointer"
+                  className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-ink)] hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -720,7 +722,9 @@ export function Membership() {
         </div>
       )}
 
-      <Footer />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
+        <Footer />
+      </div>
     </div>
   );
 }

@@ -107,8 +107,23 @@ export interface LoginInput {
   password: string;
 }
 
+export interface SignupInput {
+  displayName: string;
+  email: string;
+  password: string;
+}
+
 export const api = {
   // -- Authentication --------------------------------------------------------
+  signup: async (input: SignupInput, options?: RequestOptions): Promise<AuthUser> => {
+    const raw = await request<unknown>("/auth/signup", {
+      method: "POST",
+      body: JSON.stringify(input),
+      signal: options?.signal,
+    });
+    return parseAuthUser(raw);
+  },
+
   login: async (input: LoginInput, options?: RequestOptions): Promise<AuthUser> => {
     const raw = await request<unknown>("/auth/login", {
       method: "POST",

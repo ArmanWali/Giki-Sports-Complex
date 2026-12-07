@@ -67,12 +67,12 @@ export function AchievementsSection() {
       <div className="border-b border-[var(--color-border)] pb-3">
         <h2
           id="achievements-heading"
-          className="font-display text-xl font-bold tracking-tight text-[var(--color-navy)] sm:text-2xl"
+          className="font-display text-xl font-bold tracking-tight text-[var(--color-ink)] sm:text-2xl"
         >
           Sports Achievements
         </h2>
-        <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
-          Recent tournament victories, championship trophies, and campus athletic honors.
+        <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+          Wins and honours.
         </p>
       </div>
 
@@ -85,7 +85,7 @@ export function AchievementsSection() {
         >
           <div className="flex items-center gap-3">
             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-maroon)] border-t-transparent" />
-            <span className="text-xs font-medium text-[var(--color-navy-soft)]">
+            <span className="text-xs font-medium text-[var(--color-ink-soft)]">
               Loading achievements...
             </span>
           </div>
@@ -118,8 +118,8 @@ export function AchievementsSection() {
           aria-label="No achievements"
           className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center"
         >
-          <p className="text-xs text-[var(--color-navy-soft)]">
-            No sports achievements published yet. Recent match achievements will appear here.
+          <p className="text-xs text-[var(--color-ink-soft)]">
+            No achievements yet.
           </p>
         </div>
       )}
@@ -132,7 +132,7 @@ export function AchievementsSection() {
             return (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-xs flex flex-col justify-between transition hover:shadow-md"
+                className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xs flex flex-col justify-between transition hover:shadow-md"
               >
                 {/* Optional Image / Gallery Banner */}
                 {hasImages && (
@@ -183,20 +183,20 @@ export function AchievementsSection() {
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                         Achievement
                       </span>
                       <time
                         dateTime={item.publishedAt}
-                        className="text-[11px] text-[var(--color-navy-soft)] font-medium"
+                        className="text-xs text-[var(--color-ink-soft)] font-medium"
                       >
                         {formatContentDate(item.publishedAt)}
                       </time>
                     </div>
-                    <h3 className="font-display font-semibold text-base text-[var(--color-navy)] leading-snug">
+                    <h3 className="font-display font-semibold text-base text-[var(--color-ink)] leading-snug">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--color-navy-soft)] whitespace-pre-line">
+                    <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-soft)] whitespace-pre-line">
                       {item.content}
                     </p>
                   </div>

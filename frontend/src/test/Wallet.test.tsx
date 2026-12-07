@@ -131,7 +131,7 @@ describe("My Sports Wallet Page Component (Step 11F)", () => {
     await waitFor(() => {
       expect(screen.getByText("No Sports wallet yet.")).toBeInTheDocument();
       expect(
-        screen.getByText(/A digital wallet has not been provisioned for your account yet/i)
+        screen.getByText(/Your wallet is created the first time money is added/i)
       ).toBeInTheDocument();
       expect(
         screen.getByText("This page shows the Sports wallet balance.")

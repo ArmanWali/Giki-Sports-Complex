@@ -14,6 +14,7 @@ const baseAuthState = {
   checkError: null,
   logoutError: null,
   login: vi.fn(),
+  signup: vi.fn(),
   logout: vi.fn().mockResolvedValue(undefined),
   retryCheckSession: vi.fn().mockResolvedValue(undefined),
   clearLogoutError: vi.fn(),

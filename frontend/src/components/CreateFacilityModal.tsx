@@ -165,7 +165,7 @@ export function CreateFacilityModal({
       />
 
       {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-lg rounded-2xl border border-[var(--color-gold)]/40 bg-white p-6 shadow-2xl transition-all sm:p-8">
+      <div className="relative w-full max-w-lg rounded-2xl border border-[var(--color-gold)]/40 bg-[var(--color-card)] p-6 shadow-2xl transition-all sm:p-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <div className="flex items-center gap-3">
@@ -175,11 +175,11 @@ export function CreateFacilityModal({
             <div>
               <h2
                 id="create-facility-title"
-                className="font-display text-lg font-bold text-[var(--color-navy)]"
+                className="font-display text-lg font-bold text-[var(--color-ink)]"
               >
                 Add New Facility
               </h2>
-              <p className="text-xs text-[var(--color-navy-soft)]">
+              <p className="text-xs text-[var(--color-ink-soft)]">
                 Create a sports facility and define its initial status.
               </p>
             </div>
@@ -212,7 +212,7 @@ export function CreateFacilityModal({
           <div>
             <label
               htmlFor="facility-name-input"
-              className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+              className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
             >
               Facility Name <span className="text-red-500">*</span>
             </label>
@@ -228,7 +228,7 @@ export function CreateFacilityModal({
                 placeholder="e.g. Squash Courts, Basketball Arena, Gymnasium"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-[var(--color-navy)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-[var(--color-ink)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
               />
             </div>
           </div>
@@ -238,7 +238,7 @@ export function CreateFacilityModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="facility-slug-input"
-                className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
               >
                 URL Slug <span className="text-red-500">*</span>
               </label>
@@ -246,7 +246,7 @@ export function CreateFacilityModal({
                 <button
                   type="button"
                   onClick={() => setIsCustomSlug(true)}
-                  className="text-[11px] font-medium text-[var(--color-maroon)] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[var(--color-accent)] hover:underline cursor-pointer"
                 >
                   Edit manually
                 </button>
@@ -257,13 +257,13 @@ export function CreateFacilityModal({
                     setIsCustomSlug(false);
                     setSlug(slugifyText(name));
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-navy-soft)] hover:text-[var(--color-navy)] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] cursor-pointer"
                 >
                   <Sparkles size={11} /> Auto-generate
                 </button>
               )}
             </div>
-            <div className="mt-1.5 flex items-center rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs text-gray-500 focus-within:border-[var(--color-maroon)] focus-within:ring-1 focus-within:ring-[var(--color-maroon)] focus-within:bg-white">
+            <div className="mt-1.5 flex items-center rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs text-gray-500 focus-within:border-[var(--color-maroon)] focus-within:ring-1 focus-within:ring-[var(--color-maroon)] focus-within:bg-[var(--color-card)]">
               <span className="select-none font-mono text-gray-400">/facilities/</span>
               <input
                 id="facility-slug-input"
@@ -275,14 +275,14 @@ export function CreateFacilityModal({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase())}
                 placeholder="facility-slug"
-                className="w-full bg-transparent font-mono text-xs text-[var(--color-navy)] focus:outline-none"
+                className="w-full bg-transparent font-mono text-xs text-[var(--color-ink)] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Operational Status */}
           <div>
-            <label className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider">
               Operational Status <span className="text-red-500">*</span>
             </label>
             <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -293,7 +293,7 @@ export function CreateFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "active"
                     ? "border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-emerald-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -306,7 +306,7 @@ export function CreateFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "reserved"
                     ? "border-purple-600 bg-purple-50 text-purple-900 font-semibold ring-1 ring-purple-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-purple-500" />
@@ -319,7 +319,7 @@ export function CreateFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "maintenance"
                     ? "border-amber-600 bg-amber-50 text-amber-900 font-semibold ring-1 ring-amber-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-amber-500" />
@@ -332,7 +332,7 @@ export function CreateFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "closed"
                     ? "border-red-600 bg-red-50 text-red-900 font-semibold ring-1 ring-red-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-red-500" />
@@ -346,9 +346,9 @@ export function CreateFacilityModal({
                 <div>
                   <label
                     htmlFor="create-facility-reserved-for-input"
-                    className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                    className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
                   >
-                    Reserved For <span className="text-gray-400 text-[10px] lowercase">(optional event / society name)</span>
+                    Reserved For <span className="text-gray-400 text-xs lowercase">(optional event / society name)</span>
                   </label>
                   <input
                     id="create-facility-reserved-for-input"
@@ -359,7 +359,7 @@ export function CreateFacilityModal({
                     value={reservedFor}
                     onChange={(e) => setReservedFor(e.target.value)}
                     placeholder="e.g. ACM Gaming Tournament, GIKI Sports Gala, Badminton Trials"
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-[var(--color-navy)] placeholder-gray-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)] placeholder-gray-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
                   />
                 </div>
               )}
@@ -370,20 +370,20 @@ export function CreateFacilityModal({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="create-facility-status-until-input"
-                      className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                      className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
                     >
                       {status === "reserved"
                         ? "Reserved Until"
                         : status === "maintenance"
                         ? "Maintenance Until"
                         : "Closed Until"}{" "}
-                      <span className="text-gray-400 text-[10px] lowercase">(optional auto-revert to active)</span>
+                      <span className="text-gray-400 text-xs lowercase">(optional auto-revert to active)</span>
                     </label>
                     {statusUntil && (
                       <button
                         type="button"
                         onClick={() => setStatusUntil("")}
-                        className="text-[10px] text-red-600 hover:underline cursor-pointer"
+                        className="text-xs text-red-600 hover:underline cursor-pointer"
                       >
                         Clear time
                       </button>
@@ -396,9 +396,9 @@ export function CreateFacilityModal({
                     disabled={isSubmitting}
                     value={statusUntil}
                     onChange={(e) => setStatusUntil(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
                   />
-                  <p className="mt-1 text-[11px] text-gray-500">
+                  <p className="mt-1 text-xs text-gray-500">
                     When this time completes, the facility status automatically reverts to <strong className="text-emerald-700">Active</strong>.
                   </p>
                 </div>
@@ -408,9 +408,9 @@ export function CreateFacilityModal({
               <div>
                 <label
                   htmlFor="create-facility-status-note-input"
-                  className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                  className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
                 >
-                  Status Note / Reason <span className="text-gray-400 text-[10px] lowercase">(optional notice for campus users)</span>
+                  Status Note / Reason <span className="text-gray-400 text-xs lowercase">(optional notice for campus users)</span>
                 </label>
                 <input
                   id="create-facility-status-note-input"
@@ -429,7 +429,7 @@ export function CreateFacilityModal({
                       ? "e.g. Closed for semester break."
                       : "e.g. Operational for all students and faculty."
                   }
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-[var(--color-navy)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                  className="mt-1 w-full rounded-lg border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
                 />
               </div>
             </div>
@@ -440,11 +440,11 @@ export function CreateFacilityModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="facility-description-input"
-                className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
               >
-                Description <span className="text-gray-400 text-[10px] lowercase">(optional)</span>
+                Description <span className="text-gray-400 text-xs lowercase">(optional)</span>
               </label>
-              <span className="text-[11px] text-gray-400">
+              <span className="text-xs text-gray-400">
                 {description.length} / 2,000
               </span>
             </div>
@@ -458,7 +458,7 @@ export function CreateFacilityModal({
                 placeholder="Provide a description of the facility, courts, gear rules, and features..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 p-3 text-xs text-[var(--color-navy)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                className="w-full rounded-lg border border-gray-300 p-3 text-xs text-[var(--color-ink)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
               />
             </div>
           </div>

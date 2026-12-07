@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Activity,
   Clock,
   AlertCircle,
   CheckCircle2,
@@ -16,6 +16,7 @@ import {
   Info,
 } from "lucide-react";
 import { Navbar } from "../components/Navbar";
+import { getFacilityIcon } from "../components/icons";
 import { Footer } from "../components/Footer";
 import { EditFacilityModal } from "../components/EditFacilityModal";
 import { TimePicker } from "../components/TimePicker";
@@ -375,6 +376,7 @@ export function FacilityDetail() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [facility, setFacility] = useState<Facility | null>(null);
+  usePageTitle(facility?.name ?? "Facility");
 
   const [searchParams, setSearchParams] = useSearchParams();
   const todayDay = useMemo(() => getPKTDayOfWeek(), []);
@@ -1142,14 +1144,14 @@ export function FacilityDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
-      <main className="mx-auto max-w-3xl px-6 py-8">
+      <main id="main" className="mx-auto max-w-3xl px-6 py-8">
         <button
           type="button"
           onClick={handleGoBack}
           aria-label="Go back"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-maroon)] transition-opacity hover:opacity-80 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)] transition-opacity hover:opacity-80 cursor-pointer"
         >
           <ArrowLeft size={16} />
           Go back
@@ -1158,7 +1160,7 @@ export function FacilityDetail() {
         {isLoading && (
           <div
             data-testid="facility-detail-loading"
-            className="flex items-center justify-center py-20 text-sm text-[var(--color-navy-soft)]"
+            className="flex items-center justify-center py-20 text-sm text-[var(--color-ink-soft)]"
           >
             <div className="flex items-center gap-2">
               <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-maroon)] border-t-transparent" />
@@ -1215,7 +1217,10 @@ export function FacilityDetail() {
             {/* Facility Hero Banner */}
             <div className="mt-4 flex items-start gap-4 rounded-2xl border border-[var(--color-gold)] bg-[var(--color-maroon)] p-6 text-[#F3E6C4]">
               <span className="flex h-13 w-13 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--color-navy)] p-3">
-                <Activity size={24} className="text-[var(--color-gold-light)]" />
+                {(() => {
+                  const FacilityIcon = getFacilityIcon(facility);
+                  return <FacilityIcon size={24} aria-hidden="true" className="text-[var(--color-gold-light)]" />;
+                })()}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
@@ -1331,7 +1336,7 @@ export function FacilityDetail() {
                       Online Court Booking Available
                     </h2>
                     <p className="mt-0.5 text-xs text-emerald-800">
-                      Reserve 60-minute match slots with student wallet checkout and QR check-in.
+                      Reserve 60-minute match slots paid from your wallet. You get an entrance ticket code.
                     </p>
                   </div>
                   <Link
@@ -1356,10 +1361,10 @@ export function FacilityDetail() {
                 className="mt-6 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-xs font-bold text-[var(--color-navy)] uppercase tracking-wider">
+                  <h3 className="font-display text-xs font-bold text-[var(--color-ink)] uppercase tracking-wider">
                     Gymnasium Sections & Access Model
                   </h3>
-                  <span className="text-[11px] text-[var(--color-navy-soft)]">
+                  <span className="text-xs text-[var(--color-ink-soft)]">
                     Two facilities under one complex
                   </span>
                 </div>
@@ -1374,15 +1379,15 @@ export function FacilityDetail() {
                             <Dumbbell size={16} />
                           </span>
                           <div>
-                            <h4 className="font-display text-sm font-bold text-[var(--color-navy)]">
+                            <h4 className="font-display text-sm font-bold text-[var(--color-ink)]">
                               New Gym
                             </h4>
-                            <p className="text-[11px] font-medium text-indigo-900">
+                            <p className="text-xs font-medium text-indigo-900">
                               Fitness & Strength Suite
                             </p>
                           </div>
                         </div>
-                        <span className="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-900 border border-indigo-300 flex-shrink-0">
+                        <span className="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900 border border-indigo-300 flex-shrink-0">
                           PKR 3,000 / 30 Days
                         </span>
                       </div>
@@ -1393,7 +1398,7 @@ export function FacilityDetail() {
                     </div>
 
                     <div className="mt-3.5 pt-3 border-t border-indigo-200/80 flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-indigo-800">
+                      <span className="text-xs font-medium text-indigo-800">
                         Pass verified at entry
                       </span>
                       <Link
@@ -1418,12 +1423,12 @@ export function FacilityDetail() {
                             <h4 className="font-display text-sm font-bold text-emerald-950">
                               Old Gym
                             </h4>
-                            <p className="text-[11px] font-medium text-emerald-800">
+                            <p className="text-xs font-medium text-emerald-800">
                               Campus Conditioning Room
                             </p>
                           </div>
                         </div>
-                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900 border border-emerald-300 flex-shrink-0">
+                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900 border border-emerald-300 flex-shrink-0">
                           100% Free Access
                         </span>
                       </div>
@@ -1434,12 +1439,12 @@ export function FacilityDetail() {
                     </div>
 
                     <div className="mt-3.5 pt-3 border-t border-emerald-200/80 flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-emerald-800">
+                      <span className="text-xs font-medium text-emerald-800">
                         No pass or payment needed
                       </span>
                       <a
                         href="#schedule"
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-all hover:bg-emerald-100/50"
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-300 bg-[var(--color-card)] px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-all hover:bg-emerald-100/50"
                       >
                         <span>View Hours</span>
                       </a>
@@ -1456,7 +1461,7 @@ export function FacilityDetail() {
                   <h2
                     ref={scheduleHeadingRef}
                     tabIndex={-1}
-                    className="font-display text-lg font-semibold text-[var(--color-navy)] focus:outline-none"
+                    className="font-display text-lg font-semibold text-[var(--color-ink)] focus:outline-none"
                   >
                     Weekly Operating Schedule
                   </h2>
@@ -1508,16 +1513,16 @@ export function FacilityDetail() {
                             ? isToday
                               ? "bg-[var(--color-maroon)] text-white shadow-xs"
                               : "bg-[var(--color-navy)] text-white shadow-xs"
-                            : "bg-white text-[var(--color-navy)] border border-[var(--color-border)] hover:bg-[var(--color-surface)]"
+                            : "bg-[var(--color-card)] text-[var(--color-ink)] border border-[var(--color-border)] hover:bg-[var(--color-surface)]"
                         }`}
                       >
                         <span>{label}</span>
                         {isToday && (
                           <span
-                            className={`rounded-full px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider ${
+                            className={`rounded-full px-1.5 py-0.2 text-xs font-bold uppercase tracking-wider ${
                               isSelected
                                 ? "bg-white/20 text-white"
-                                : "bg-[var(--color-maroon)]/10 text-[var(--color-maroon)]"
+                                : "bg-[var(--color-maroon)]/10 text-[var(--color-accent)]"
                             }`}
                           >
                             Today
@@ -1550,7 +1555,7 @@ export function FacilityDetail() {
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                       selectedDay === "all"
                         ? "bg-[var(--color-navy)] text-white shadow-xs"
-                        : "bg-white text-[var(--color-navy-soft)] border border-[var(--color-border)] hover:text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                        : "bg-[var(--color-card)] text-[var(--color-ink-soft)] border border-[var(--color-border)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
                     }`}
                   >
                     All Week
@@ -1560,12 +1565,12 @@ export function FacilityDetail() {
 
               {/* Active Day Subtitle / Filter Info */}
               {facility.schedules.length > 0 && (
-                <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-navy-soft)]">
+                <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-ink-soft)]">
                   <p>
                     {selectedDay === "all" ? (
                       <span>
                         Showing all{" "}
-                        <strong className="text-[var(--color-navy)] font-semibold">
+                        <strong className="text-[var(--color-ink)] font-semibold">
                           {facility.schedules.length}
                         </strong>{" "}
                         weekly operating windows across all days
@@ -1573,7 +1578,7 @@ export function FacilityDetail() {
                     ) : (
                       <span>
                         Timings for{" "}
-                        <strong className="text-[var(--color-navy)] font-semibold">
+                        <strong className="text-[var(--color-ink)] font-semibold">
                           {typeof selectedDay === "number"
                             ? WEEKDAY_NAMES[selectedDay]
                             : "All Days"}
@@ -1583,7 +1588,7 @@ export function FacilityDetail() {
                     )}
                   </p>
                   {selectedDay !== "all" && selectedDay === todayDay && (
-                    <span className="text-[11px] font-medium text-[var(--color-maroon)]">
+                    <span className="text-xs font-medium text-[var(--color-accent)]">
                       PKT local time
                     </span>
                   )}
@@ -1615,7 +1620,7 @@ export function FacilityDetail() {
               {isAdding && (
                 <div
                   data-testid="schedule-add-form-card"
-                  className="mt-3 rounded-xl border border-[var(--color-gold)] bg-white p-4 shadow-xs"
+                  className="mt-3 rounded-xl border border-[var(--color-gold)] bg-[var(--color-card)] p-4 shadow-xs"
                 >
                   <form
                     data-testid="schedule-add-form"
@@ -1626,10 +1631,10 @@ export function FacilityDetail() {
                     className="space-y-3"
                   >
                     <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-maroon)]">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)]">
                         Add New Operating Window
                       </span>
-                      <span className="text-[11px] text-[var(--color-navy-soft)]">
+                      <span className="text-xs text-[var(--color-ink-soft)]">
                         Asia/Karachi (PKT) wall-clock time
                       </span>
                     </div>
@@ -1649,7 +1654,7 @@ export function FacilityDetail() {
                       <div>
                         <label
                           htmlFor="add-day"
-                          className="block text-xs font-medium text-[var(--color-navy)] mb-1"
+                          className="block text-xs font-medium text-[var(--color-ink)] mb-1"
                         >
                           Day of Week
                         </label>
@@ -1661,7 +1666,7 @@ export function FacilityDetail() {
                           onChange={(e) =>
                             setAddDayOfWeek(Number(e.target.value))
                           }
-                          className="w-full rounded-md border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none disabled:opacity-50"
+                          className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none disabled:opacity-50"
                         >
                           <option value={1}>Monday</option>
                           <option value={2}>Tuesday</option>
@@ -1677,7 +1682,7 @@ export function FacilityDetail() {
                       <div>
                         <label
                           htmlFor="add-start"
-                          className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)] mb-1"
+                          className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink)] mb-1"
                         >
                           Start Time
                         </label>
@@ -1695,7 +1700,7 @@ export function FacilityDetail() {
                       <div>
                         <label
                           htmlFor="add-end"
-                          className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)] mb-1"
+                          className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink)] mb-1"
                         >
                           End Time
                         </label>
@@ -1748,10 +1753,10 @@ export function FacilityDetail() {
                         className="space-y-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-1">
-                          <span className="text-xs font-semibold text-[var(--color-navy)]">
+                          <span className="text-xs font-semibold text-[var(--color-ink)]">
                             Target Audiences (select any combination across sections):
                           </span>
-                          <span className="text-[11px] font-medium text-[var(--color-maroon)]">
+                          <span className="text-xs font-medium text-[var(--color-accent)]">
                             {multiAudiences.length} {multiAudiences.length === 1 ? "audience" : "audiences"} selected
                           </span>
                         </div>
@@ -1759,10 +1764,10 @@ export function FacilityDetail() {
                         {/* Section A: Campus Cohorts */}
                         <div className="rounded-lg border border-[var(--color-border)]/70 bg-stone-50/50 p-2.5">
                           <div className="mb-2 flex items-center justify-between">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-maroon)]">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
                               Section A • Campus Cohorts
                             </span>
-                            <span className="text-[10px] text-[var(--color-navy-soft)]">
+                            <span className="text-xs text-[var(--color-ink-soft)]">
                               Campus groups & community
                             </span>
                           </div>
@@ -1792,10 +1797,10 @@ export function FacilityDetail() {
                                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                                     isChecked
                                       ? "bg-[var(--color-maroon)] text-white shadow-2xs"
-                                      : "border border-[var(--color-border)] bg-white text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                                      : "border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
                                   }`}
                                 >
-                                  {isChecked && <span className="text-[10px]">✓</span>}
+                                  {isChecked && <span className="text-xs">✓</span>}
                                   <span>{label}</span>
                                 </button>
                               );
@@ -1806,10 +1811,10 @@ export function FacilityDetail() {
                         {/* Section B: GIKI Sports Teams & Dedicated Cohorts */}
                         <div className="rounded-lg border border-[var(--color-border)]/70 bg-stone-50/50 p-2.5">
                           <div className="mb-2 flex items-center justify-between">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-navy)]">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)]">
                               Section B • GIKI Sports Teams & Dedicated Cohorts
                             </span>
-                            <span className="text-[10px] text-[var(--color-navy-soft)]">
+                            <span className="text-xs text-[var(--color-ink-soft)]">
                               Varsity teams & dedicated sports squads
                             </span>
                           </div>
@@ -1839,10 +1844,10 @@ export function FacilityDetail() {
                                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                                     isChecked
                                       ? "bg-[var(--color-navy)] text-white shadow-2xs"
-                                      : "border border-[var(--color-border)] bg-white text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                                      : "border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
                                   }`}
                                 >
-                                  {isChecked && <span className="text-[10px]">✓</span>}
+                                  {isChecked && <span className="text-xs">✓</span>}
                                   <span>{label}</span>
                                 </button>
                               );
@@ -1855,7 +1860,7 @@ export function FacilityDetail() {
                     {/* Multi-Day / Recurring Weekly Application */}
                     <div className="pt-2 border-t border-[var(--color-border)]/60">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[var(--color-navy)]">
+                        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[var(--color-ink)]">
                           <input
                             type="checkbox"
                             data-testid="toggle-multi-day-checkbox"
@@ -1869,18 +1874,18 @@ export function FacilityDetail() {
                                 setMultiDays([addDayOfWeek]);
                               }
                             }}
-                            className="h-3.5 w-3.5 rounded border-[var(--color-border)] text-[var(--color-maroon)] focus:ring-[var(--color-gold)] cursor-pointer"
+                            className="h-3.5 w-3.5 rounded border-[var(--color-border)] text-[var(--color-accent)] focus:ring-[var(--color-gold)] cursor-pointer"
                           />
                           <span>Apply to multiple days (recurring weekly)</span>
                         </label>
 
                         {isMultiDay && (
-                          <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                          <div className="flex flex-wrap items-center gap-1 text-xs">
                             <button
                               type="button"
                               disabled={isSavingAdd}
                               onClick={() => setMultiDays([1, 2, 3, 4, 5])}
-                              className="rounded border border-[var(--color-border)] px-2 py-0.5 text-[var(--color-navy-soft)] hover:text-[var(--color-navy)] hover:bg-[var(--color-surface)] cursor-pointer"
+                              className="rounded border border-[var(--color-border)] px-2 py-0.5 text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)] cursor-pointer"
                             >
                               Weekdays (Mon–Fri)
                             </button>
@@ -1888,7 +1893,7 @@ export function FacilityDetail() {
                               type="button"
                               disabled={isSavingAdd}
                               onClick={() => setMultiDays([1, 2, 3, 4, 5, 6, 7])}
-                              className="rounded border border-[var(--color-border)] px-2 py-0.5 text-[var(--color-navy-soft)] hover:text-[var(--color-navy)] hover:bg-[var(--color-surface)] cursor-pointer"
+                              className="rounded border border-[var(--color-border)] px-2 py-0.5 text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)] cursor-pointer"
                             >
                               Every Day
                             </button>
@@ -1896,7 +1901,7 @@ export function FacilityDetail() {
                               type="button"
                               disabled={isSavingAdd}
                               onClick={() => setMultiDays([6, 7])}
-                              className="rounded border border-[var(--color-border)] px-2 py-0.5 text-[var(--color-navy-soft)] hover:text-[var(--color-navy)] hover:bg-[var(--color-surface)] cursor-pointer"
+                              className="rounded border border-[var(--color-border)] px-2 py-0.5 text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface)] cursor-pointer"
                             >
                               Weekends
                             </button>
@@ -1909,7 +1914,7 @@ export function FacilityDetail() {
                           data-testid="multi-day-pills-container"
                           className="mt-2.5 flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[var(--color-border)]/40"
                         >
-                          <span className="text-[11px] font-medium text-[var(--color-navy-soft)] mr-1">
+                          <span className="text-xs font-medium text-[var(--color-ink-soft)] mr-1">
                             Days:
                           </span>
                           {WEEKDAYS.map(({ day, label, full }) => {
@@ -1932,7 +1937,7 @@ export function FacilityDetail() {
                                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                                   isChecked
                                     ? "bg-[var(--color-maroon)] text-white shadow-2xs"
-                                    : "border border-[var(--color-border)] bg-white text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                                    : "border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
                                 }`}
                               >
                                 {label}
@@ -1950,7 +1955,7 @@ export function FacilityDetail() {
                         disabled={isSavingAdd}
                         onClick={cancelAdding}
                         aria-label="Cancel adding schedule window"
-                        className="rounded-md border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-navy)] hover:bg-[var(--color-surface)] disabled:opacity-50"
+                        className="rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface)] disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -1977,7 +1982,7 @@ export function FacilityDetail() {
               )}
 
               {facility.schedules.length === 0 ? (
-                <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-navy-soft)]">
+                <div className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-ink-soft)]">
                   <p>
                     No recurring operating schedules are currently registered for
                     this facility.
@@ -2001,27 +2006,27 @@ export function FacilityDetail() {
               ) : visibleSchedules.length === 0 ? (
                 <div
                   data-testid="schedule-day-empty"
-                  className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-navy-soft)]"
+                  className="mt-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-ink-soft)]"
                 >
                   <Clock
                     size={28}
-                    className="mx-auto text-[var(--color-navy-soft)] mb-2 opacity-60"
+                    className="mx-auto text-[var(--color-ink-soft)] mb-2 opacity-60"
                   />
-                  <p className="font-semibold text-[var(--color-navy)]">
+                  <p className="font-semibold text-[var(--color-ink)]">
                     No operating hours scheduled for{" "}
                     {typeof selectedDay === "number"
                       ? WEEKDAY_NAMES[selectedDay]
                       : "this day"}{" "}
                     {selectedDay === todayDay ? "(Today)" : ""}
                   </p>
-                  <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
+                  <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                     This facility may be closed or reserved on this day.
                   </p>
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => handleSelectDay("all")}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-maroon)] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-accent)] hover:underline"
                     >
                       <span>View all week timetable</span>
                       <ArrowRight size={12} />
@@ -2052,7 +2057,7 @@ export function FacilityDetail() {
                       return (
                         <div
                           key={group.key}
-                          className="bg-white p-4 first:rounded-t-xl last:rounded-b-xl"
+                          className="bg-[var(--color-card)] p-4 first:rounded-t-xl last:rounded-b-xl"
                         >
                           <form
                             data-testid={`schedule-edit-form-${group.primaryId}`}
@@ -2063,10 +2068,10 @@ export function FacilityDetail() {
                             className="space-y-3"
                           >
                             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
-                              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-maroon)]">
+                              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)]">
                                 Edit Operating Window
                               </span>
-                              <span className="text-[11px] text-[var(--color-navy-soft)]">
+                              <span className="text-xs text-[var(--color-ink-soft)]">
                                 Asia/Karachi (PKT) wall-clock time
                               </span>
                             </div>
@@ -2086,7 +2091,7 @@ export function FacilityDetail() {
                               <div>
                                 <label
                                   htmlFor={`edit-day-${group.primaryId}`}
-                                  className="block text-xs font-medium text-[var(--color-navy)] mb-1"
+                                  className="block text-xs font-medium text-[var(--color-ink)] mb-1"
                                 >
                                   Day of Week
                                 </label>
@@ -2098,7 +2103,7 @@ export function FacilityDetail() {
                                   onChange={(e) =>
                                     setDraftDayOfWeek(Number(e.target.value))
                                   }
-                                  className="w-full rounded-md border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                                  className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                                 >
                                   <option value={1}>Monday</option>
                                   <option value={2}>Tuesday</option>
@@ -2114,7 +2119,7 @@ export function FacilityDetail() {
                               <div>
                                 <label
                                   htmlFor={`edit-start-${group.primaryId}`}
-                                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)] mb-1"
+                                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink)] mb-1"
                                 >
                                   Start Time
                                 </label>
@@ -2132,7 +2137,7 @@ export function FacilityDetail() {
                               <div>
                                 <label
                                   htmlFor={`edit-end-${group.primaryId}`}
-                                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-navy)] mb-1"
+                                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink)] mb-1"
                                 >
                                   End Time
                                 </label>
@@ -2151,7 +2156,7 @@ export function FacilityDetail() {
                               <div>
                                 <label
                                   htmlFor={`edit-audience-${group.primaryId}`}
-                                  className="block text-xs font-medium text-[var(--color-navy)] mb-1"
+                                  className="block text-xs font-medium text-[var(--color-ink)] mb-1"
                                 >
                                   Audience
                                 </label>
@@ -2167,7 +2172,7 @@ export function FacilityDetail() {
                                       prev.filter((a) => a !== val)
                                     );
                                   }}
-                                  className="w-full rounded-md border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                                  className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                                 >
                                   <optgroup label="Section A: Campus Cohorts">
                                     {CAMPUS_AUDIENCE_OPTIONS.map((o) => (
@@ -2190,13 +2195,13 @@ export function FacilityDetail() {
                             {/* Additional Audience Allocation in Edit Form */}
                             <div className="pt-2 border-t border-[var(--color-border)]/60">
                               <div className="flex flex-col gap-2">
-                                <span className="text-xs font-semibold text-[var(--color-navy)]">
+                                <span className="text-xs font-semibold text-[var(--color-ink)]">
                                   Also allocate this time window to additional audiences:
                                 </span>
 
                                 {/* Section A: Campus Cohorts */}
                                 <div>
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-maroon)] block mb-1">
+                                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-accent)] block mb-1">
                                     Section A • Campus Cohorts
                                   </span>
                                   <div className="flex flex-wrap items-center gap-1.5">
@@ -2209,8 +2214,8 @@ export function FacilityDetail() {
                                             title={detail}
                                             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer border transition-colors ${
                                               isChecked
-                                                ? "bg-[var(--color-maroon)]/10 border-[var(--color-maroon)] text-[var(--color-maroon)] font-semibold"
-                                                : "bg-white border-[var(--color-border)] text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                                                ? "bg-[var(--color-maroon)]/10 border-[var(--color-maroon)] text-[var(--color-accent)] font-semibold"
+                                                : "bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
                                             }`}
                                           >
                                             <input
@@ -2226,7 +2231,7 @@ export function FacilityDetail() {
                                                     : prev.filter((a) => a !== value)
                                                 );
                                               }}
-                                              className="h-3 w-3 rounded text-[var(--color-maroon)] cursor-pointer"
+                                              className="h-3 w-3 rounded text-[var(--color-accent)] cursor-pointer"
                                             />
                                             <span>{label}</span>
                                           </label>
@@ -2238,7 +2243,7 @@ export function FacilityDetail() {
 
                                 {/* Section B: GIKI Sports Teams & Dedicated Cohorts */}
                                 <div>
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-navy)] block mb-1">
+                                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)] block mb-1">
                                     Section B • GIKI Sports Teams & Dedicated Cohorts
                                   </span>
                                   <div className="flex flex-wrap items-center gap-1.5">
@@ -2251,8 +2256,8 @@ export function FacilityDetail() {
                                             title={detail}
                                             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer border transition-colors ${
                                               isChecked
-                                                ? "bg-[var(--color-navy)]/10 border-[var(--color-navy)] text-[var(--color-navy)] font-semibold"
-                                                : "bg-white border-[var(--color-border)] text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                                                ? "bg-[var(--color-navy)]/10 border-[var(--color-navy)] text-[var(--color-ink)] font-semibold"
+                                                : "bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
                                             }`}
                                           >
                                             <input
@@ -2268,7 +2273,7 @@ export function FacilityDetail() {
                                                     : prev.filter((a) => a !== value)
                                                 );
                                               }}
-                                              className="h-3 w-3 rounded text-[var(--color-navy)] cursor-pointer"
+                                              className="h-3 w-3 rounded text-[var(--color-ink)] cursor-pointer"
                                             />
                                             <span>{label}</span>
                                           </label>
@@ -2278,7 +2283,7 @@ export function FacilityDetail() {
                                   </div>
                                 </div>
 
-                                <p className="text-[11px] text-[var(--color-navy-soft)]">
+                                <p className="text-xs text-[var(--color-ink-soft)]">
                                   Checking additional groups creates concurrent operating windows for this exact time slot (e.g. both students and employee kids).
                                 </p>
                               </div>
@@ -2290,7 +2295,7 @@ export function FacilityDetail() {
                                 disabled={isSaving}
                                 onClick={cancelEditing}
                                 aria-label="Cancel editing"
-                                className="rounded-md border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-navy)] hover:bg-[var(--color-surface)] disabled:opacity-50"
+                                className="rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface)] disabled:opacity-50"
                               >
                                 Cancel
                               </button>
@@ -2354,34 +2359,34 @@ export function FacilityDetail() {
                                 <strong className="font-semibold text-gray-900">{facility.name}</strong>?
                               </p>
 
-                              <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-md border border-red-200/80 bg-white p-2.5 text-xs sm:grid-cols-3">
+                              <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-md border border-red-200/80 bg-[var(--color-card)] p-2.5 text-xs sm:grid-cols-3">
                                 <div>
-                                  <span className="block text-[10px] font-medium uppercase text-gray-500">
+                                  <span className="block text-xs font-medium uppercase text-gray-500">
                                     Weekday
                                   </span>
-                                  <span className="font-semibold text-[var(--color-navy)]">
+                                  <span className="font-semibold text-[var(--color-ink)]">
                                     {WEEKDAY_NAMES[group.dayOfWeek] ?? `Day ${group.dayOfWeek}`}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="block text-[10px] font-medium uppercase text-gray-500">
+                                  <span className="block text-xs font-medium uppercase text-gray-500">
                                     Operating Time (PKT)
                                   </span>
-                                  <span className="font-mono font-semibold text-[var(--color-navy)]">
+                                  <span className="font-mono font-semibold text-[var(--color-ink)]">
                                     {formatTimeRange(group.startTime, group.endTime)}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="block text-[10px] font-medium uppercase text-gray-500">
+                                  <span className="block text-xs font-medium uppercase text-gray-500">
                                     Audience
                                   </span>
-                                  <span className="font-semibold text-[var(--color-navy)]">
+                                  <span className="font-semibold text-[var(--color-ink)]">
                                     {group.audienceText}
                                   </span>
                                 </div>
                               </div>
 
-                              <p className="mt-2 text-[11px] font-medium text-red-600">
+                              <p className="mt-2 text-xs font-medium text-red-600">
                                 This action cannot be undone. An audit record will be logged.
                               </p>
 
@@ -2418,7 +2423,7 @@ export function FacilityDetail() {
                                   disabled={isDeleting}
                                   onClick={cancelDeleting}
                                   aria-label="Cancel deletion"
-                                  className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                                  className="rounded-md border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                                 >
                                   Cancel
                                 </button>
@@ -2463,15 +2468,15 @@ export function FacilityDetail() {
                         ))}
 
                         <div className="flex items-center gap-3">
-                          <span className="w-24 flex-shrink-0 rounded-md bg-white px-2.5 py-1 text-center text-xs font-semibold text-[var(--color-navy)] shadow-xs">
+                          <span className="w-24 flex-shrink-0 rounded-md bg-[var(--color-card)] px-2.5 py-1 text-center text-xs font-semibold text-[var(--color-ink)] shadow-xs">
                             {WEEKDAY_NAMES[group.dayOfWeek] ?? `Day ${group.dayOfWeek}`}
                           </span>
-                          <span className="text-sm font-semibold text-[var(--color-navy)]">
+                          <span className="text-sm font-semibold text-[var(--color-ink)]">
                             {formatTimeRange(group.startTime, group.endTime)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-[var(--color-border)]/60 px-3 py-0.5 text-xs font-medium text-[var(--color-navy)]">
+                          <span className="rounded-full bg-[var(--color-border)]/60 px-3 py-0.5 text-xs font-medium text-[var(--color-ink)]">
                             {group.audienceText}
                           </span>
                           {canEditSchedule && (
@@ -2484,7 +2489,7 @@ export function FacilityDetail() {
                                 aria-label={`Edit ${
                                   WEEKDAY_NAMES[group.dayOfWeek] ?? `Day ${group.dayOfWeek}`
                                 } schedule window`}
-                                className="inline-flex items-center gap-1 rounded-md border border-[var(--color-border)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--color-navy)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-maroon)] disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1 text-xs font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-accent)] disabled:opacity-50"
                               >
                                 <Edit2 size={12} />
                                 Edit window
@@ -2497,7 +2502,7 @@ export function FacilityDetail() {
                                 aria-label={`Delete ${
                                   WEEKDAY_NAMES[group.dayOfWeek] ?? `Day ${group.dayOfWeek}`
                                 } schedule window`}
-                                className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-[var(--color-card)] px-2.5 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 disabled:opacity-50"
                               >
                                 <Trash2 size={12} />
                                 Delete window

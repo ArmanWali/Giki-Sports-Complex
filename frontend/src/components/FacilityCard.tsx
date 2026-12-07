@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Activity, Dumbbell } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { getFacilityIcon } from "./icons";
 import type { Facility } from "../types";
 
 export type FacilityAccessModel = "padel" | "gym" | "timetable";
@@ -24,6 +25,7 @@ export function getFacilityAccessModel(facility: { slug: string; name: string })
 export function FacilityCard({ facility }: { facility: Facility }) {
   const navigate = useNavigate();
   const accessModel = getFacilityAccessModel(facility);
+  const FacilityIcon = getFacilityIcon(facility);
 
   const handleCardClick = (e: React.MouseEvent<HTMLElement>) => {
     // If the click is inside an explicit interactive link or button (e.g., Book Court, Get Pass, or an anchor tag), don't intercept it
@@ -67,19 +69,17 @@ export function FacilityCard({ facility }: { facility: Facility }) {
       <div>
         {/* Top header row: Category Icon + Status Badge (only if non-active) */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-[var(--color-border)] text-[var(--color-maroon)] shadow-2xs">
-            {accessModel === "padel" ? (
-              <Activity size={20} className="text-[var(--color-maroon)]" />
-            ) : accessModel === "gym" ? (
-              <Dumbbell size={20} className="text-[var(--color-navy)]" />
-            ) : (
-              <Activity size={20} className="text-[var(--color-maroon)]" />
-            )}
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-accent)] shadow-2xs">
+            <FacilityIcon
+              size={20}
+              aria-hidden="true"
+              className={accessModel === "gym" ? "text-[var(--color-ink)]" : "text-[var(--color-accent)]"}
+            />
           </div>
 
           {facility.status !== "active" && (
             <span
-              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${statusInfo.badgeClass}`}
+              className={`rounded-full border px-2 py-0.5 text-xs font-medium ${statusInfo.badgeClass}`}
             >
               {statusInfo.label}
             </span>
@@ -89,25 +89,25 @@ export function FacilityCard({ facility }: { facility: Facility }) {
         {/* Facility Name (with clickable link to detail page) */}
         <Link
           to={`/facilities/${facility.slug}`}
-          className="mt-3 block text-sm font-semibold text-[var(--color-navy)] hover:text-[var(--color-maroon)] transition-colors"
+          className="mt-3 block text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)] transition-colors"
         >
           {facility.name}
         </Link>
 
         {accessModel === "gym" && (
-          <p className="mt-1 text-[11px] font-medium text-[var(--color-navy-soft)]">
+          <p className="mt-1 text-xs font-medium text-[var(--color-ink-soft)]">
             New Gym (Pass) &bull; Old Gym (Free)
           </p>
         )}
 
         {facility.status === "reserved" && facility.reservedFor && (
-          <p className="mt-1 text-[11px] font-medium text-purple-700 truncate">
+          <p className="mt-1 text-xs font-medium text-purple-700 truncate">
             Reserved for: {facility.reservedFor}
           </p>
         )}
 
         {facility.status !== "active" && facility.statusNote && (
-          <p className="mt-1 text-[11px] text-gray-500 line-clamp-1">
+          <p className="mt-1 text-xs text-gray-500 line-clamp-1">
             {facility.statusNote}
           </p>
         )}
@@ -126,7 +126,7 @@ export function FacilityCard({ facility }: { facility: Facility }) {
             </Link>
             <Link
               to={`/facilities/${facility.slug}`}
-              className="text-xs font-medium text-[var(--color-navy-soft)] hover:text-[var(--color-maroon)]"
+              className="text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-accent)]"
             >
               Schedule
             </Link>
@@ -142,7 +142,7 @@ export function FacilityCard({ facility }: { facility: Facility }) {
             </Link>
             <Link
               to={`/facilities/${facility.slug}`}
-              className="text-xs font-medium text-[var(--color-navy-soft)] hover:text-[var(--color-maroon)]"
+              className="text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-accent)]"
             >
               Schedule
             </Link>
@@ -150,7 +150,7 @@ export function FacilityCard({ facility }: { facility: Facility }) {
         ) : (
           <Link
             to={`/facilities/${facility.slug}`}
-            className="flex items-center justify-between text-xs font-medium text-[var(--color-maroon)] hover:underline"
+            className="flex items-center justify-between text-xs font-medium text-[var(--color-accent)] hover:underline"
           >
             <span>View Schedule</span>
             <ArrowRight
