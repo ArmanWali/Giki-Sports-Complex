@@ -67,12 +67,12 @@ export function AnnouncementsSection() {
       <div className="border-b border-[var(--color-border)] pb-3">
         <h2
           id="announcements-heading"
-          className="font-display text-xl font-bold tracking-tight text-[var(--color-navy)] sm:text-2xl"
+          className="font-display text-xl font-bold tracking-tight text-[var(--color-ink)] sm:text-2xl"
         >
           Campus Announcements
         </h2>
-        <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
-          Official notices, court maintenance schedules, and operational updates.
+        <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+          Notices and closures.
         </p>
       </div>
 
@@ -85,7 +85,7 @@ export function AnnouncementsSection() {
         >
           <div className="flex items-center gap-3">
             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-maroon)] border-t-transparent" />
-            <span className="text-xs font-medium text-[var(--color-navy-soft)]">
+            <span className="text-xs font-medium text-[var(--color-ink-soft)]">
               Loading announcements...
             </span>
           </div>
@@ -118,8 +118,8 @@ export function AnnouncementsSection() {
           aria-label="No announcements"
           className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center"
         >
-          <p className="text-xs text-[var(--color-navy-soft)]">
-            No announcements published yet. Check back soon for campus sports updates.
+          <p className="text-xs text-[var(--color-ink-soft)]">
+            No announcements yet.
           </p>
         </div>
       )}
@@ -130,24 +130,24 @@ export function AnnouncementsSection() {
           {items.map((item) => (
             <article
               key={item.id}
-              className="rounded-xl border border-[var(--color-border)] bg-white p-5 shadow-xs flex flex-col justify-between"
+              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-xs flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                     Announcement
                   </span>
                   <time
                     dateTime={item.publishedAt}
-                    className="text-[11px] text-[var(--color-navy-soft)] font-medium"
+                    className="text-xs text-[var(--color-ink-soft)] font-medium"
                   >
                     {formatContentDate(item.publishedAt)}
                   </time>
                 </div>
-                <h3 className="font-display font-semibold text-base text-[var(--color-navy)] leading-snug">
+                <h3 className="font-display font-semibold text-base text-[var(--color-ink)] leading-snug">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--color-navy-soft)] whitespace-pre-line">
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-soft)] whitespace-pre-line">
                   {item.content}
                 </p>
               </div>

@@ -151,7 +151,7 @@ export function EditFacilityModal({
       />
 
       {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-lg rounded-2xl border border-[var(--color-gold)]/40 bg-white p-6 shadow-2xl transition-all sm:p-8">
+      <div className="relative w-full max-w-lg rounded-2xl border border-[var(--color-gold)]/40 bg-[var(--color-card)] p-6 shadow-2xl transition-all sm:p-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <div className="flex items-center gap-3">
@@ -161,11 +161,11 @@ export function EditFacilityModal({
             <div>
               <h2
                 id="edit-facility-title"
-                className="font-display text-lg font-bold text-[var(--color-navy)]"
+                className="font-display text-lg font-bold text-[var(--color-ink)]"
               >
                 Edit Facility Details
               </h2>
-              <p className="text-xs text-[var(--color-navy-soft)]">
+              <p className="text-xs text-[var(--color-ink-soft)]">
                 Update name, operational availability status, and details.
               </p>
             </div>
@@ -198,7 +198,7 @@ export function EditFacilityModal({
           <div>
             <label
               htmlFor="edit-facility-name-input"
-              className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+              className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
             >
               Facility Name <span className="text-red-500">*</span>
             </label>
@@ -213,14 +213,14 @@ export function EditFacilityModal({
                 disabled={isSubmitting}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-[var(--color-navy)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-[var(--color-ink)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
               />
             </div>
           </div>
 
           {/* Operational Status */}
           <div>
-            <label className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider">
               Operational Status <span className="text-red-500">*</span>
             </label>
             <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -231,7 +231,7 @@ export function EditFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "active"
                     ? "border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-emerald-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -244,7 +244,7 @@ export function EditFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "reserved"
                     ? "border-purple-600 bg-purple-50 text-purple-900 font-semibold ring-1 ring-purple-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-purple-500" />
@@ -257,7 +257,7 @@ export function EditFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "maintenance"
                     ? "border-amber-600 bg-amber-50 text-amber-900 font-semibold ring-1 ring-amber-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-amber-500" />
@@ -270,7 +270,7 @@ export function EditFacilityModal({
                 className={`flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                   status === "closed"
                     ? "border-red-600 bg-red-50 text-red-900 font-semibold ring-1 ring-red-600"
-                    : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    : "border-gray-200 bg-[var(--color-card)] text-gray-600 hover:bg-gray-50"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-red-500" />
@@ -284,9 +284,9 @@ export function EditFacilityModal({
                 <div>
                   <label
                     htmlFor="edit-facility-reserved-for-input"
-                    className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                    className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
                   >
-                    Reserved For <span className="text-gray-400 text-[10px] lowercase">(optional event / society name)</span>
+                    Reserved For <span className="text-gray-400 text-xs lowercase">(optional event / society name)</span>
                   </label>
                   <input
                     id="edit-facility-reserved-for-input"
@@ -297,7 +297,7 @@ export function EditFacilityModal({
                     value={reservedFor}
                     onChange={(e) => setReservedFor(e.target.value)}
                     placeholder="e.g. ACM Gaming Tournament, GIKI Sports Gala, Badminton Trials"
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-[var(--color-navy)] placeholder-gray-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)] placeholder-gray-400 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
                   />
                 </div>
               )}
@@ -308,20 +308,20 @@ export function EditFacilityModal({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="edit-facility-status-until-input"
-                      className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                      className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
                     >
                       {status === "reserved"
                         ? "Reserved Until"
                         : status === "maintenance"
                         ? "Maintenance Until"
                         : "Closed Until"}{" "}
-                      <span className="text-gray-400 text-[10px] lowercase">(optional auto-revert to active)</span>
+                      <span className="text-gray-400 text-xs lowercase">(optional auto-revert to active)</span>
                     </label>
                     {statusUntil && (
                       <button
                         type="button"
                         onClick={() => setStatusUntil("")}
-                        className="text-[10px] text-red-600 hover:underline cursor-pointer"
+                        className="text-xs text-red-600 hover:underline cursor-pointer"
                       >
                         Clear time
                       </button>
@@ -334,9 +334,9 @@ export function EditFacilityModal({
                     disabled={isSubmitting}
                     value={statusUntil}
                     onChange={(e) => setStatusUntil(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
                   />
-                  <p className="mt-1 text-[11px] text-gray-500">
+                  <p className="mt-1 text-xs text-gray-500">
                     When this time completes, the facility status automatically reverts to <strong className="text-emerald-700">Active</strong>.
                   </p>
                 </div>
@@ -346,9 +346,9 @@ export function EditFacilityModal({
               <div>
                 <label
                   htmlFor="edit-facility-status-note-input"
-                  className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                  className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
                 >
-                  Status Note / Reason <span className="text-gray-400 text-[10px] lowercase">(optional notice for campus users)</span>
+                  Status Note / Reason <span className="text-gray-400 text-xs lowercase">(optional notice for campus users)</span>
                 </label>
                 <input
                   id="edit-facility-status-note-input"
@@ -367,7 +367,7 @@ export function EditFacilityModal({
                       ? "e.g. Closed for semester break."
                       : "e.g. Operational for all students and faculty."
                   }
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-[var(--color-navy)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                  className="mt-1 w-full rounded-lg border border-gray-300 bg-[var(--color-card)] px-3 py-1.5 text-xs text-[var(--color-ink)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
                 />
               </div>
             </div>
@@ -378,11 +378,11 @@ export function EditFacilityModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="edit-facility-description-input"
-                className="block text-xs font-semibold text-[var(--color-navy)] uppercase tracking-wider"
+                className="block text-xs font-semibold text-[var(--color-ink)] uppercase tracking-wider"
               >
-                Description <span className="text-gray-400 text-[10px] lowercase">(optional)</span>
+                Description <span className="text-gray-400 text-xs lowercase">(optional)</span>
               </label>
-              <span className="text-[11px] text-gray-400">
+              <span className="text-xs text-gray-400">
                 {description.length} / 2,000
               </span>
             </div>
@@ -396,7 +396,7 @@ export function EditFacilityModal({
                 placeholder="Write an informative description for students, faculty, and campus athletes..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 p-3 text-xs text-[var(--color-navy)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
+                className="w-full rounded-lg border border-gray-300 p-3 text-xs text-[var(--color-ink)] placeholder-gray-400 focus:border-[var(--color-maroon)] focus:outline-none focus:ring-1 focus:ring-[var(--color-maroon)]"
               />
             </div>
           </div>

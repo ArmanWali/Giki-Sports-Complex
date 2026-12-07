@@ -170,7 +170,7 @@ export function TimePicker({
     <div ref={containerRef} className="relative w-full">
       {/* Visual Trigger Card */}
       <div
-        className={`group flex items-center justify-between rounded-lg border bg-white px-2.5 py-1.5 shadow-2xs transition-all ${
+        className={`group flex items-center justify-between rounded-lg border bg-[var(--color-card)] px-2.5 py-1.5 shadow-2xs transition-all ${
           isOpen
             ? "border-[var(--color-maroon)] ring-2 ring-[var(--color-maroon)]/15 shadow-sm"
             : "border-[var(--color-border)] hover:border-gray-400"
@@ -178,13 +178,13 @@ export function TimePicker({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--color-maroon)]/10 text-[var(--color-maroon)]">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--color-maroon)]/10 text-[var(--color-accent)]">
             <Clock size={13} />
           </div>
 
           <div className="flex flex-col min-w-0">
             {formattedDisplay ? (
-              <span className="text-xs font-bold text-[var(--color-navy)] truncate">
+              <span className="text-xs font-bold text-[var(--color-ink)] truncate">
                 {formattedDisplay}
               </span>
             ) : (
@@ -204,7 +204,7 @@ export function TimePicker({
               onClick={() => onChange("24:00:00")}
               data-testid={midnightButtonTestId}
               aria-label="Set 24:00:00 (Midnight)"
-              className="rounded-md border border-[var(--color-maroon)]/30 bg-rose-50/80 px-2 py-0.5 text-[10px] font-bold text-[var(--color-maroon)] hover:bg-[var(--color-maroon)] hover:text-white transition-all cursor-pointer shadow-2xs"
+              className="rounded-md border border-[var(--color-maroon)]/30 bg-rose-50/80 px-2 py-0.5 text-xs font-bold text-[var(--color-accent)] hover:bg-[var(--color-maroon)] hover:text-white transition-all cursor-pointer shadow-2xs"
             >
               Set 24:00:00
             </button>
@@ -215,11 +215,11 @@ export function TimePicker({
             disabled={disabled}
             onClick={() => setIsOpen((prev) => !prev)}
             aria-label={`Toggle ${ariaLabel.toLowerCase()} picker`}
-            className="rounded p-1 text-gray-400 hover:text-[var(--color-navy)] hover:bg-gray-100 transition-colors cursor-pointer"
+            className="rounded p-1 text-gray-400 hover:text-[var(--color-ink)] hover:bg-gray-100 transition-colors cursor-pointer"
           >
             <ChevronDown
               size={14}
-              className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-[var(--color-maroon)]" : ""}`}
+              className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-[var(--color-accent)]" : ""}`}
             />
           </button>
         </div>
@@ -243,22 +243,22 @@ export function TimePicker({
         <div
           role="dialog"
           aria-label={`${ariaLabel} selector`}
-          className="absolute left-0 z-50 mt-1.5 w-80 max-w-[92vw] rounded-2xl border border-gray-200 bg-white/95 p-3.5 shadow-2xl backdrop-blur-md ring-1 ring-black/5 animate-in fade-in zoom-in-95"
+          className="absolute left-0 z-50 mt-1.5 w-80 max-w-[92vw] rounded-2xl border border-gray-200 bg-[var(--color-card)]/95 p-3.5 shadow-2xl backdrop-blur-md ring-1 ring-black/5 animate-in fade-in zoom-in-95"
         >
           {/* Header & Tabs */}
           <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-            <div className="flex items-center gap-1 text-xs font-bold text-[var(--color-navy)]">
+            <div className="flex items-center gap-1 text-xs font-bold text-[var(--color-ink)]">
               <Sparkles size={13} className="text-[var(--color-gold-dark)]" />
               <span>Select {ariaLabel}</span>
             </div>
 
-            <div className="flex items-center rounded-lg bg-gray-100 p-0.5 text-[11px] font-medium">
+            <div className="flex items-center rounded-lg bg-gray-100 p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setActiveTab("slots")}
                 className={`rounded-md px-2 py-1 transition-all cursor-pointer ${
                   activeTab === "slots"
-                    ? "bg-white font-bold text-[var(--color-maroon)] shadow-xs"
+                    ? "bg-[var(--color-card)] font-bold text-[var(--color-accent)] shadow-xs"
                     : "text-gray-500 hover:text-gray-900"
                 }`}
               >
@@ -269,7 +269,7 @@ export function TimePicker({
                 onClick={() => setActiveTab("custom")}
                 className={`rounded-md px-2 py-1 transition-all cursor-pointer ${
                   activeTab === "custom"
-                    ? "bg-white font-bold text-[var(--color-maroon)] shadow-xs"
+                    ? "bg-[var(--color-card)] font-bold text-[var(--color-accent)] shadow-xs"
                     : "text-gray-500 hover:text-gray-900"
                 }`}
               >
@@ -280,7 +280,7 @@ export function TimePicker({
 
           {/* Quick Presets Bar */}
           <div className="mt-2.5">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">
               Quick Presets
             </span>
             <div className="flex flex-wrap gap-1">
@@ -291,7 +291,7 @@ export function TimePicker({
                     key={preset.value}
                     type="button"
                     onClick={() => handleSlotSelect(preset.value)}
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition-all cursor-pointer ${
                       isSelected
                         ? "bg-[var(--color-maroon)] text-white shadow-xs scale-105"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -321,7 +321,7 @@ export function TimePicker({
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-[var(--color-maroon)] text-white font-bold shadow-xs"
-                        : "text-[var(--color-navy)] hover:bg-gray-100/80 font-medium"
+                        : "text-[var(--color-ink)] hover:bg-gray-100/80 font-medium"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -354,7 +354,7 @@ export function TimePicker({
 
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`font-mono text-[10px] ${
+                        className={`font-mono text-xs ${
                           isSelected ? "text-white/80" : "text-gray-400"
                         }`}
                       >
@@ -372,7 +372,7 @@ export function TimePicker({
               <div className="flex items-center justify-center gap-2 py-2">
                 {/* Hours Selector */}
                 <div className="flex flex-col items-center">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+                  <span className="text-xs font-semibold text-gray-400 uppercase mb-1">
                     Hour
                   </span>
                   <select
@@ -380,7 +380,7 @@ export function TimePicker({
                     onChange={(e) =>
                       handleApplyCustom(Number(e.target.value), customMinute, customPeriod)
                     }
-                    className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm font-bold text-[var(--color-navy)] shadow-2xs focus:border-[var(--color-maroon)] focus:outline-none cursor-pointer"
+                    className="rounded-lg border border-gray-300 bg-[var(--color-card)] px-2 py-1.5 text-sm font-bold text-[var(--color-ink)] shadow-2xs focus:border-[var(--color-maroon)] focus:outline-none cursor-pointer"
                   >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
                       <option key={h} value={h}>
@@ -394,7 +394,7 @@ export function TimePicker({
 
                 {/* Minutes Selector */}
                 <div className="flex flex-col items-center">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+                  <span className="text-xs font-semibold text-gray-400 uppercase mb-1">
                     Min
                   </span>
                   <select
@@ -402,7 +402,7 @@ export function TimePicker({
                     onChange={(e) =>
                       handleApplyCustom(customHour, Number(e.target.value), customPeriod)
                     }
-                    className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm font-bold text-[var(--color-navy)] shadow-2xs focus:border-[var(--color-maroon)] focus:outline-none cursor-pointer"
+                    className="rounded-lg border border-gray-300 bg-[var(--color-card)] px-2 py-1.5 text-sm font-bold text-[var(--color-ink)] shadow-2xs focus:border-[var(--color-maroon)] focus:outline-none cursor-pointer"
                   >
                     {[0, 15, 30, 45].map((m) => (
                       <option key={m} value={m}>
@@ -414,10 +414,10 @@ export function TimePicker({
 
                 {/* AM / PM Segmented Toggle */}
                 <div className="flex flex-col items-center ml-2">
-                  <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+                  <span className="text-xs font-semibold text-gray-400 uppercase mb-1">
                     Period
                   </span>
-                  <div className="flex rounded-lg border border-gray-300 bg-white p-0.5 shadow-2xs">
+                  <div className="flex rounded-lg border border-gray-300 bg-[var(--color-card)] p-0.5 shadow-2xs">
                     <button
                       type="button"
                       onClick={() => handleApplyCustom(customHour, customMinute, "AM")}
@@ -445,9 +445,9 @@ export function TimePicker({
               </div>
 
               {/* Direct manual input option */}
-              <div className="mt-2 pt-2 border-t border-gray-200/80 flex items-center justify-between text-[11px]">
+              <div className="mt-2 pt-2 border-t border-gray-200/80 flex items-center justify-between text-xs">
                 <span className="text-gray-500">Selected value:</span>
-                <span className="font-mono font-bold text-[var(--color-maroon)]">
+                <span className="font-mono font-bold text-[var(--color-accent)]">
                   {value || "--:--:--"} ({formattedDisplay})
                 </span>
               </div>

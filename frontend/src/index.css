@@ -1,15 +1,32 @@
 @import "tailwindcss";
 
+/* Dark styles follow the data-theme attribute set by src/theme.ts, not the OS directly. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Colour tokens.
+ *  - Brand (maroon / navy / gold): used as FILLS with light text on top. Nearly the same in both themes.
+ *  - Semantic (ink / accent / bg / card / surface / border): text and surfaces. These flip in dark mode.
+ * Components use `text-[var(--color-ink)]` for body text and `bg-[var(--color-navy)]` for navy fills,
+ * so the two can change independently.
+ */
 :root {
+  color-scheme: light;
+
   --color-maroon: #611220;
   --color-maroon-dark: #470c17;
   --color-gold: #c9a227;
   --color-gold-light: #d4af6a;
+  --color-gold-dark: #8a6d0f;
   --color-navy: #17284d;
   --color-navy-soft: #425070;
+
+  --color-ink: #17284d;
+  --color-ink-soft: #425070;
+  --color-accent: #611220;
   --color-bg: #ffffff;
+  --color-card: #ffffff;
   --color-surface: #f8f6f1;
-  /* soft cream card surface against the white page */
   --color-border: #e7e1d3;
 
   --font-display: "Oswald", "Arial Narrow", sans-serif;
@@ -27,13 +44,143 @@
   --color-border-soft: #e7e1d3;
   --font-display: "Oswald", "Arial Narrow", sans-serif;
   --font-body: "Inter", "Segoe UI", sans-serif;
+
+  /* Legibility: text steps are one notch larger than Tailwind's defaults. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.3rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6rem;
 }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-maroon: #8a1f33;
+  --color-maroon-dark: #a3273f;
+  --color-navy: #24386a;
+  --color-navy-soft: #5a6a90;
+  --color-gold-dark: #e0bd4f;
+
+  --color-ink: #e9edf5;
+  --color-ink-soft: #aeb8cc;
+  --color-accent: #f2a3ae;
+  --color-bg: #0d1320;
+  --color-card: #151c2c;
+  --color-surface: #1a2336;
+  --color-border: #2e3a54;
+
+  /*
+   * Tailwind palette remap. Convention used across the app:
+   *   50–100  → tinted backgrounds   (become deep tints)
+   *   600–950 → text on those tints  (become light tints)
+   *   200–500 → left alone, except borders which are handled below.
+   */
+  --color-gray-50: #1a2336;
+  --color-gray-100: #1f293d;
+  --color-gray-200: #2a3550;
+  --color-gray-300: #3b4866;
+  --color-gray-400: #8f9ab3;
+  --color-gray-500: #a5afc4;
+  --color-gray-600: #bac3d5;
+  --color-gray-700: #ccd3e2;
+  --color-gray-800: #dde2ec;
+  --color-gray-900: #eef1f6;
+
+  --color-neutral-50: #1a2336;
+  --color-neutral-100: #1f293d;
+  --color-neutral-200: #2a3550;
+  --color-neutral-400: #8f9ab3;
+  --color-neutral-500: #a5afc4;
+  --color-stone-50: #1a2336;
+
+  --color-slate-100: #1f293d;
+  --color-slate-500: #a5afc4;
+  --color-slate-600: #bac3d5;
+  --color-slate-700: #ccd3e2;
+  --color-slate-900: #eef1f6;
+
+  --color-red-50: #33141a;
+  --color-red-100: #451a22;
+  --color-red-600: #fb8a8a;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-red-950: #fff1f1;
+
+  --color-rose-50: #34141f;
+  --color-rose-700: #fda4b8;
+
+  --color-amber-50: #33240a;
+  --color-amber-100: #44300d;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+
+  --color-emerald-50: #0c2a21;
+  --color-emerald-100: #103a2d;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-emerald-950: #ecfdf5;
+
+  --color-green-50: #0d2a17;
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-green-900: #dcfce7;
+
+  --color-teal-50: #0b2a2a;
+
+  --color-blue-50: #101f3d;
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+  --color-blue-900: #dbeafe;
+
+  --color-indigo-50: #171c40;
+  --color-indigo-100: #1f2555;
+  --color-indigo-500: #a5b4fc;
+  --color-indigo-800: #c7d2fe;
+  --color-indigo-900: #e0e7ff;
+  --color-indigo-950: #eef2ff;
+
+  --color-purple-50: #24143d;
+  --color-purple-600: #c084fc;
+  --color-purple-700: #d8b4fe;
+  --color-purple-900: #f3e8ff;
+}
+
+/* Dark mode: tinted-panel borders (the 200/300 steps are also used as light text on brand fills,
+   so only the border utilities are retargeted, not the variables). */
+[data-theme="dark"] :is(.border-red-200, .border-red-300, .border-red-200\/80) { border-color: #6b2630; }
+[data-theme="dark"] :is(.border-amber-200, .border-amber-300) { border-color: #6b4d12; }
+[data-theme="dark"] :is(.border-emerald-100, .border-emerald-200, .border-emerald-300, .border-emerald-200\/80, .border-green-200) { border-color: #1c5a45; }
+[data-theme="dark"] .border-blue-200 { border-color: #24427a; }
+[data-theme="dark"] :is(.border-indigo-200, .border-indigo-300, .border-indigo-200\/80) { border-color: #343c85; }
+[data-theme="dark"] .border-purple-200 { border-color: #4a2a7a; }
+
+/* Dark mode: solid status fills that carry white text keep their original strength. */
+[data-theme="dark"] .bg-red-600 { background-color: #dc2626; }
+[data-theme="dark"] .hover\:bg-red-700:hover { background-color: #b91c1c; }
+[data-theme="dark"] .bg-emerald-700 { background-color: #047857; }
+[data-theme="dark"] :is(.bg-emerald-800, .hover\:bg-emerald-800:hover) { background-color: #065f46; }
+[data-theme="dark"] .bg-purple-950\/40 { background-color: rgb(59 7 100 / 0.4); }
+[data-theme="dark"] .bg-amber-950\/40 { background-color: rgb(69 26 3 / 0.4); }
+[data-theme="dark"] .bg-slate-900\/50 { background-color: rgb(15 23 42 / 0.5); }
 
 html,
 body {
   background: var(--color-bg);
-  color: var(--color-navy);
+  color: var(--color-ink);
   font-family: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keep anchored sections clear of the sticky header. */
+  scroll-padding-top: 5rem;
 }
 
 h1,
@@ -50,7 +197,43 @@ h3,
   outline-offset: 2px;
 }
 
+/* Skip link: first tab stop on every page, visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 0.5rem;
+  background: var(--color-gold);
+  color: #17284d;
+  padding: 0.6rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: top 0.15s;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* Touch devices: controls are at least 44px tall (WCAG 2.5.5 target size). */
+@media (pointer: coarse) {
+  button,
+  select,
+  [role="button"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+    min-height: 44px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 20px;
+    min-height: 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

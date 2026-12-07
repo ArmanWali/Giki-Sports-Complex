@@ -39,11 +39,11 @@ export function FacilitiesGrid({
       {/* Directory Title */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h2 className="font-display text-lg font-bold text-[var(--color-navy)]">
+          <h2 className="font-display text-xl font-bold tracking-tight text-[var(--color-ink)] sm:text-2xl">
             Facilities
           </h2>
           {!isLoading && !error && (
-            <span className="text-xs text-[var(--color-navy-soft)]">
+            <span className="text-xs text-[var(--color-ink-soft)]">
               {facilities.length} {facilities.length === 1 ? "facility" : "facilities"}
             </span>
           )}
@@ -67,7 +67,7 @@ export function FacilitiesGrid({
       {isLoading && (
         <div
           data-testid="facilities-loading"
-          className="mt-4 flex items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] py-12 text-sm text-[var(--color-navy-soft)]"
+          className="mt-4 flex items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] py-12 text-sm text-[var(--color-ink-soft)]"
         >
           <div className="flex items-center gap-2">
             <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-maroon)] border-t-transparent" />
@@ -98,9 +98,9 @@ export function FacilitiesGrid({
       {!isLoading && !error && facilities.length === 0 && (
         <div
           data-testid="facilities-empty"
-          className="mt-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-navy-soft)]"
+          className="mt-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-ink-soft)]"
         >
-          <p className="font-semibold text-[var(--color-navy)]">No facilities available</p>
+          <p className="font-semibold text-[var(--color-ink)]">No facilities available</p>
           <p className="mt-1 text-xs">
             There are currently no sports facilities listed in the database.
           </p>

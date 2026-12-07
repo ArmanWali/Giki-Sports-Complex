@@ -6,10 +6,12 @@ import { AnnouncementsSection } from "../components/AnnouncementsSection";
 import { AchievementsSection } from "../components/AchievementsSection";
 import { FacilitiesGrid } from "../components/FacilitiesGrid";
 import { Footer } from "../components/Footer";
+import { usePageTitle } from "../components/ScrollManager";
 import { api } from "../api";
 import type { Facility } from "../types";
 
 export function Home() {
+  usePageTitle(null);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,9 +57,9 @@ export function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[var(--color-bg)]">
       <Navbar />
-      <main className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-8">
+      <main id="main" className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-6 sm:px-6 sm:py-8">
         <Hero />
         <StatsStrip facilityCount={facilities.length} />
         <FacilitiesGrid

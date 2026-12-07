@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { Link, useLocation } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
@@ -24,6 +25,7 @@ function formatDraftDate(isoString: string): string {
 }
 
 export function AdminContent() {
+  usePageTitle("Manage content");
   const location = useLocation();
   const { user, isLoading, checkError, retryCheckSession } = useAuth();
 
@@ -115,10 +117,10 @@ export function AdminContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-[var(--color-card)]">
       <Navbar />
 
-      <main className="flex-1 py-10 px-6 max-w-6xl mx-auto w-full">
+      <main id="main" className="flex-1 py-10 px-6 max-w-6xl mx-auto w-full">
         {/* State 1: Initial Session Check in progress */}
         {isLoading && (
           <div
@@ -127,7 +129,7 @@ export function AdminContent() {
             className="flex flex-col items-center justify-center py-20 space-y-3"
           >
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-maroon)]" />
-            <p className="text-sm text-[var(--color-navy-soft)]">
+            <p className="text-sm text-[var(--color-ink-soft)]">
               Checking authorization...
             </p>
           </div>
@@ -162,10 +164,10 @@ export function AdminContent() {
             aria-label="Sign In Required"
             className="max-w-xl mx-auto my-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center"
           >
-            <h2 className="text-xl font-bold text-[var(--color-navy)]">
+            <h2 className="text-xl font-bold text-[var(--color-ink)]">
               Sign In Required
             </h2>
-            <p className="mt-2 text-sm text-[var(--color-navy-soft)]">
+            <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
               You must be signed in with a Sports Director or Administrator account
               to manage content drafts.
             </p>
@@ -195,7 +197,7 @@ export function AdminContent() {
             <div className="mt-6">
               <Link
                 to="/"
-                className="inline-block px-4 py-2 rounded-md border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                className="inline-block px-4 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
               >
                 Return to Home
               </Link>
@@ -228,10 +230,10 @@ export function AdminContent() {
             <div className="border-b border-[var(--color-border)] pb-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight text-[var(--color-navy)] sm:text-3xl font-display">
+                  <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl font-display">
                     Content Drafts
                   </h1>
-                  <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
+                  <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                     Showing up to 50 most recently updated drafts. Older drafts
                     or pagination are not supported yet.
                   </p>
@@ -255,7 +257,7 @@ export function AdminContent() {
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
                     filter === "all"
                       ? "bg-[var(--color-maroon)] text-white shadow-sm"
-                      : "text-[var(--color-navy-soft)] hover:bg-[var(--color-surface)] hover:text-[var(--color-navy)]"
+                      : "text-[var(--color-ink-soft)] hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)]"
                   }`}
                 >
                   All
@@ -267,7 +269,7 @@ export function AdminContent() {
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
                     filter === "announcement"
                       ? "bg-[var(--color-maroon)] text-white shadow-sm"
-                      : "text-[var(--color-navy-soft)] hover:bg-[var(--color-surface)] hover:text-[var(--color-navy)]"
+                      : "text-[var(--color-ink-soft)] hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)]"
                   }`}
                 >
                   Announcements
@@ -279,7 +281,7 @@ export function AdminContent() {
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
                     filter === "achievement"
                       ? "bg-[var(--color-maroon)] text-white shadow-sm"
-                      : "text-[var(--color-navy-soft)] hover:bg-[var(--color-surface)] hover:text-[var(--color-navy)]"
+                      : "text-[var(--color-ink-soft)] hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)]"
                   }`}
                 >
                   Achievements
@@ -295,7 +297,7 @@ export function AdminContent() {
                 className="flex flex-col items-center justify-center py-16 space-y-3"
               >
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-maroon)]" />
-                <p className="text-sm text-[var(--color-navy-soft)]">
+                <p className="text-sm text-[var(--color-ink-soft)]">
                   Loading drafts...
                 </p>
               </div>
@@ -327,10 +329,10 @@ export function AdminContent() {
                 data-testid="empty-drafts"
                 className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-12 text-center"
               >
-                <p className="text-base font-medium text-[var(--color-navy)]">
+                <p className="text-base font-medium text-[var(--color-ink)]">
                   No drafts found.
                 </p>
-                <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
+                <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                   {filter === "all"
                     ? "There are currently no saved drafts."
                     : `There are currently no saved ${filter} drafts.`}
@@ -340,31 +342,31 @@ export function AdminContent() {
 
             {/* Populated Drafts Table / List */}
             {hasFetched && !draftsLoading && !draftsError && drafts.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-xs">
+              <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xs">
                 <table className="min-w-full divide-y divide-[var(--color-border)]">
                   <thead className="bg-[var(--color-surface)]">
                     <tr>
                       <th
                         scope="col"
-                        className="py-3.5 pl-6 pr-3 text-left text-xs font-semibold text-[var(--color-navy)]"
+                        className="py-3.5 pl-6 pr-3 text-left text-xs font-semibold text-[var(--color-ink)]"
                       >
                         Title
                       </th>
                       <th
                         scope="col"
-                        className="px-3 py-3.5 text-left text-xs font-semibold text-[var(--color-navy)]"
+                        className="px-3 py-3.5 text-left text-xs font-semibold text-[var(--color-ink)]"
                       >
                         Kind
                       </th>
                       <th
                         scope="col"
-                        className="py-3.5 pl-3 pr-4 text-left text-xs font-semibold text-[var(--color-navy)]"
+                        className="py-3.5 pl-3 pr-4 text-left text-xs font-semibold text-[var(--color-ink)]"
                       >
                         Last Updated
                       </th>
                       <th
                         scope="col"
-                        className="py-3.5 pl-2 pr-6 text-right text-xs font-semibold text-[var(--color-navy)]"
+                        className="py-3.5 pl-2 pr-6 text-right text-xs font-semibold text-[var(--color-ink)]"
                       >
                         <span className="sr-only">Actions</span>
                       </th>
@@ -381,7 +383,7 @@ export function AdminContent() {
 
                       return (
                         <tr key={draft.id} className="hover:bg-neutral-50/50">
-                          <td className="py-4 pl-6 pr-3 text-sm text-[var(--color-navy)]">
+                          <td className="py-4 pl-6 pr-3 text-sm text-[var(--color-ink)]">
                             <Link
                               to={`/admin/content/${draft.id}`}
                               className="group block"
@@ -389,8 +391,8 @@ export function AdminContent() {
                               <span
                                 className={
                                   isUntitled
-                                    ? "italic text-neutral-400 group-hover:text-[var(--color-maroon)]"
-                                    : "font-semibold text-[var(--color-navy)] group-hover:text-[var(--color-maroon)] group-hover:underline"
+                                    ? "italic text-neutral-400 group-hover:text-[var(--color-accent)]"
+                                    : "font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)] group-hover:underline"
                                 }
                               >
                                 {displayTitle}
@@ -410,7 +412,7 @@ export function AdminContent() {
                                 : "Achievement"}
                             </span>
                           </td>
-                          <td className="py-4 pl-3 pr-4 text-xs text-[var(--color-navy-soft)] whitespace-nowrap">
+                          <td className="py-4 pl-3 pr-4 text-xs text-[var(--color-ink-soft)] whitespace-nowrap">
                             <time dateTime={draft.updatedAt}>
                               {formatDraftDate(draft.updatedAt)}
                             </time>
@@ -418,7 +420,7 @@ export function AdminContent() {
                           <td className="py-4 pl-2 pr-6 text-right text-xs whitespace-nowrap">
                             <Link
                               to={`/admin/content/${draft.id}`}
-                              className="font-semibold text-[var(--color-maroon)] hover:underline"
+                              className="font-semibold text-[var(--color-accent)] hover:underline"
                               aria-label={`Open draft ${displayTitle}`}
                             >
                               Open
@@ -435,7 +437,9 @@ export function AdminContent() {
         )}
       </main>
 
-      <Footer />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
+        <Footer />
+      </div>
     </div>
   );
 }

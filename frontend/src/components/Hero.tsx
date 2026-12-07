@@ -1,18 +1,18 @@
 import { Link } from "react-router-dom";
-import { ArrowDown, Calendar, Dumbbell, Activity } from "lucide-react";
+import { ArrowDown, Calendar, Dumbbell } from "lucide-react";
+import { PadelRacket } from "./sportIcons";
+
+const quickLinkClass =
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-gold)]/40 bg-black/25 px-4 py-2 text-sm font-medium text-[#F3E6C4] transition-colors hover:bg-black/45 hover:border-[var(--color-gold)]";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-[var(--color-gold)] bg-radial-[at_top] from-[#8B1E2D] to-[var(--color-maroon)] px-6 py-12 text-center sm:py-16 shadow-sm">
-      {/* Subtle background ambient pattern */}
+    <section
+      aria-labelledby="hero-heading"
+      className="relative overflow-hidden rounded-2xl border border-[var(--color-gold)] bg-[#611220] px-6 py-12 text-center shadow-sm sm:py-16"
+    >
       <div
-        className="pointer-events-none absolute inset-0 opacity-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(#F3E6C4 1px, transparent 1px), radial-gradient(#F3E6C4 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-          backgroundPosition: "0 0, 12px 12px",
-        }}
+        className="pointer-events-none absolute inset-0 bg-radial-[at_top] from-[#8B1E2D] to-[#611220]"
         aria-hidden="true"
       />
 
@@ -20,51 +20,43 @@ export function Hero() {
         <img
           src="/giki-logo.png"
           alt="GIKI crest"
-          className="mx-auto mb-3.5 h-16 w-16 object-contain drop-shadow-sm"
+          className="mx-auto mb-4 h-16 w-16 object-contain drop-shadow-sm"
         />
-        <p className="text-xs font-medium uppercase tracking-widest text-[var(--color-gold-light)]">
+        <p className="text-sm font-medium uppercase tracking-widest text-[#e6c98a]">
           Ghulam Ishaq Khan Institute
         </p>
-        <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#F3E6C4] sm:text-4xl">
+        <h1
+          id="hero-heading"
+          className="font-display mt-2 text-4xl font-bold tracking-tight text-[#F3E6C4] sm:text-5xl"
+        >
           GIKI Sports Complex
         </h1>
-        <p className="mx-auto mt-2 text-sm text-[var(--color-gold-light)]">
-          Campus athletics, fitness facilities, and weekly timetables.
+        <p className="mx-auto mt-3 max-w-xl text-base text-[#f1dfb5]">
+          Timetables, padel booking and gym passes.
         </p>
 
-        {/* Primary Action Button */}
-        <div className="mt-5 flex items-center justify-center">
+        <div className="mt-6 flex items-center justify-center">
           <a
             href="#facilities"
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-gold)] px-5 py-2 text-xs font-semibold text-[var(--color-navy)] shadow-sm transition-all hover:brightness-105 active:scale-98"
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--color-gold)] px-6 py-3 text-base font-semibold text-[#17284d] shadow-sm transition-all hover:brightness-105 active:scale-98"
           >
             Explore Facilities
-            <ArrowDown size={13} />
+            <ArrowDown size={18} aria-hidden="true" />
           </a>
         </div>
 
-        {/* Quick Facility Access Links */}
-        <div className="mt-7 border-t border-[var(--color-gold)]/20 pt-4">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Link
-              to="/padel"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-gold)]/30 bg-black/20 px-3 py-1 text-xs font-medium text-[#F3E6C4] transition-colors hover:bg-black/35 hover:border-[var(--color-gold)]"
-            >
-              <Activity size={12} className="text-[var(--color-gold)]" />
+        <div className="mt-7 border-t border-[var(--color-gold)]/25 pt-5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Link to="/padel" className={quickLinkClass}>
+              <PadelRacket size={16} className="text-[var(--color-gold)]" aria-hidden="true" />
               <span>Padel Booking</span>
             </Link>
-            <Link
-              to="/membership"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-gold)]/30 bg-black/20 px-3 py-1 text-xs font-medium text-[#F3E6C4] transition-colors hover:bg-black/35 hover:border-[var(--color-gold)]"
-            >
-              <Dumbbell size={12} className="text-[var(--color-gold)]" />
+            <Link to="/membership" className={quickLinkClass}>
+              <Dumbbell size={16} className="text-[var(--color-gold)]" aria-hidden="true" />
               <span>Gym Pass</span>
             </Link>
-            <a
-              href="#facilities"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-gold)]/30 bg-black/20 px-3 py-1 text-xs font-medium text-[#F3E6C4] transition-colors hover:bg-black/35 hover:border-[var(--color-gold)]"
-            >
-              <Calendar size={12} className="text-[var(--color-gold)]" />
+            <a href="#facilities" className={quickLinkClass}>
+              <Calendar size={16} className="text-[var(--color-gold)]" aria-hidden="true" />
               <span>Timetables</span>
             </a>
           </div>

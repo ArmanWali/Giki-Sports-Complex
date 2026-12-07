@@ -72,7 +72,7 @@ describe("Hero", () => {
 
 describe("Footer", () => {
   it("renders the campus location landmark", () => {
-    render(<Footer />);
+    render(<MemoryRouter><Footer /></MemoryRouter>);
     expect(screen.getByRole("contentinfo")).toHaveTextContent(
       "GIKI Sports Complex, Topi, Khyber Pakhtunkhwa"
     );

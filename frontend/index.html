@@ -4,17 +4,30 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>GIKI Sports Complex</title>
+    <!-- Apply the saved or system theme before first paint so the page never flashes the wrong colours.
+         Mirrors resolveTheme() in src/theme.ts. -->
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("giki-sports-theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <meta
       name="description"
-      content="GIKI Sports Complex — padel, badminton, squash, tennis, futsal, table tennis, gym and swimming facilities at Ghulam Ishaq Khan Institute."
+      content="GIKI Sports Complex — padel, badminton, squash, tennis, basketball, table tennis, gym and swimming facilities at Ghulam Ishaq Khan Institute."
     />
 
     <!-- Oswald for headlines (condensed, athletic), Inter for body copy -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>

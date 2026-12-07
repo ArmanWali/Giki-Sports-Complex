@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { Link } from "react-router-dom";
 import { Wallet as WalletIcon, ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -15,6 +16,7 @@ import {
 } from "../types";
 
 export function Wallet() {
+  usePageTitle("My wallet");
   const { user, isLoading: isAuthLoading, checkError, retryCheckSession } = useAuth();
 
   const [walletData, setWalletData] = useState<WalletMeResponse | null>(null);
@@ -148,15 +150,15 @@ export function Wallet() {
     <div className="flex min-h-screen flex-col bg-[var(--color-bg)]">
       <Navbar />
 
-      <main className="flex-1 py-10 px-4 sm:px-6">
+      <main id="main" className="flex-1 py-10 px-4 sm:px-6">
         <div className="mx-auto max-w-4xl space-y-6">
           {/* Header */}
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--color-navy)] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl">
               My Sports Wallet
             </h1>
-            <p className="mt-1 text-sm text-[var(--color-navy-soft)]">
-              Personal ledger balance for GIKI Sports Complex court bookings and facility services.
+            <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+              Your balance for padel bookings and gym passes, and everything you have paid or added.
             </p>
           </div>
 
@@ -165,10 +167,10 @@ export function Wallet() {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-2xl border border-[var(--color-border)] bg-white p-12 text-center shadow-sm"
+              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-12 text-center shadow-sm"
             >
               <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[var(--color-maroon)] border-r-transparent align-[-0.125em]" />
-              <p className="mt-4 text-sm font-medium text-[var(--color-navy-soft)]">
+              <p className="mt-4 text-sm font-medium text-[var(--color-ink-soft)]">
                 {isAuthLoading
                   ? "Checking session..."
                   : "Loading Sports wallet balance and recent activity..."}
@@ -197,12 +199,12 @@ export function Wallet() {
 
           {/* State 3: Signed-out Visitor */}
           {!isAuthLoading && !user && !checkError && (
-            <div className="rounded-2xl border border-[var(--color-border)] bg-white p-10 text-center shadow-sm">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-surface)] text-[var(--color-navy)] mb-4">
-                <WalletIcon className="h-7 w-7 text-[var(--color-navy)]" />
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-10 text-center shadow-sm">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-surface)] text-[var(--color-ink)] mb-4">
+                <WalletIcon className="h-7 w-7 text-[var(--color-ink)]" />
               </div>
-              <h2 className="text-xl font-bold text-[var(--color-navy)]">Sign In Required</h2>
-              <p className="mt-2 text-sm text-[var(--color-navy-soft)] max-w-md mx-auto">
+              <h2 className="text-xl font-bold text-[var(--color-ink)]">Sign In Required</h2>
+              <p className="mt-2 text-sm text-[var(--color-ink-soft)] max-w-md mx-auto">
                 Please sign in to view your Sports wallet balance and transaction history.
               </p>
               <div className="mt-6">
@@ -235,17 +237,17 @@ export function Wallet() {
 
           {/* State 5: No Sports Wallet Yet */}
           {!isAuthLoading && user && !isLoadingWallet && !walletError && walletData && walletData.wallet === null && (
-            <div className="rounded-2xl border border-[var(--color-border)] bg-white p-10 text-center shadow-sm space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-surface)] text-[var(--color-navy-soft)]">
-                <WalletIcon className="h-7 w-7 text-[var(--color-navy)]" />
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-10 text-center shadow-sm space-y-4">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-surface)] text-[var(--color-ink-soft)]">
+                <WalletIcon className="h-7 w-7 text-[var(--color-ink)]" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-[var(--color-navy)]">No Sports wallet yet.</h2>
-                <p className="mt-2 text-sm text-[var(--color-navy-soft)] max-w-lg mx-auto">
-                  A digital wallet has not been provisioned for your account yet. When court bookings, payments, or funds are registered, your balance and transaction history will appear here.
+                <h2 className="text-2xl font-bold text-[var(--color-ink)]">No Sports wallet yet.</h2>
+                <p className="mt-2 text-sm text-[var(--color-ink-soft)] max-w-lg mx-auto">
+                  Your wallet is created the first time money is added. Visit the Sports Complex cashier desk to make your first top-up. Your balance and history will then appear here.
                 </p>
               </div>
-              <div className="mx-auto max-w-md rounded-lg bg-[var(--color-surface)] p-3 text-xs text-[var(--color-navy-soft)]">
+              <div className="mx-auto max-w-md rounded-lg bg-[var(--color-surface)] p-3 text-xs text-[var(--color-ink-soft)]">
                 This page shows the Sports wallet balance.
               </div>
             </div>
@@ -255,7 +257,7 @@ export function Wallet() {
           {!isAuthLoading && user && !isLoadingWallet && !walletError && walletData && walletData.wallet !== null && (
             <div className="space-y-6">
               {/* Balance Card */}
-              <div className="relative overflow-hidden rounded-3xl bg-[var(--color-navy)] p-6 sm:p-8 text-white shadow-xl shadow-slate-200">
+              <div className="relative overflow-hidden rounded-3xl bg-[var(--color-navy)] p-6 sm:p-8 text-white shadow-xl shadow-slate-200 dark:shadow-none">
                 {/* Background decorative soft blur elements */}
                 <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/5 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[var(--color-gold)]/10 blur-2xl" />
@@ -306,16 +308,16 @@ export function Wallet() {
               </div>
 
               {/* JazzCash Online Top-Up Panel */}
-              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm space-y-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[var(--color-navy)]">Top Up via JazzCash</h2>
-                  <p className="text-xs text-[var(--color-navy-soft)]">
-                    Initiate a signed JazzCash payment request. Your balance updates once the provider webhook is verified.
+                  <h2 className="text-lg font-bold text-[var(--color-ink)]">Top Up via JazzCash</h2>
+                  <p className="text-xs text-[var(--color-ink-soft)]">
+                    Enter an amount and pay with JazzCash. Your balance updates as soon as the payment is confirmed.
                   </p>
                 </div>
                 <form onSubmit={handleInitiateTopUp} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
                   <div className="flex-1 max-w-xs">
-                    <label htmlFor="jazzcash-amount" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                    <label htmlFor="jazzcash-amount" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                       Amount (PKR)
                     </label>
                     <input
@@ -325,7 +327,7 @@ export function Wallet() {
                       step={1}
                       value={topUpAmountPkr}
                       onChange={(e) => setTopUpAmountPkr(e.target.value)}
-                      className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-navy)] focus:border-[var(--color-maroon)] focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-sm text-[var(--color-ink)] focus:border-[var(--color-maroon)] focus:outline-none"
                     />
                   </div>
                   <button
@@ -354,16 +356,16 @@ export function Wallet() {
 
               {/* Cashier Desk Cash Top-Up (Visible only with explicit 'cashier' permission) */}
               {isCashier && (
-                <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm space-y-4">
+                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm space-y-4">
                   <div>
-                    <h2 className="text-lg font-bold text-[var(--color-navy)]">Cashier Desk Top-Up</h2>
-                    <p className="text-xs text-[var(--color-navy-soft)]">
+                    <h2 className="text-lg font-bold text-[var(--color-ink)]">Cashier Desk Top-Up</h2>
+                    <p className="text-xs text-[var(--color-ink-soft)]">
                       Record verified front-desk cash deposits using a unique cashier receipt reference.
                     </p>
                   </div>
                   <form onSubmit={handleCashierTopUp} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                     <div>
-                      <label htmlFor="cashier-email" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                      <label htmlFor="cashier-email" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                         User Email
                       </label>
                       <input
@@ -372,11 +374,11 @@ export function Wallet() {
                         value={cashierEmail}
                         onChange={(e) => setCashierEmail(e.target.value)}
                         placeholder="student@giki.edu.pk"
-                        className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-navy)]"
+                        className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs text-[var(--color-ink)]"
                       />
                     </div>
                     <div>
-                      <label htmlFor="cashier-amount" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                      <label htmlFor="cashier-amount" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                         Amount (PKR)
                       </label>
                       <input
@@ -386,11 +388,11 @@ export function Wallet() {
                         step={1}
                         value={cashierAmountPkr}
                         onChange={(e) => setCashierAmountPkr(e.target.value)}
-                        className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs text-[var(--color-navy)]"
+                        className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs text-[var(--color-ink)]"
                       />
                     </div>
                     <div>
-                      <label htmlFor="cashier-receipt" className="block text-xs font-semibold text-[var(--color-navy)] mb-1">
+                      <label htmlFor="cashier-receipt" className="block text-xs font-semibold text-[var(--color-ink)] mb-1">
                         Receipt Reference
                       </label>
                       <input
@@ -399,7 +401,7 @@ export function Wallet() {
                         value={cashierReceipt}
                         onChange={(e) => setCashierReceipt(e.target.value)}
                         placeholder="REC-2026-001"
-                        className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-mono text-[var(--color-navy)]"
+                        className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-mono text-[var(--color-ink)]"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -428,23 +430,23 @@ export function Wallet() {
               )}
 
               {/* Recent Activity Section */}
-              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
                   <div>
-                    <h2 className="text-lg font-bold text-[var(--color-navy)]">Recent Activity</h2>
-                    <p className="text-xs text-[var(--color-navy-soft)]">
-                      Showing up to 50 latest ledger entries on your personal Sports wallet.
+                    <h2 className="text-lg font-bold text-[var(--color-ink)]">Recent Activity</h2>
+                    <p className="text-xs text-[var(--color-ink-soft)]">
+                      Your 50 most recent payments and top-ups.
                     </p>
                   </div>
                   {walletData.activity.length > 0 && (
-                    <span className="text-xs font-semibold text-[var(--color-navy-soft)]">
+                    <span className="text-xs font-semibold text-[var(--color-ink-soft)]">
                       {walletData.activity.length} {walletData.activity.length === 1 ? "entry" : "entries"}
                     </span>
                   )}
                 </div>
 
                 {walletData.activity.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-[var(--color-navy-soft)]">
+                  <div className="py-12 text-center text-sm text-[var(--color-ink-soft)]">
                     No recent transactions.
                   </div>
                 ) : (
@@ -472,10 +474,10 @@ export function Wallet() {
                               )}
                             </div>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-bold text-[var(--color-navy)]">
+                              <p className="truncate text-sm font-bold text-[var(--color-ink)]">
                                 {formatTransactionType(entry.type)}
                               </p>
-                              <p className="text-xs text-[var(--color-navy-soft)]">
+                              <p className="text-xs text-[var(--color-ink-soft)]">
                                 {formatTransactionTimestamp(entry.createdAt)}
                               </p>
                             </div>
@@ -504,7 +506,9 @@ export function Wallet() {
         </div>
       </main>
 
-      <Footer />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
+        <Footer />
+      </div>
     </div>
   );
 }

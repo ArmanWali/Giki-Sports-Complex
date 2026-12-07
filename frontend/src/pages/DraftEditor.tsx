@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { usePageTitle } from "../components/ScrollManager";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
@@ -7,6 +8,7 @@ import { api, ApiError } from "../api";
 import type { ContentKind, Draft, CreateDraftInput, UpdateDraftInput } from "../types";
 
 export function DraftEditor() {
+  usePageTitle("Edit content");
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const { user, isLoading: authLoading, checkError, retryCheckSession } = useAuth();
@@ -457,10 +459,10 @@ export function DraftEditor() {
   const isEditMode = Boolean(currentDraftId);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-[var(--color-card)]">
       <Navbar />
 
-      <main className="flex-1 py-10 px-6 max-w-4xl mx-auto w-full">
+      <main id="main" className="flex-1 py-10 px-6 max-w-4xl mx-auto w-full">
         {/* State 1: Initial Session Check in progress */}
         {authLoading && (
           <div
@@ -469,7 +471,7 @@ export function DraftEditor() {
             className="flex flex-col items-center justify-center py-20 space-y-3"
           >
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-maroon)]" />
-            <p className="text-sm text-[var(--color-navy-soft)]">
+            <p className="text-sm text-[var(--color-ink-soft)]">
               Checking authorization...
             </p>
           </div>
@@ -504,10 +506,10 @@ export function DraftEditor() {
             aria-label="Sign In Required"
             className="max-w-xl mx-auto my-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center"
           >
-            <h2 className="text-xl font-bold text-[var(--color-navy)]">
+            <h2 className="text-xl font-bold text-[var(--color-ink)]">
               Sign In Required
             </h2>
-            <p className="mt-2 text-sm text-[var(--color-navy-soft)]">
+            <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
               You must be signed in with a Sports Director or Administrator account
               to create or edit content drafts.
             </p>
@@ -537,7 +539,7 @@ export function DraftEditor() {
             <div className="mt-6">
               <Link
                 to="/"
-                className="inline-block px-4 py-2 rounded-md border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)]"
+                className="inline-block px-4 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)]"
               >
                 Return to Home
               </Link>
@@ -552,7 +554,7 @@ export function DraftEditor() {
             <div>
               <Link
                 to="/admin/content"
-                className="inline-flex items-center text-xs font-semibold text-[var(--color-navy-soft)] hover:text-[var(--color-maroon)] transition"
+                className="inline-flex items-center text-xs font-semibold text-[var(--color-ink-soft)] hover:text-[var(--color-accent)] transition"
               >
                 &larr; Back to draft list
               </Link>
@@ -560,10 +562,10 @@ export function DraftEditor() {
 
             {/* Page Header */}
             <div className="border-b border-[var(--color-border)] pb-4">
-              <h1 className="text-2xl font-bold tracking-tight text-[var(--color-navy)] font-display sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--color-ink)] font-display sm:text-3xl">
                 {isEditMode ? "Edit Draft" : "New Content Draft"}
               </h1>
-              <p className="mt-1 text-xs text-[var(--color-navy-soft)]">
+              <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                 {isEditMode
                   ? "Update title or body text. Drafts can be saved in an incomplete state before publication."
                   : "Choose kind and begin drafting. Incomplete drafts can be saved and finalized later."}
@@ -578,7 +580,7 @@ export function DraftEditor() {
                 className="flex flex-col items-center justify-center py-16 space-y-3"
               >
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-maroon)]" />
-                <p className="text-sm text-[var(--color-navy-soft)]">
+                <p className="text-sm text-[var(--color-ink-soft)]">
                   Loading draft details...
                 </p>
               </div>
@@ -640,7 +642,7 @@ export function DraftEditor() {
                 <div>
                   <label
                     htmlFor="draft-kind"
-                    className="block text-xs font-semibold text-[var(--color-navy)] mb-1.5"
+                    className="block text-xs font-semibold text-[var(--color-ink)] mb-1.5"
                   >
                     Content Kind
                   </label>
@@ -664,7 +666,7 @@ export function DraftEditor() {
                     </div>
                   ) : (
                     <div className="flex items-center gap-4">
-                      <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-navy)] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-ink)] cursor-pointer">
                         <input
                           type="radio"
                           name="kind"
@@ -672,11 +674,11 @@ export function DraftEditor() {
                           checked={kind === "announcement"}
                           onChange={() => setKind("announcement")}
                           disabled={isSaving || isPublishing}
-                          className="text-[var(--color-maroon)] focus:ring-[var(--color-gold)]"
+                          className="text-[var(--color-accent)] focus:ring-[var(--color-gold)]"
                         />
                         Announcement
                       </label>
-                      <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-navy)] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-ink)] cursor-pointer">
                         <input
                           type="radio"
                           name="kind"
@@ -684,7 +686,7 @@ export function DraftEditor() {
                           checked={kind === "achievement"}
                           onChange={() => setKind("achievement")}
                           disabled={isSaving || isPublishing}
-                          className="text-[var(--color-maroon)] focus:ring-[var(--color-gold)]"
+                          className="text-[var(--color-accent)] focus:ring-[var(--color-gold)]"
                         />
                         Achievement
                       </label>
@@ -696,7 +698,7 @@ export function DraftEditor() {
                 <div>
                   <label
                     htmlFor="draft-title"
-                    className="block text-xs font-semibold text-[var(--color-navy)] mb-1.5"
+                    className="block text-xs font-semibold text-[var(--color-ink)] mb-1.5"
                   >
                     Title
                   </label>
@@ -708,9 +710,9 @@ export function DraftEditor() {
                     onChange={(e) => setTitle(e.target.value)}
                     disabled={isSaving || isPublishing}
                     placeholder="Draft headline or title (optional)"
-                    className="w-full rounded-md border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm text-[var(--color-navy)] placeholder:text-neutral-400 focus:border-[var(--color-maroon)] focus:ring-1 focus:ring-[var(--color-maroon)] disabled:opacity-50"
+                    className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-2 text-sm text-[var(--color-ink)] placeholder:text-neutral-400 focus:border-[var(--color-maroon)] focus:ring-1 focus:ring-[var(--color-maroon)] disabled:opacity-50"
                   />
-                  <p className="mt-1 text-[11px] text-[var(--color-navy-soft)]">
+                  <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                     Maximum 255 characters. Can be left empty for incomplete drafts.
                   </p>
                 </div>
@@ -719,7 +721,7 @@ export function DraftEditor() {
                 <div>
                   <label
                     htmlFor="draft-content"
-                    className="block text-xs font-semibold text-[var(--color-navy)] mb-1.5"
+                    className="block text-xs font-semibold text-[var(--color-ink)] mb-1.5"
                   >
                     Body Content
                   </label>
@@ -730,9 +732,9 @@ export function DraftEditor() {
                     onChange={(e) => setContent(e.target.value)}
                     disabled={isSaving || isPublishing}
                     placeholder="Write announcement details or achievement description... (optional)"
-                    className="w-full rounded-md border border-[var(--color-border)] bg-white p-3.5 text-sm text-[var(--color-navy)] placeholder:text-neutral-400 focus:border-[var(--color-maroon)] focus:ring-1 focus:ring-[var(--color-maroon)] disabled:opacity-50 font-sans"
+                    className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-3.5 text-sm text-[var(--color-ink)] placeholder:text-neutral-400 focus:border-[var(--color-maroon)] focus:ring-1 focus:ring-[var(--color-maroon)] disabled:opacity-50 font-sans"
                   />
-                  <p className="mt-1 text-[11px] text-[var(--color-navy-soft)]">
+                  <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
                     Incomplete drafts can be saved without body text and filled in later.
                   </p>
                 </div>
@@ -741,14 +743,14 @@ export function DraftEditor() {
                 <div className="space-y-3 rounded-lg border border-[var(--color-border)] bg-neutral-50/60 p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-semibold text-[var(--color-navy)]">
+                      <h4 className="text-xs font-semibold text-[var(--color-ink)]">
                         Photos & Media (Optional)
                       </h4>
-                      <p className="text-[11px] text-[var(--color-navy-soft)]">
+                      <p className="text-xs text-[var(--color-ink-soft)]">
                         Attach tournament photos, medal ceremonies, or posters.
                       </p>
                     </div>
-                    <span className="text-[11px] font-medium text-neutral-500">
+                    <span className="text-xs font-medium text-neutral-500">
                       {imageUrls.length} / 10 images
                     </span>
                   </div>
@@ -764,10 +766,10 @@ export function DraftEditor() {
 
                   {/* Upload Controls */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-navy)] shadow-2xs hover:bg-neutral-50 transition">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] shadow-2xs hover:bg-neutral-50 transition">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-3.5 w-3.5 text-[var(--color-maroon)]"
+                        className="h-3.5 w-3.5 text-[var(--color-accent)]"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -800,13 +802,13 @@ export function DraftEditor() {
                         onChange={(e) => setManualUrlInput(e.target.value)}
                         placeholder="Paste image link (https://...)"
                         disabled={isSaving || isPublishing || imageUrls.length >= 10}
-                        className="flex-1 rounded-md border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs text-[var(--color-navy)] placeholder:text-neutral-400 focus:border-[var(--color-maroon)] focus:ring-1 focus:ring-[var(--color-maroon)]"
+                        className="flex-1 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1.5 text-xs text-[var(--color-ink)] placeholder:text-neutral-400 focus:border-[var(--color-maroon)] focus:ring-1 focus:ring-[var(--color-maroon)]"
                       />
                       <button
                         type="button"
                         onClick={handleAddManualUrl}
                         disabled={!manualUrlInput.trim() || isSaving || isPublishing || imageUrls.length >= 10}
-                        className="rounded-md border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-navy)] hover:bg-neutral-50 disabled:opacity-40 transition cursor-pointer"
+                        className="rounded-md border border-[var(--color-border)] bg-[var(--color-card)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:bg-neutral-50 disabled:opacity-40 transition cursor-pointer"
                       >
                         Add URL
                       </button>
@@ -834,11 +836,11 @@ export function DraftEditor() {
                             type="button"
                             onClick={() => handleRemoveImage(idx)}
                             aria-label={`Remove photo ${idx + 1}`}
-                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-bold shadow opacity-80 group-hover:opacity-100 hover:bg-red-700 transition cursor-pointer"
+                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold shadow opacity-80 group-hover:opacity-100 hover:bg-red-700 transition cursor-pointer"
                           >
                             ✕
                           </button>
-                          <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 py-0.5 text-[9px] font-medium text-white">
+                          <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1 py-0.5 text-xs font-medium text-white">
                             #{idx + 1}
                           </span>
                         </div>
@@ -876,7 +878,7 @@ export function DraftEditor() {
                     type="button"
                     onClick={handleCancel}
                     disabled={isSaving || isPublishing}
-                    className="px-4 py-2 rounded-md border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)] transition disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)] transition disabled:opacity-50 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -896,21 +898,21 @@ export function DraftEditor() {
               >
                 <div
                   ref={modalRef}
-                  className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-[var(--color-border)]"
+                  className="relative w-full max-w-md rounded-xl bg-[var(--color-card)] p-6 shadow-xl border border-[var(--color-border)]"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <h3
                     id="publish-dialog-title"
-                    className="text-lg font-bold text-[var(--color-navy)]"
+                    className="text-lg font-bold text-[var(--color-ink)]"
                   >
                     Confirm Publication
                   </h3>
                   <p
                     id="publish-dialog-description"
-                    className="mt-2 text-sm text-[var(--color-navy-soft)] leading-relaxed"
+                    className="mt-2 text-sm text-[var(--color-ink-soft)] leading-relaxed"
                   >
                     Are you sure you want to publish{" "}
-                    <span className="font-semibold text-[var(--color-navy)]">
+                    <span className="font-semibold text-[var(--color-ink)]">
                       {savedTitle ? `"${savedTitle}"` : "this draft"}
                     </span>
                     ?
@@ -927,7 +929,7 @@ export function DraftEditor() {
                       type="button"
                       onClick={handleCancelPublish}
                       disabled={isPublishing}
-                      className="px-4 py-2 rounded-md border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-navy)] hover:bg-[var(--color-surface)] transition disabled:opacity-50 cursor-pointer"
+                      className="px-4 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface)] transition disabled:opacity-50 cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -951,7 +953,9 @@ export function DraftEditor() {
         )}
       </main>
 
-      <Footer />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
+        <Footer />
+      </div>
     </div>
   );
 }
