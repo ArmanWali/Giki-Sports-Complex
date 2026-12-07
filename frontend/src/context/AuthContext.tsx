@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, ApiError, type LoginInput } from "../api";
+import { api, ApiError, type LoginInput, type SignupInput } from "../api";
 import type { AuthUser } from "../types";
 
 export interface AuthContextType {
@@ -16,6 +16,7 @@ export interface AuthContextType {
   checkError: string | null;
   logoutError: string | null;
   login: (input: LoginInput) => Promise<AuthUser>;
+  signup: (input: SignupInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
   retryCheckSession: () => Promise<void>;
   clearLogoutError: () => void;
@@ -27,6 +28,9 @@ const defaultAuthContext: AuthContextType = {
   checkError: null,
   logoutError: null,
   login: async () => {
+    throw new Error("AuthProvider not found in component tree");
+  },
+  signup: async () => {
     throw new Error("AuthProvider not found in component tree");
   },
   logout: async () => {
@@ -112,6 +116,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  // Sign-up creates the account and the server sets the session cookie, so the
+  // new user is signed in immediately — same state transition as login.
+  const signup = useCallback(async (input: SignupInput): Promise<AuthUser> => {
+    const currentSeq = ++actionSeqRef.current;
+    setCheckError(null);
+    setLogoutError(null);
+
+    const newUser = await api.signup(input);
+    if (actionSeqRef.current === currentSeq) {
+      setUser(newUser);
+      setIsLoading(false);
+    }
+    return newUser;
+  }, []);
+
   const logout = useCallback(async (): Promise<void> => {
     const currentSeq = ++actionSeqRef.current;
     setLogoutError(null);
@@ -145,6 +164,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     checkError,
     logoutError,
     login,
+    signup,
     logout,
     retryCheckSession: checkSession,
     clearLogoutError,

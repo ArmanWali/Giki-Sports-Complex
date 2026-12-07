@@ -5,8 +5,11 @@ import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
+import { PasswordInput } from "../components/PasswordInput";
+import { usePageTitle } from "../components/ScrollManager";
 
 export function Login() {
+  usePageTitle("Sign in");
   const navigate = useNavigate();
   const { user, login, logout } = useAuth();
 
@@ -76,11 +79,11 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-between">
+    <div className="min-h-screen bg-[var(--color-bg)] flex flex-col justify-between">
       <Navbar />
 
-      <main className="mx-auto flex w-full max-w-md flex-col px-6 py-12">
-        <div className="rounded-2xl border border-[var(--color-border)] bg-white p-6 sm:p-8 shadow-sm">
+      <main id="main" className="mx-auto flex w-full max-w-md flex-col px-6 py-12">
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 sm:p-8 shadow-sm">
           {/* Header Branding */}
           <div className="text-center mb-6">
             <img
@@ -88,11 +91,11 @@ export function Login() {
               alt="GIKI crest"
               className="h-12 w-12 object-contain mx-auto mb-3"
             />
-            <h1 className="font-display text-2xl font-bold tracking-wide text-[var(--color-navy)]">
+            <h1 className="font-display text-2xl font-bold tracking-wide text-[var(--color-ink)]">
               Sign In
             </h1>
-            <p className="text-xs text-[var(--color-navy-soft)] mt-1">
-              GIKI Sports Complex Management System
+            <p className="text-sm text-[var(--color-ink-soft)] mt-1">
+              GIKI Sports Complex
             </p>
           </div>
 
@@ -100,18 +103,18 @@ export function Login() {
             /* Already authenticated state */
             <div className="space-y-4">
               <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-center">
-                <ShieldCheck className="h-6 w-6 text-[var(--color-maroon)] mx-auto mb-1.5" />
-                <p className="text-sm font-semibold text-[var(--color-navy)]">
+                <ShieldCheck className="h-6 w-6 text-[var(--color-accent)] mx-auto mb-1.5" />
+                <p className="text-sm font-semibold text-[var(--color-ink)]">
                   Already Signed In
                 </p>
-                <p className="text-xs text-[var(--color-navy-soft)] mt-0.5">
-                  Signed in as <span className="font-medium text-[var(--color-navy)]">{user.displayName}</span> ({user.email})
+                <p className="text-xs text-[var(--color-ink-soft)] mt-0.5">
+                  Signed in as <span className="font-medium text-[var(--color-ink)]">{user.displayName}</span> ({user.email})
                 </p>
                 <div className="mt-2 flex flex-wrap justify-center gap-1">
                   {user.roles.map((r) => (
                     <span
                       key={r}
-                      className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--color-navy-soft)] border border-[var(--color-border)]"
+                      className="rounded bg-[var(--color-card)] px-2 py-0.5 text-xs font-medium text-[var(--color-ink-soft)] border border-[var(--color-border)]"
                     >
                       {r}
                     </span>
@@ -129,7 +132,7 @@ export function Login() {
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs font-semibold text-[var(--color-navy)] transition hover:bg-gray-50 hover:text-[var(--color-maroon)] cursor-pointer"
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs font-semibold text-[var(--color-ink)] transition hover:bg-gray-50 hover:text-[var(--color-accent)] cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -140,7 +143,7 @@ export function Login() {
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {serverError && (
                 <div
-                  className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 flex items-start gap-2"
+                  className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 flex items-start gap-2"
                   role="alert"
                 >
                   <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
@@ -152,7 +155,7 @@ export function Login() {
               <div>
                 <label
                   htmlFor="login-email"
-                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-navy-soft)] mb-1"
+                  className="block text-sm font-semibold text-[var(--color-ink)] mb-1.5"
                 >
                   Email address
                 </label>
@@ -161,7 +164,7 @@ export function Login() {
                   name="email"
                   type="email"
                   autoComplete="username"
-                  placeholder="e.g. director@example.test"
+                  placeholder="e.g. u2023001@giki.edu.pk"
                   required
                   maxLength={255}
                   value={email}
@@ -172,10 +175,10 @@ export function Login() {
                     }
                   }}
                   disabled={isSubmitting}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3.5 py-2.5 text-sm text-[var(--color-navy)] placeholder:text-gray-400 focus:border-[var(--color-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gold)] disabled:bg-gray-50 disabled:text-gray-500"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-3 text-base text-[var(--color-ink)] placeholder:text-gray-400 focus:border-[var(--color-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gold)] disabled:bg-gray-50 disabled:text-gray-500"
                 />
                 {validationErrors.email && (
-                  <p className="mt-1 text-xs text-red-600" role="alert">
+                  <p className="mt-1.5 text-sm text-red-600" role="alert">
                     {validationErrors.email}
                   </p>
                 )}
@@ -185,14 +188,13 @@ export function Login() {
               <div>
                 <label
                   htmlFor="login-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-navy-soft)] mb-1"
+                  className="block text-sm font-semibold text-[var(--color-ink)] mb-1.5"
                 >
                   Password
                 </label>
-                <input
+                <PasswordInput
                   id="login-password"
                   name="password"
-                  type="password"
                   autoComplete="current-password"
                   placeholder="Enter your password"
                   required
@@ -205,10 +207,10 @@ export function Login() {
                     }
                   }}
                   disabled={isSubmitting}
-                  className="w-full rounded-lg border border-[var(--color-border)] bg-white px-3.5 py-2.5 text-sm text-[var(--color-navy)] placeholder:text-gray-400 focus:border-[var(--color-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gold)] disabled:bg-gray-50 disabled:text-gray-500"
+                  className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3.5 py-3 text-base text-[var(--color-ink)] placeholder:text-gray-400 focus:border-[var(--color-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gold)] disabled:bg-gray-50 disabled:text-gray-500"
                 />
                 {validationErrors.password && (
-                  <p className="mt-1 text-xs text-red-600" role="alert">
+                  <p className="mt-1.5 text-sm text-red-600" role="alert">
                     {validationErrors.password}
                   </p>
                 )}
@@ -218,10 +220,17 @@ export function Login() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-lg bg-[var(--color-maroon)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-maroon-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="w-full rounded-lg bg-[var(--color-maroon)] px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-[var(--color-maroon-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isSubmitting ? "Signing in..." : "Sign In"}
               </button>
+
+              <p className="text-center text-sm text-[var(--color-ink-soft)]">
+                New to the Sports Complex?{" "}
+                <Link to="/signup" className="font-semibold text-[var(--color-accent)] hover:underline">
+                  Create an account
+                </Link>
+              </p>
             </form>
           )}
 
@@ -229,7 +238,7 @@ export function Login() {
           <div className="text-center mt-6 pt-4 border-t border-[var(--color-border)]">
             <Link
               to="/"
-              className="text-xs text-[var(--color-navy-soft)] hover:text-[var(--color-maroon)] hover:underline inline-flex items-center gap-1 font-medium"
+              className="text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-accent)] hover:underline inline-flex min-h-11 items-center gap-1 font-medium"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Sports Complex Home

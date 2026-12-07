@@ -146,7 +146,7 @@ describe("Frontend Authentication Flow", () => {
     );
 
     const emailInput = screen.getByLabelText(/Email address/i);
-    const passwordInput = screen.getByLabelText(/Password/i);
+    const passwordInput = screen.getByLabelText("Password");
     const submitBtn = screen.getByRole("button", { name: "Sign In" });
 
     // 1. Submit empty form
@@ -193,7 +193,7 @@ describe("Frontend Authentication Flow", () => {
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: "director@example.test" },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "validPassword" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
@@ -224,7 +224,7 @@ describe("Frontend Authentication Flow", () => {
     );
 
     const emailInput = screen.getByLabelText(/Email address/i);
-    const passwordInput = screen.getByLabelText(/Password/i);
+    const passwordInput = screen.getByLabelText("Password");
     const submitBtn = screen.getByRole("button", { name: "Sign In" });
 
     // 1. Invalid credentials (401)
@@ -286,7 +286,7 @@ describe("Frontend Authentication Flow", () => {
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: "director@example.test" },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "validPassword" },
     });
 
@@ -405,7 +405,7 @@ describe("Frontend Authentication Flow", () => {
     fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: "director@example.test" },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "validPassword" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
@@ -470,7 +470,7 @@ describe("Frontend Authentication Flow", () => {
     );
 
     const emailInput = screen.getByLabelText(/Email address/i);
-    const passwordInput = screen.getByLabelText(/Password/i);
+    const passwordInput = screen.getByLabelText("Password");
     const submitBtn = screen.getByRole("button", { name: "Sign In" });
 
     fireEvent.change(emailInput, { target: { value: "a".repeat(256) } });

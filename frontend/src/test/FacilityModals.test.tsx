@@ -319,6 +319,7 @@ describe("FacilitiesGrid RBAC for Add Facility", () => {
     checkError: null,
     logoutError: null,
     login: vi.fn(),
+    signup: vi.fn(),
     logout: vi.fn(),
     retryCheckSession: vi.fn(),
     clearLogoutError: vi.fn(),
