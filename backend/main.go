@@ -588,6 +588,7 @@ func main() {
 	}
 	authHandler := authentication.NewHandler(authService, cfg.Auth)
 	authHandler.RegisterRoutes(api)
+	authHandler.RegisterSignupRoute(api, authentication.NewSignupService(userRepo, sessionRepo))
 
 	// Facilities & Timings (PostgreSQL repository integration)
 	// Step 7D: Public read routes and protected schedule update route with trusted Origin check, session auth, and role check
